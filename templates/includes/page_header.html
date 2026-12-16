@@ -1,0 +1,5 @@
+{% comment %}Usage: {% include "includes/page_header.html" with title="..." subtitle="..." %}{% endcomment %}
+<div class="mb-4">
+  <h1 class="h3 mb-1">{{ title }}</h1>
+  {% if subtitle %}<p class="text-muted mb-0">{{ subtitle }}</p>{% endif %}
+</div>

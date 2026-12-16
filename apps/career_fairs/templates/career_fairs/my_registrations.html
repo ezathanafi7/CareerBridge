@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}My registrations{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="My career fair registrations" %}
+<div class="card"><div class="table-responsive">
+  <table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th scope="col">Fair</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Registered</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+    {% for registration in registrations %}
+      {% with fair=registration.fair %}
+      <tr>
+        <td><a href="{% url 'career_fairs:detail' fair.id %}">{{ fair.name }}</a></td>
+        <td>{{ fair.date|date:"j M Y" }}</td>
+        <td>{% status_badge fair.status_css fair.display_status %}</td>
+        <td>{{ registration.registered_at|date:"j M Y" }}</td>
+        <td class="text-end text-nowrap">
+          {% if fair.status == "published" and not fair.has_ended %}<a class="btn btn-sm btn-accent" href="{% url 'ai_tools:fair_prep' registration.id %}">Prepare with AI</a>{% endif %}
+          {% if fair.is_before_fair_date and fair.status != "cancelled" %}
+            <form method="post" action="{% url 'career_fairs:cancel_registration' registration.id %}" class="d-inline" data-confirm="Cancel your registration for this fair?">
+              {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endwith %}
+    {% empty %}
+      <tr><td colspan="5" class="p-4 text-muted">You have not registered for any fair. <a href="{% url 'career_fairs:list' %}">See upcoming fairs</a>.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

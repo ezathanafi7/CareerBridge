@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Career fairs{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Upcoming career fairs" subtitle="Meet employers, attend talks and workshops, and get your resume checked." %}
+<div class="row g-3">
+  {% for fair in fairs %}
+    <div class="col-md-6 col-lg-4">{% include "career_fairs/_fair_card.html" %}</div>
+  {% empty %}
+    <div class="col-12"><div class="alert alert-info">No career fairs are scheduled at the moment.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

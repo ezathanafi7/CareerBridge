@@ -1,0 +1,18 @@
+<div class="card card-hover h-100">
+  <div class="card-body d-flex flex-column">
+    <div class="d-flex gap-3 align-items-start mb-2">
+      {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt="" width="44" height="44" class="rounded border object-fit-contain bg-white">{% endif %}
+      <div>
+        <h3 class="h6 mb-0"><a class="stretched-link text-decoration-none" href="{% url 'jobs:detail' job.id %}">{{ job.title }}</a></h3>
+        <div class="small text-muted">{{ job.employer.company_name }}</div>
+      </div>
+    </div>
+    <div class="small text-muted mb-2">
+      <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ job.location }} &middot; {{ job.get_job_type_display }}
+    </div>
+    <div class="mt-auto small d-flex justify-content-between">
+      <span>Posted {{ job.published_at|date:"j M Y" }}</span>
+      <span class="text-muted">Closes {{ job.closing_date|date:"j M" }}</span>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'administration:postings' %}">Job postings</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ job.title }}</li>
+</ol></nav>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body">
+      <div class="d-flex justify-content-between flex-wrap gap-2"><h1 class="h4">{{ job.title }}</h1><div>{% status_badge job.status_css job.display_status %}</div></div>
+      <dl class="row small">
+        <dt class="col-sm-4">Employer</dt><dd class="col-sm-8">{{ job.employer.company_name }} ({{ job.employer.user.email }})</dd>
+        <dt class="col-sm-4">Location / type</dt><dd class="col-sm-8">{{ job.location }} &middot; {{ job.get_job_type_display }}</dd>
+        <dt class="col-sm-4">Field of study</dt><dd class="col-sm-8">{{ job.get_field_of_study_display }}</dd>
+        <dt class="col-sm-4">Skills</dt><dd class="col-sm-8">{{ job.skills_required }}</dd>
+        {% if job.salary_min or job.salary_max %}<dt class="col-sm-4">Salary</dt><dd class="col-sm-8">RM {{ job.salary_min|default:"-" }} to RM {{ job.salary_max|default:"-" }}</dd>{% endif %}
+        <dt class="col-sm-4">Posted / closes</dt><dd class="col-sm-8">{{ job.published_at|date:"j M Y"|default:"Not published" }} / {{ job.closing_date|date:"j M Y" }}</dd>
+        <dt class="col-sm-4">Applications</dt><dd class="col-sm-8">{{ num_applications }}</dd>
+      </dl>
+      <h2 class="h6">Description</h2><p class="text-prewrap small">{{ job.description }}</p>
+      {% if job.requirements %}<h2 class="h6">Requirements</h2><p class="text-prewrap small mb-0">{{ job.requirements }}</p>{% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      {% if job.is_hidden %}
+        <h2 class="h6 text-danger">Hidden</h2>
+        <p class="small mb-1"><strong>Reason:</strong> {{ job.hidden_reason }}</p>
+        <p class="small text-muted">By {{ job.hidden_by.full_name|default:"an admin" }} on {{ job.hidden_at|date:"j M Y, H:i" }}</p>
+        <form method="post" action="{% url 'administration:restore_posting' job.id %}" data-confirm="Restore this posting?">{% csrf_token %}<button class="btn btn-outline-success w-100">Restore posting</button></form>
+      {% else %}
+        <h2 class="h6">Hide this posting</h2>
+        <form method="post" novalidate>{% csrf_token %}
+          {% include "includes/form_fields.html" %}
+          <button class="btn btn-danger w-100" type="submit">Hide posting</button>
+        </form>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

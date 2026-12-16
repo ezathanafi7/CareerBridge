@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ feature }} unavailable{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <i class="bi bi-pause-circle display-5 text-muted" aria-hidden="true"></i>
+  <h1 class="h4 mt-3">{{ feature }} is turned off</h1>
+  <p class="text-muted">The administrator has disabled this AI feature for now. Please try again later.</p>
+  <a class="btn btn-accent" href="{% url 'core:dashboard' %}">Back to dashboard</a>
+</div>
+{% endblock %}

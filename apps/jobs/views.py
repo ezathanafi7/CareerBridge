@@ -1,0 +1,141 @@
+"""Views for Module 2 - Job Recruitment: search and view jobs, apply, and manage job postings."""
+from django.contrib import messages
+from django.db import transaction
+from django.db.models import Count
+from django.http import Http404
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from apps.accounts.services import get_company, get_jobseeker_profile, save_resume
+from apps.ai_tools.models import AISettings
+from apps.applications.forms import ApplyForm
+from apps.applications.models import Application
+from apps.applications.services import AlreadyApplied, submit_application
+from apps.core.decorators import employer_required, jobseeker_required
+from apps.core.pagination import paginate
+from apps.core.skills import skill_overlap
+
+from .forms import JobPostingForm, JobSearchForm
+from .models import JobPosting, JobStatus
+from .services import can_view_job, search_jobs
+
+
+# ---- F06 Search and View Jobs ------------------------------------------------------------------
+
+def job_list(request):
+    form = JobSearchForm(request.GET or None)
+    form.is_valid()  # invalid filters are simply ignored: cleaned_data keeps only the valid ones
+    jobs = search_jobs(form.cleaned_data if form.is_bound else {})
+    page_obj = paginate(request, jobs, per_page=12)
+    return render(request, "jobs/job_list.html", {"form": form, "page_obj": page_obj})
+
+
+def job_detail(request, id):
+    job = get_object_or_404(JobPosting.objects.select_related("employer"), id=id)
+    if not can_view_job(request.user, job):
+        raise Http404
+    context = {"job": job}
+    if request.user.is_authenticated and request.user.is_job_seeker:
+        profile = get_jobseeker_profile(request.user)
+        context["skill_match"] = skill_overlap(job.skills_required, profile.skills)
+        context["application"] = Application.objects.filter(job=job, applicant=profile).first()
+    return render(request, "jobs/job_detail.html", context)
+
+
+# ---- F07 Apply for Job ---------------------------------------------------------------------------
+
+@jobseeker_required
+def apply(request, id):
+    job = get_object_or_404(JobPosting.objects.select_related("employer"), id=id)
+    if not job.is_open:  # REQ_F037
+        messages.error(request, "This vacancy is no longer accepting applications.")
+        return redirect("jobs:list")
+
+    profile = get_jobseeker_profile(request.user)
+    if Application.objects.filter(job=job, applicant=profile).exists():  # REQ_F036
+        messages.info(request, "You have already applied for this vacancy.")
+        return redirect("jobs:detail", id=job.id)
+
+    profile_resume = profile.profile_resume
+    form = ApplyForm(request.POST or None, request.FILES or None, profile_resume=profile_resume)
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                if form.cleaned_data["resume_choice"] == ApplyForm.UPLOAD:
+                    resume = save_resume(profile, form.cleaned_data["new_resume"], make_profile_resume=False)
+                else:
+                    resume = profile_resume
+                submit_application(job, profile, resume, form.cleaned_data["cover_note"])
+        except AlreadyApplied:
+            messages.info(request, "You have already applied for this vacancy.")
+            return redirect("jobs:detail", id=job.id)
+        messages.success(request, f"Your application for {job.title} has been submitted. Its status is Pending.")
+        return redirect("applications:my_applications")
+
+    return render(request, "jobs/apply.html", {
+        "job": job, "form": form, "profile_resume": profile_resume,
+        "analysis_enabled": AISettings.load().analysis_enabled,
+    })
+
+
+# ---- F08 Manage Job Postings -----------------------------------------------------------------
+
+@employer_required
+def my_postings(request):
+    """The employer's own vacancies with status and number of applications (REQ_F045, REQ_F050)."""
+    company = get_company(request.user)
+    jobs = company.job_postings.annotate(num_applications=Count("applications")).order_by("-created_at")
+    return render(request, "jobs/my_postings.html", {"company": company, "jobs": jobs})
+
+
+@employer_required
+def create_posting(request):
+    company = get_company(request.user)
+    if not company.is_complete:
+        messages.warning(request, "Please complete your company profile (description, contact email and "
+                                  "location) before posting a vacancy.")
+        return redirect("accounts:company")
+    form = JobPostingForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        job = form.save(commit=False)
+        job.employer = company
+        job.save()
+        messages.success(request, "Vacancy published." if job.status == JobStatus.PUBLISHED else "Vacancy saved as a draft.")
+        return redirect("jobs:my_postings")
+    return render(request, "jobs/posting_form.html", {"form": form})
+
+
+@employer_required
+def edit_posting(request, id):
+    # Only finds the vacancy if it belongs to this employer; anyone else gets 404 (REQ_F042)
+    job = get_object_or_404(JobPosting, id=id, employer__user=request.user)
+    form = JobPostingForm(request.POST or None, instance=job)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "Vacancy updated.")
+        return redirect("jobs:my_postings")
+    return render(request, "jobs/posting_form.html", {"form": form, "job": job})
+
+
+@employer_required
+@require_POST
+def close_posting(request, id):
+    """REQ_F043: a closed vacancy stays visible to the employer but accepts no applications."""
+    job = get_object_or_404(JobPosting, id=id, employer__user=request.user)
+    job.status = JobStatus.CLOSED
+    job.save(update_fields=["status", "updated_at"])
+    messages.success(request, f"{job.title} is now closed.")
+    return redirect("jobs:my_postings")
+
+
+@employer_required
+@require_POST
+def delete_posting(request, id):
+    """REQ_F044: only vacancies without applications can be deleted."""
+    job = get_object_or_404(JobPosting, id=id, employer__user=request.user)
+    if job.applications.exists():
+        messages.error(request, "This vacancy has applications, so it cannot be deleted. Close it instead.")
+    else:
+        job.delete()
+        messages.success(request, "Vacancy deleted.")
+    return redirect("jobs:my_postings")

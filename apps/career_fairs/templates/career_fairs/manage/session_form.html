@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Agenda session{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title=session|yesno:"Edit session,Add a session" subtitle=fair.name %}
+<p class="small text-muted">The fair runs from {{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }}. Sessions must be within this time.</p>
+<form method="post" class="card card-body" novalidate>
+  {% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  <div class="row">
+    <div class="col-md-8">{% include "includes/field.html" with field=form.title %}</div>
+    <div class="col-md-4">{% include "includes/field.html" with field=form.session_type %}</div>
+    <div class="col-md-6">{% include "includes/field.html" with field=form.speaker %}</div>
+    <div class="col-md-6">{% include "includes/field.html" with field=form.location %}</div>
+    <div class="col-md-3">{% include "includes/field.html" with field=form.start_time %}</div>
+    <div class="col-md-3">{% include "includes/field.html" with field=form.end_time %}</div>
+    <div class="col-md-6">{% include "includes/field.html" with field=form.topics %}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-accent">Save session</button>
+    <a class="btn btn-outline-secondary" href="{% url 'career_fairs:manage_fair' fair.id %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

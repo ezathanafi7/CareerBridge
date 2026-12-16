@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Apply: {{ job.title }}{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Apply for "|add:job.title subtitle=job.employer.company_name %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form method="post" enctype="multipart/form-data" class="card card-body" novalidate>
+      {% csrf_token %}
+      {% include "includes/form_errors.html" %}
+      {% if not profile_resume %}
+        <div class="alert alert-info small">You have no profile resume yet, so please upload a PDF for this application.</div>
+      {% endif %}
+      {% include "includes/field.html" with field=form.resume_choice %}
+      <div id="upload-field">{% include "includes/field.html" with field=form.new_resume %}</div>
+      {% include "includes/field.html" with field=form.cover_note %}
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-accent">Submit application</button>
+        <a class="btn btn-outline-secondary" href="{% url 'jobs:detail' job.id %}">Cancel</a>
+      </div>
+    </form>
+  </div>
+  <div class="col-lg-5">
+    {% if analysis_enabled %}
+      <div class="card bg-accent-subtle"><div class="card-body">
+        <h2 class="h6"><i class="bi bi-stars" aria-hidden="true"></i> Check before you apply</h2>
+        <p class="small mb-3">See an advisory ATS score for your resume against this vacancy, with tips to improve it.</p>
+        <a class="btn btn-outline-accent btn-sm" href="{% url 'ai_tools:analyse' %}?job={{ job.id }}">Analyse my resume</a>
+      </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

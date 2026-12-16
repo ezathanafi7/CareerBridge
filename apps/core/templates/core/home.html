@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+<section class="hero p-4 p-md-5 mb-5">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7">
+      <h1 class="display-6 fw-bold">Bridge your studies to your career</h1>
+      <p class="lead">Find jobs and internships, join career fairs, and use AI to check how well your resume
+        matches a vacancy before you apply.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-accent btn-lg" href="{% url 'accounts:register' %}">Create a free account</a>
+        <a class="btn btn-outline-light btn-lg" href="{% url 'jobs:list' %}">Browse jobs</a>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <ul class="list-unstyled mb-0">
+        <li class="mb-2"><i class="bi bi-file-earmark-check text-info me-2" aria-hidden="true"></i>Advisory ATS score with clear tips</li>
+        <li class="mb-2"><i class="bi bi-shield-check text-info me-2" aria-hidden="true"></i>Verified resume that never invents experience</li>
+        <li class="mb-2"><i class="bi bi-stars text-info me-2" aria-hidden="true"></i>Job recommendations based on your skills</li>
+        <li><i class="bi bi-calendar-event text-info me-2" aria-hidden="true"></i>A personal plan for every career fair</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="d-flex justify-content-between align-items-baseline mb-3">
+  <h2 class="h4 mb-0">Latest vacancies</h2>
+  <a href="{% url 'jobs:list' %}">See all jobs</a>
+</div>
+<div class="row g-3 mb-5">
+  {% for job in latest_jobs %}
+    <div class="col-md-6 col-lg-4">{% include "jobs/_job_card.html" %}</div>
+  {% empty %}
+    <p class="text-muted">No vacancies are open right now. Please check again soon.</p>
+  {% endfor %}
+</div>
+
+<div class="d-flex justify-content-between align-items-baseline mb-3">
+  <h2 class="h4 mb-0">Upcoming career fairs</h2>
+  <a href="{% url 'career_fairs:list' %}">See all fairs</a>
+</div>
+<div class="row g-3">
+  {% for fair in fairs %}
+    <div class="col-md-6 col-lg-4">{% include "career_fairs/_fair_card.html" %}</div>
+  {% empty %}
+    <p class="text-muted">No career fairs are scheduled yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

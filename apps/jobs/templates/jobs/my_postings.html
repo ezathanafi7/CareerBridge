@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}My job postings{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <h1 class="h3 mb-0">My job postings</h1>
+  <a class="btn btn-accent" href="{% url 'jobs:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Post a vacancy</a>
+</div>
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr>
+        <th scope="col">Vacancy</th><th scope="col">Status</th><th scope="col">Closing date</th>
+        <th scope="col" class="text-center">Applications</th><th scope="col" class="text-end">Actions</th>
+      </tr></thead>
+      <tbody>
+      {% for job in jobs %}
+        <tr>
+          <td>
+            <a class="fw-semibold" href="{% url 'jobs:detail' job.id %}">{{ job.title }}</a>
+            <div class="small text-muted">{{ job.get_job_type_display }} &middot; {{ job.location }}</div>
+            {% if job.is_hidden %}<div class="small text-danger mt-1"><strong>Hidden by the Admin:</strong> {{ job.hidden_reason }}</div>{% endif %}
+          </td>
+          <td>{% status_badge job.status_css job.display_status %}</td>
+          <td>{{ job.closing_date|date:"j M Y" }}</td>
+          <td class="text-center"><a href="{% url 'applications:job_applicants' job.id %}">{{ job.num_applications }}</a></td>
+          <td class="text-end text-nowrap">
+            <a class="btn btn-sm btn-outline-accent" href="{% url 'applications:job_applicants' job.id %}">Applicants</a>
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'jobs:edit' job.id %}">Edit</a>
+            {% if job.status != "closed" %}
+              <form method="post" action="{% url 'jobs:close' job.id %}" class="d-inline" data-confirm="Close this vacancy? It will stop accepting applications.">
+                {% csrf_token %}<button class="btn btn-sm btn-outline-dark">Close</button></form>
+            {% endif %}
+            {% if not job.num_applications %}
+              <form method="post" action="{% url 'jobs:delete' job.id %}" class="d-inline" data-confirm="Delete this vacancy permanently?">
+                {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-muted p-4">You have not posted any vacancy yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

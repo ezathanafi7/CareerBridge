@@ -1,0 +1,33 @@
+"""Settings for the live server. Every secret MUST come from environment variables."""
+
+from django.core.exceptions import ImproperlyConfigured
+
+from .base import *  # noqa: F403
+from .base import SECRET_KEY, env
+
+DEBUG = False  # never show the yellow error page to the public
+
+# Refuse to start without a proper secret key, instead of running insecurely.
+if not SECRET_KEY or len(SECRET_KEY) < 50:
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY must be set to a long random value.")
+
+# ---------------------------------------------------------------------------
+# HTTPS and browser security
+# ---------------------------------------------------------------------------
+# The hosting platform handles HTTPS and tells Django the request was secure.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)  # http -> https
+
+# HSTS: browsers must use HTTPS for this site for the next year.
+SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=60 * 60 * 24 * 365)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+SECURE_HSTS_PRELOAD = True
+
+SECURE_CONTENT_TYPE_NOSNIFF = True  # browsers must not guess file types
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+X_FRAME_OPTIONS = "DENY"  # the site can't be embedded in other sites (clickjacking)
+
+# Login cookies are only sent over HTTPS.
+SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SECURE = True

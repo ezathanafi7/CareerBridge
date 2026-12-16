@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}{{ job.title }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'jobs:list' %}">Jobs</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ job.title }}</li>
+</ol></nav>
+
+{% if not job.is_open %}
+  <div class="alert alert-secondary">This vacancy is {{ job.display_status|lower }} and is not accepting applications.
+    {% if job.is_hidden and job.hidden_reason %}Reason: {{ job.hidden_reason }}{% endif %}</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body p-4">
+      <div class="d-flex gap-3 align-items-start mb-3">
+        {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt="" width="64" height="64" class="rounded border object-fit-contain bg-white">{% endif %}
+        <div>
+          <h1 class="h3 mb-1">{{ job.title }}</h1>
+          <div class="text-muted">{{ job.employer.company_name }} &middot; {{ job.location }}</div>
+        </div>
+      </div>
+      <dl class="row small mb-4">
+        <dt class="col-sm-4">Job type</dt><dd class="col-sm-8">{{ job.get_job_type_display }}</dd>
+        <dt class="col-sm-4">Field of study</dt><dd class="col-sm-8">{{ job.get_field_of_study_display }}</dd>
+        {% if job.salary_min or job.salary_max %}
+          <dt class="col-sm-4">Salary (monthly)</dt>
+          <dd class="col-sm-8">RM {{ job.salary_min|default:"-" }}{% if job.salary_max %} to RM {{ job.salary_max }}{% endif %}</dd>
+        {% endif %}
+        <dt class="col-sm-4">Posted</dt><dd class="col-sm-8">{{ job.published_at|date:"j F Y"|default:"Not published" }}</dd>
+        <dt class="col-sm-4">Closing date</dt><dd class="col-sm-8">{{ job.closing_date|date:"j F Y" }}</dd>
+      </dl>
+      <h2 class="h5">About the role</h2>
+      <p class="text-prewrap">{{ job.description }}</p>
+      {% if job.requirements %}<h2 class="h5">Requirements</h2><p class="text-prewrap">{{ job.requirements }}</p>{% endif %}
+      <h2 class="h5">Skills</h2>
+      <p>{{ job.skills_required }}</p>
+    </div></div>
+  </div>
+
+  <div class="col-lg-4">
+    {% if user.is_authenticated and user.is_job_seeker %}
+      <div class="card mb-3"><div class="card-body">
+        {% if application %}
+          <p class="mb-2">You applied on {{ application.submitted_at|date:"j M Y" }}.</p>
+          <p class="mb-3">Status: {% status_badge application.status application.get_status_display %}</p>
+          <a class="btn btn-outline-accent w-100" href="{% url 'applications:history' application.id %}">View status history</a>
+        {% elif job.is_open %}
+          <a class="btn btn-accent w-100 mb-2" href="{% url 'jobs:apply' job.id %}">Apply now</a>
+          <a class="btn btn-outline-accent w-100" href="{% url 'ai_tools:analyse' %}?job={{ job.id }}">Check my resume for this job</a>
+        {% endif %}
+      </div></div>
+      {% if skill_match.matched or skill_match.missing %}
+        <div class="card"><div class="card-body">
+          <h2 class="h6">Your skills vs. this vacancy</h2>
+          <p class="small text-muted mb-2">Based on the skills in your profile ({{ skill_match.score }}% of the required skills).</p>
+          {% for skill in skill_match.matched %}<span class="badge text-bg-success me-1 mb-1">{{ skill }}</span>{% endfor %}
+          {% for skill in skill_match.missing %}<span class="badge text-bg-light border me-1 mb-1">{{ skill }}</span>{% endfor %}
+        </div></div>
+      {% endif %}
+    {% elif not user.is_authenticated and job.is_open %}
+      <div class="card"><div class="card-body">
+        <p>Log in as a job seeker to apply for this vacancy.</p>
+        <a class="btn btn-accent w-100" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Log in to apply</a>
+      </div></div>
+    {% endif %}
+    <div class="card mt-3"><div class="card-body small">
+      <h2 class="h6">{{ job.employer.company_name }}</h2>
+      <p class="text-muted text-prewrap mb-2">{{ job.employer.description|truncatewords:60 }}</p>
+      {% if job.employer.website %}<a href="{{ job.employer.website }}" target="_blank" rel="noopener noreferrer">Company website</a>{% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

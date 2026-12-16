@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Access denied{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <p class="display-5 fw-bold text-accent">403</p>
+  <h1 class="h4">You do not have access to this page</h1>
+  <p class="text-muted">This page is for another type of account.</p>
+  <a class="btn btn-accent" href="{% url 'core:home' %}">Go to my dashboard</a>
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}{{ fair.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'career_fairs:list' %}">Career fairs</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ fair.name }}</li>
+</ol></nav>
+
+{% if fair.status == "cancelled" %}<div class="alert alert-danger"><strong>This career fair has been cancelled.</strong></div>{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-4"><div class="card-body p-4">
+      <div class="d-flex justify-content-between flex-wrap gap-2">
+        <h1 class="h3 mb-2">{{ fair.name }}</h1>
+        <div>{% status_badge fair.status_css fair.display_status %}</div>
+      </div>
+      <p class="text-muted mb-3">
+        <i class="bi bi-calendar-event" aria-hidden="true"></i> {{ fair.date|date:"l, j F Y" }}, {{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }}<br>
+        <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ fair.mode }}{% if fair.venue %}: {{ fair.venue }}{% endif %}
+        {% if fair.virtual_link %}<br><i class="bi bi-camera-video" aria-hidden="true"></i> <a href="{{ fair.virtual_link }}" target="_blank" rel="noopener noreferrer">Virtual link</a>{% endif %}
+      </p>
+      <p class="text-prewrap">{{ fair.description }}</p>
+      <p class="small text-muted mb-0">Registration closes {{ fair.registration_deadline|date:"j M Y" }}{% if fair.capacity %} &middot; {{ fair.spots_left }} of {{ fair.capacity }} places left{% endif %}</p>
+    </div></div>
+
+    <h2 class="h5">Participating employers</h2>
+    <div class="row g-3 mb-4">
+      {% for p in participants %}
+        <div class="col-md-6"><div class="card h-100"><div class="card-body">
+          <div class="d-flex justify-content-between"><h3 class="h6 mb-1">{{ p.company.company_name }}</h3><span class="badge text-bg-dark">Booth {{ p.booth_number }}</span></div>
+          <div class="small text-muted mb-2">{{ p.get_booth_purpose_display }}</div>
+          {% if p.roles_offered %}<div class="small"><strong>Roles:</strong> {{ p.roles_offered }}</div>{% endif %}
+          {% if p.required_skills %}<div class="small"><strong>Skills:</strong> {{ p.required_skills }}</div>{% endif %}
+          {% for vacancy in p.linked_vacancies.all %}{% if vacancy.is_open %}<a class="badge text-bg-light border text-decoration-none me-1" href="{% url 'jobs:detail' vacancy.id %}">{{ vacancy.title }}</a>{% endif %}{% endfor %}
+        </div></div></div>
+      {% empty %}
+        <p class="text-muted">Participating employers will be listed here once confirmed.</p>
+      {% endfor %}
+    </div>
+
+    <h2 class="h5">Agenda</h2>
+    <div class="card"><ul class="list-group list-group-flush">
+      {% for session in sessions %}
+        <li class="list-group-item d-flex gap-3">
+          <span class="timeline-time fw-semibold">{{ session.start_time|time:"H:i" }} to {{ session.end_time|time:"H:i" }}</span>
+          <div>
+            <div class="fw-semibold">{{ session.title }} <span class="badge text-bg-light border">{{ session.get_session_type_display }}</span></div>
+            <div class="small text-muted">{% if session.speaker %}{{ session.speaker }}{% endif %}{% if session.location %} &middot; {{ session.location }}{% endif %}</div>
+            {% if session.topics %}<div class="small">Topics: {{ session.topics }}</div>{% endif %}
+          </div>
+        </li>
+      {% empty %}
+        <li class="list-group-item text-muted">The agenda has not been published yet.</li>
+      {% endfor %}
+    </ul></div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      {% if not user.is_authenticated %}
+        <p>Log in as a job seeker to register for this fair.</p>
+        <a class="btn btn-accent w-100" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Log in</a>
+      {% elif user.is_job_seeker %}
+        {% if registration %}
+          <p class="mb-2"><i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> You are registered (since {{ registration.registered_at|date:"j M Y" }}).</p>
+          {% if fair.status == "published" and not fair.has_ended %}<a class="btn btn-accent w-100 mb-2" href="{% url 'ai_tools:fair_prep' registration.id %}">Prepare with AI</a>{% endif %}
+          <a class="btn btn-outline-secondary w-100" href="{% url 'career_fairs:my_registrations' %}">Manage my registrations</a>
+        {% elif fair.registration_open %}
+          <form method="post" action="{% url 'career_fairs:register' fair.id %}">{% csrf_token %}
+            <button class="btn btn-accent w-100" type="submit">Register with my profile</button></form>
+          <p class="small text-muted mt-2 mb-0">Your profile details are shared with the organiser.</p>
+        {% else %}
+          <p class="text-muted mb-0">Registration is closed for this fair.</p>
+        {% endif %}
+      {% elif user.is_employer %}
+        {% if participation %}
+          <p class="mb-2">Your request: {% status_badge participation.status participation.get_status_display %}</p>
+          {% if participation.booth_number %}<p class="mb-2">Booth number: <strong>{{ participation.booth_number }}</strong></p>{% endif %}
+          <a class="btn btn-outline-accent w-100" href="{% url 'career_fairs:employer_fairs' %}">Manage participation</a>
+        {% elif fair.open_for_employers %}
+          <a class="btn btn-accent w-100" href="{% url 'career_fairs:join' fair.id %}">Join this fair</a>
+        {% endif %}
+      {% elif user.is_portal_admin %}
+        <a class="btn btn-accent w-100" href="{% url 'career_fairs:manage_fair' fair.id %}">Manage this fair</a>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

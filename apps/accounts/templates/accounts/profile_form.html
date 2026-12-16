@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My profile{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="My profile" subtitle="Employers see this profile when you apply. The AI tools use your skills and resume." %}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card"><div class="card-body">
+        <h2 class="h6 text-muted text-uppercase mb-3">Personal details</h2>
+        {% include "includes/field.html" with field=form.full_name %}
+        <div class="row">
+          <div class="col-sm-6">{% include "includes/field.html" with field=form.phone %}</div>
+          <div class="col-sm-6">{% include "includes/field.html" with field=form.location %}</div>
+        </div>
+        {% include "includes/field.html" with field=form.linkedin_url %}
+        <h2 class="h6 text-muted text-uppercase mt-2 mb-3">Education</h2>
+        <div class="row">
+          <div class="col-sm-6">{% include "includes/field.html" with field=form.education_level %}</div>
+          <div class="col-sm-6">{% include "includes/field.html" with field=form.field_of_study %}</div>
+        </div>
+        {% include "includes/field.html" with field=form.institution %}
+        <h2 class="h6 text-muted text-uppercase mt-2 mb-3">Skills and experience</h2>
+        {% include "includes/field.html" with field=form.skills %}
+        {% include "includes/field.html" with field=form.experience_summary %}
+      </div></div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card"><div class="card-body">
+        <h2 class="h6 text-muted text-uppercase mb-3">Profile resume</h2>
+        {% if profile_resume %}
+          <p class="mb-2"><i class="bi bi-file-earmark-pdf text-danger" aria-hidden="true"></i>
+            <a href="{% url 'accounts:resume' profile_resume.id %}">{{ profile_resume.original_name }}</a>
+            <span class="small text-muted">(uploaded {{ profile_resume.uploaded_at|date:"j M Y" }})</span></p>
+          {% if not profile_resume.has_text %}
+            <div class="alert alert-warning small">No text could be read from this PDF, so the AI tools cannot use it. Please upload a text-based PDF.</div>
+          {% endif %}
+          <p class="small text-muted">Upload a new PDF to replace it. Applications you already sent keep their resume.</p>
+        {% else %}
+          <p class="text-muted small">You have not uploaded a resume yet.</p>
+        {% endif %}
+        {% include "includes/field.html" with field=form.resume %}
+      </div></div>
+    </div>
+  </div>
+  <div class="mt-4"><button type="submit" class="btn btn-accent">Save profile</button></div>
+</form>
+{% endblock %}

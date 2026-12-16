@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Confirm status{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h4">Set status to {{ new_status_label }}?</h1>
+    <p>You are about to mark <strong>{{ application.applicant.full_name }}</strong>'s application for
+      <strong>{{ application.job.title }}</strong> as <strong>{{ new_status_label }}</strong>.
+      The applicant will see this change.</p>
+    <form method="post" action="{% url 'applications:update_status' application.id %}" class="d-flex gap-2">
+      {% csrf_token %}
+      <input type="hidden" name="status" value="{{ new_status }}">
+      <input type="hidden" name="confirmed" value="yes">
+      <button type="submit" class="btn {% if new_status == 'rejected' %}btn-danger{% else %}btn-success{% endif %}">Yes, set to {{ new_status_label }}</button>
+      <a class="btn btn-outline-secondary" href="{% url 'applications:applicant_detail' application.id %}">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}

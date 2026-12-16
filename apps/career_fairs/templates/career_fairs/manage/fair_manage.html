@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}{{ fair.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fairs' %}">Career fairs</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ fair.name }}</li>
+</ol></nav>
+
+<div class="card mb-4"><div class="card-body">
+  <div class="d-flex flex-wrap justify-content-between gap-3">
+    <div>
+      <h1 class="h4 mb-1">{{ fair.name }} {% status_badge fair.status_css fair.display_status %}</h1>
+      <div class="text-muted small">{{ fair.date|date:"l, j F Y" }}, {{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }} &middot; {{ fair.mode }}{% if fair.venue %}: {{ fair.venue }}{% endif %}</div>
+      <div class="text-muted small">Registration deadline {{ fair.registration_deadline|date:"j M Y" }}{% if fair.capacity %} &middot; capacity {{ fair.capacity }}{% endif %}</div>
+    </div>
+    <div class="d-flex flex-wrap gap-2 align-items-start">
+      <a class="btn btn-outline-secondary" href="{% url 'career_fairs:edit_fair' fair.id %}">Edit</a>
+      {% if fair.status == "draft" %}
+        <form method="post" action="{% url 'career_fairs:publish_fair' fair.id %}" data-confirm="Publish this fair? Employers and job seekers will see it.">{% csrf_token %}<button class="btn btn-accent">Publish</button></form>
+      {% endif %}
+      {% if fair.status != "cancelled" %}
+        <form method="post" action="{% url 'career_fairs:cancel_fair' fair.id %}" data-confirm="Cancel this fair? Registered job seekers and employers will see it as cancelled.">{% csrf_token %}<button class="btn btn-outline-danger">Cancel fair</button></form>
+      {% endif %}
+      {% if not num_registrations %}
+        <form method="post" action="{% url 'career_fairs:delete_fair' fair.id %}" data-confirm="Delete this fair permanently?">{% csrf_token %}<button class="btn btn-danger">Delete</button></form>
+      {% endif %}
+    </div>
+  </div>
+</div></div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><a class="card card-hover stat-card text-decoration-none text-reset h-100" href="{% url 'career_fairs:participants' fair.id %}"><div class="card-body">
+    <div class="stat-value">{{ num_pending }}</div><div class="text-muted">Pending employer requests &rarr;</div></div></a></div>
+  <div class="col-md-6"><a class="card card-hover stat-card text-decoration-none text-reset h-100" href="{% url 'career_fairs:registrations' fair.id %}"><div class="card-body">
+    <div class="stat-value">{{ num_registrations }}</div><div class="text-muted">Registered job seekers &rarr;</div></div></a></div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h5 mb-0">Agenda</h2>
+  <a class="btn btn-sm btn-accent" href="{% url 'career_fairs:add_session' fair.id %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add session</a>
+</div>
+<div class="card"><div class="table-responsive">
+  <table class="table align-middle mb-0">
+    <thead class="table-light"><tr><th scope="col">Time</th><th scope="col">Session</th><th scope="col">Speaker</th><th scope="col">Location</th><th scope="col"></th></tr></thead>
+    <tbody>
+    {% for session in sessions %}
+      <tr>
+        <td class="text-nowrap">{{ session.start_time|time:"H:i" }} to {{ session.end_time|time:"H:i" }}</td>
+        <td>{{ session.title }} <span class="badge text-bg-light border">{{ session.get_session_type_display }}</span>{% if session.topics %}<div class="small text-muted">{{ session.topics }}</div>{% endif %}</td>
+        <td>{{ session.speaker|default:"-" }}</td>
+        <td>{{ session.location|default:"-" }}</td>
+        <td class="text-end text-nowrap">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'career_fairs:edit_session' fair.id session.id %}">Edit</a>
+          <form method="post" action="{% url 'career_fairs:delete_session' fair.id session.id %}" class="d-inline" data-confirm="Delete this session?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="p-4 text-muted">No sessions yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

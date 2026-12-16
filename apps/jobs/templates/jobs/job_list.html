@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Jobs{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Find a job or internship" %}
+
+<form method="get" class="card card-body mb-4" role="search">
+  <div class="row g-2 align-items-end">
+    <div class="col-lg-4">{% include "includes/field.html" with field=form.q wrapper_class="mb-0" %}</div>
+    <div class="col-sm-6 col-lg-2">{% include "includes/field.html" with field=form.location wrapper_class="mb-0" %}</div>
+    <div class="col-sm-6 col-lg-2">{% include "includes/field.html" with field=form.job_type wrapper_class="mb-0" %}</div>
+    <div class="col-sm-6 col-lg-2">{% include "includes/field.html" with field=form.field_of_study wrapper_class="mb-0" %}</div>
+    <div class="col-sm-6 col-lg-2">{% include "includes/field.html" with field=form.sort wrapper_class="mb-0" %}</div>
+  </div>
+  <div class="mt-3 d-flex gap-2">
+    <button type="submit" class="btn btn-accent"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+    <a class="btn btn-outline-secondary" href="{% url 'jobs:list' %}">Clear</a>
+  </div>
+</form>
+
+<p class="text-muted small" aria-live="polite">{{ page_obj.paginator.count }} vacanc{{ page_obj.paginator.count|pluralize:"y,ies" }} found</p>
+<div class="row g-3">
+  {% for job in page_obj %}
+    <div class="col-md-6 col-lg-4">{% include "jobs/_job_card.html" %}</div>
+  {% empty %}
+    <div class="col-12"><div class="alert alert-info">No vacancy matches your search. Try fewer words or clear the filters.</div></div>
+  {% endfor %}
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

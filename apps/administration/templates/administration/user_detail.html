@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ account.full_name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'administration:users' %}">Users</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ account.full_name }}</li>
+</ol></nav>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body">
+      <h1 class="h4">{{ account.full_name }}</h1>
+      <dl class="row mb-0">
+        <dt class="col-sm-4">Email</dt><dd class="col-sm-8">{{ account.email }}</dd>
+        <dt class="col-sm-4">Role</dt><dd class="col-sm-8">{{ account.get_role_display }}</dd>
+        <dt class="col-sm-4">Registered</dt><dd class="col-sm-8">{{ account.date_joined|date:"j F Y, H:i" }}</dd>
+        <dt class="col-sm-4">Last login</dt><dd class="col-sm-8">{{ account.last_login|date:"j F Y, H:i"|default:"Never" }}</dd>
+        <dt class="col-sm-4">Account status</dt><dd class="col-sm-8">{% if account.is_active %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Deactivated</span>{% endif %}</dd>
+        {% if profile %}
+          <dt class="col-sm-4">Phone</dt><dd class="col-sm-8">{{ profile.phone|default:"-" }}</dd>
+          <dt class="col-sm-4">Education</dt><dd class="col-sm-8">{{ profile.get_education_level_display|default:"-" }}{% if profile.institution %}, {{ profile.institution }}{% endif %}</dd>
+          <dt class="col-sm-4">Skills</dt><dd class="col-sm-8">{{ profile.skills|default:"-" }}</dd>
+          <dt class="col-sm-4">Applications</dt><dd class="col-sm-8">{{ num_applications }}</dd>
+        {% elif company %}
+          <dt class="col-sm-4">Company</dt><dd class="col-sm-8">{{ company.company_name }} ({{ company.get_industry_display }})</dd>
+          <dt class="col-sm-4">Contact</dt><dd class="col-sm-8">{{ company.contact_email|default:"-" }}{% if company.phone %}, {{ company.phone }}{% endif %}</dd>
+          <dt class="col-sm-4">Job postings</dt><dd class="col-sm-8">{{ num_postings }}</dd>
+        {% endif %}
+      </dl>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body d-grid gap-2">
+      {% if account == user %}
+        <p class="small text-muted mb-0">This is your own account.</p>
+      {% else %}
+        {% if account.is_active %}
+          <form method="post" action="{% url 'administration:deactivate_user' account.id %}" data-confirm="Deactivate this account? The user will not be able to log in." class="d-grid">{% csrf_token %}<button class="btn btn-outline-warning">Deactivate account</button></form>
+        {% else %}
+          <form method="post" action="{% url 'administration:reactivate_user' account.id %}" class="d-grid">{% csrf_token %}<button class="btn btn-outline-success">Reactivate account</button></form>
+        {% endif %}
+        <a class="btn btn-outline-danger" href="{% url 'administration:delete_user' account.id %}">Delete account</a>
+      {% endif %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

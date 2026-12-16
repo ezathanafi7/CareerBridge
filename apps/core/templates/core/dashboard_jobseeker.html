@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Welcome, "|add:user.full_name subtitle="Your job search at a glance." %}
+
+{% if not profile.is_complete %}
+  <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span>Complete your profile and upload a resume to apply for jobs and use the AI tools.</span>
+    <a class="btn btn-sm btn-dark" href="{% url 'accounts:profile' %}">Complete profile</a>
+  </div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  {% for label, count, value in status_counts %}
+    <div class="col-6 col-lg-3">
+      <a class="card stat-card card-hover h-100 text-decoration-none text-reset" href="{% url 'applications:my_applications' %}">
+        <div class="card-body">
+          <div class="stat-value">{{ count }}</div>
+          <div class="text-muted">{{ label }}</div>
+        </div>
+      </a>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header bg-white d-flex justify-content-between">
+        <h2 class="h6 mb-0">Recent applications</h2>
+        <a class="small" href="{% url 'applications:my_applications' %}">View all</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for application in recent_applications %}
+          <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+            <div>
+              <div class="fw-semibold">{{ application.job.title }}</div>
+              <div class="small text-muted">{{ application.job.employer.company_name }} &middot; {{ application.submitted_at|date:"j M Y" }}</div>
+            </div>
+            {% status_badge application.status application.get_status_display %}
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">You have not applied for any vacancy yet. <a href="{% url 'jobs:list' %}">Browse jobs</a>.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-4">
+      <div class="card-header bg-white"><h2 class="h6 mb-0">AI tools</h2></div>
+      <div class="list-group list-group-flush">
+        {% if ai.analysis_enabled %}<a class="list-group-item list-group-item-action" href="{% url 'ai_tools:analyse' %}"><i class="bi bi-file-earmark-bar-graph me-2" aria-hidden="true"></i>Analyse my resume against a job</a>{% endif %}
+        {% if ai.recommendation_enabled %}<a class="list-group-item list-group-item-action" href="{% url 'ai_tools:recommended_jobs' %}"><i class="bi bi-stars me-2" aria-hidden="true"></i>Recommended jobs for me</a>{% endif %}
+        {% if ai.fair_prep_enabled %}<a class="list-group-item list-group-item-action" href="{% url 'ai_tools:fair_prep_list' %}"><i class="bi bi-map me-2" aria-hidden="true"></i>Prepare for a career fair</a>{% endif %}
+        <a class="list-group-item list-group-item-action" href="{% url 'ai_tools:analysis_history' %}"><i class="bi bi-clock-history me-2" aria-hidden="true"></i>Analysis history</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-white d-flex justify-content-between">
+        <h2 class="h6 mb-0">My upcoming career fairs</h2>
+        <a class="small" href="{% url 'career_fairs:list' %}">Find fairs</a>
+      </div>
+      <ul class="list-group list-group-flush">
+        {% for registration in registrations %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="{% url 'career_fairs:detail' registration.fair.id %}">{{ registration.fair.name }}</a>
+            <span class="small text-muted">{{ registration.fair.date|date:"j M Y" }}</span>
+          </li>
+        {% empty %}
+          <li class="list-group-item text-muted">You are not registered for any upcoming fair.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

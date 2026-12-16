@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Company profile{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Company profile" subtitle="Job seekers see these details on your vacancies and at career fairs." %}
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card"><div class="card-body">
+        <div class="row">
+          <div class="col-sm-7">{% include "includes/field.html" with field=form.company_name %}</div>
+          <div class="col-sm-5">{% include "includes/field.html" with field=form.industry %}</div>
+        </div>
+        {% include "includes/field.html" with field=form.description %}
+        <div class="row">
+          <div class="col-sm-6">{% include "includes/field.html" with field=form.contact_email %}</div>
+          <div class="col-sm-6">{% include "includes/field.html" with field=form.phone %}</div>
+          <div class="col-sm-6">{% include "includes/field.html" with field=form.website %}</div>
+          <div class="col-sm-6">{% include "includes/field.html" with field=form.location %}</div>
+        </div>
+      </div></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card"><div class="card-body">
+        <h2 class="h6 text-muted text-uppercase mb-3">Logo (optional)</h2>
+        {% if company.logo %}<img src="{{ company.logo.url }}" alt="{{ company.company_name }} logo" class="img-fluid rounded border mb-3" style="max-height:120px">{% endif %}
+        {% include "includes/field.html" with field=form.logo %}
+      </div></div>
+    </div>
+  </div>
+  <div class="mt-4"><button type="submit" class="btn btn-accent">Save company profile</button></div>
+</form>
+{% endblock %}

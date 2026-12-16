@@ -1,0 +1,10 @@
+"""Settings for 'python manage.py test': fast password hashing, offline AI, temporary uploads."""
+import tempfile
+
+from .dev import *  # noqa: F403
+
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]  # tests only: fast
+AI_PROVIDER = "offline"
+GEMINI_API_KEY = ""
+MEDIA_ROOT = tempfile.mkdtemp(prefix="careerbridge-test-media-")
+AXES_ENABLED = False

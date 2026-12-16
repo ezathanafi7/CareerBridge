@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Fair details{% endblock %}
+{% block content %}
+{% if participation %}{% include "includes/page_header.html" with title="Edit fair details" subtitle=fair.name %}
+{% else %}{% include "includes/page_header.html" with title="Join "|add:fair.name subtitle="These details help job seekers and the AI fair planner find you." %}{% endif %}
+<form method="post" class="card card-body" novalidate>
+  {% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  {% include "includes/field.html" with field=form.booth_purpose %}
+  {% include "includes/field.html" with field=form.roles_offered %}
+  {% include "includes/field.html" with field=form.required_skills %}
+  {% include "includes/field.html" with field=form.field_of_study %}
+  {% include "includes/field.html" with field=form.linked_vacancies %}
+  <div class="d-flex gap-2">
+    <button type="submit" class="btn btn-accent">{% if participation %}Save details{% else %}Send request{% endif %}</button>
+    <a class="btn btn-outline-secondary" href="{% url 'career_fairs:employer_fairs' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

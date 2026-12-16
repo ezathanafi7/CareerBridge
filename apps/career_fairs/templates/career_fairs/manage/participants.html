@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}Employers: {{ fair.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fairs' %}">Career fairs</a></li>
+  <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fair' fair.id %}">{{ fair.name }}</a></li>
+  <li class="breadcrumb-item active" aria-current="page">Employers</li>
+</ol></nav>
+{% include "includes/page_header.html" with title="Employer join requests" subtitle=fair.name %}
+
+{% for row in rows %}
+  {% with p=row.participation form=row.form %}
+  <div class="card mb-3"><div class="card-body">
+    <div class="row g-3">
+      <div class="col-lg-7">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+          <h2 class="h6 mb-0">{{ p.company.company_name }}</h2>
+          {% status_badge p.status p.get_status_display %}
+          {% if p.booth_number %}<span class="badge text-bg-dark">Booth {{ p.booth_number }}</span>{% endif %}
+          {% if not p.is_complete %}<span class="badge text-bg-warning">Incomplete details</span>{% endif %}
+        </div>
+        <dl class="row small mb-0">
+          <dt class="col-sm-4">Booth purpose</dt><dd class="col-sm-8">{{ p.get_booth_purpose_display }}</dd>
+          <dt class="col-sm-4">Roles offered</dt><dd class="col-sm-8">{{ p.roles_offered|default:"-" }}</dd>
+          <dt class="col-sm-4">Required skills</dt><dd class="col-sm-8">{{ p.required_skills|default:"-" }}</dd>
+          <dt class="col-sm-4">Field of study</dt><dd class="col-sm-8">{{ p.get_field_of_study_display|default:"-" }}</dd>
+          <dt class="col-sm-4">Linked vacancies</dt><dd class="col-sm-8">{% for v in p.linked_vacancies.all %}{{ v.title }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</dd>
+          <dt class="col-sm-4">Requested</dt><dd class="col-sm-8">{{ p.requested_at|date:"j M Y, H:i" }}</dd>
+        </dl>
+      </div>
+      <div class="col-lg-5">
+        <form method="post" action="{% url 'career_fairs:decide' p.id %}" class="border rounded p-3 bg-light">
+          {% csrf_token %}
+          <div class="row g-2 align-items-end">
+            <div class="col-6">{% include "includes/field.html" with field=form.decision wrapper_class="mb-0" %}</div>
+            <div class="col-6">{% include "includes/field.html" with field=form.booth_number wrapper_class="mb-0" %}</div>
+          </div>
+          <button type="submit" class="btn btn-sm btn-accent mt-2">Save decision</button>
+        </form>
+      </div>
+    </div>
+  </div></div>
+  {% endwith %}
+{% empty %}
+  <div class="alert alert-info">No employer has asked to join this fair yet.</div>
+{% endfor %}
+{% endblock %}

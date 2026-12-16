@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}My applications{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="My applications" subtitle="The status changes when the employer reviews your application." %}
+<div class="card">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light"><tr>
+        <th scope="col">Vacancy</th><th scope="col">Employer</th><th scope="col">Applied on</th>
+        <th scope="col">Status</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
+      </tr></thead>
+      <tbody>
+      {% for application in page_obj %}
+        <tr>
+          <td><a href="{% url 'jobs:detail' application.job.id %}">{{ application.job.title }}</a></td>
+          <td>{{ application.job.employer.company_name }}</td>
+          <td>{{ application.submitted_at|date:"j M Y, H:i" }}</td>
+          <td>{% status_badge application.status application.get_status_display %}</td>
+          <td class="text-end"><a class="btn btn-sm btn-outline-accent" href="{% url 'applications:history' application.id %}">History</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="p-4 text-muted">You have not applied for any vacancy yet. <a href="{% url 'jobs:list' %}">Browse jobs</a>.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Too many attempts{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <p class="display-5 fw-bold text-accent">429</p>
+  <h1 class="h4">Too many attempts</h1>
+  <p class="text-muted">For your security, please wait 15 minutes before trying again.</p>
+  <a class="btn btn-accent" href="{% url 'core:home' %}">Back to CareerBridge</a>
+</div>
+{% endblock %}

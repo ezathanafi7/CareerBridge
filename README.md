@@ -1,0 +1,158 @@
+# CareerBridge
+
+Job Portal and Career Fair Management System featuring an AI Resume Analysis and Evaluation
+(UniKL MIIT Final Year Project).
+
+Built with Django 5.2, Bootstrap 5 and the Google Gemini API. It uses SQLite.
+
+---
+
+## 1. Run it on your laptop
+
+Open a terminal in this folder (the one with `manage.py`).
+
+```
+pip install -r requirements.txt
+copy .env.example .env          (on macOS/Linux: cp .env.example .env)
+```
+
+Open `.env` and fill in `DJANGO_SECRET_KEY` and `GEMINI_API_KEY`. To create a secret key, run:
+
+```
+python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"
+```
+
+Then create the database, add demo data and start the server:
+
+```
+python manage.py migrate
+python manage.py seed_demo
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000. All demo accounts use the password `Demo@12345`:
+
+| Email | Role |
+|---|---|
+| admin@demo.test | Admin |
+| aina@demo.test | Job seeker (computing, good resume) |
+| haziq@demo.test | Job seeker (business, weak resume: shows the verified resume feature) |
+| techverse@demo.test | Employer |
+| greenleaf@demo.test | Employer |
+
+To create your own Admin account: `python manage.py createsuperuser`.
+
+**No Gemini key?** Set `AI_PROVIDER=offline` in `.env`. The AI pages then use simple keyword
+rules on your laptop, and each result says it came from the offline provider.
+
+**Run the automated tests:** `python manage.py test` (they always use the offline provider).
+
+---
+
+## 2. Project structure
+
+The project has one settings package (`config`) and one Django app per SRS module, all inside `apps/`.
+Every app has the same layout, so you always know where to look:
+
+| File | What it holds |
+|---|---|
+| `models.py` | Database tables |
+| `forms.py` | Form fields and validation |
+| `services.py` | Business rules (the "how"), kept out of views so they can be reused and tested |
+| `views.py` or `views/` | What each page does: read the request, call services, render a template |
+| `urls.py` | Web addresses of the app's pages |
+| `templates/<app>/` | HTML pages of the app |
+| `admin.py` | Django admin screens (developers only, at `/django-admin/`) |
+| `tests.py` | Automated tests |
+
+```
+job-portal/
+├── manage.py
+├── requirements.txt
+├── .env.example            Copy to .env (secrets; never upload .env)
+├── config/                 Project settings
+│   ├── settings/
+│   │   ├── base.py         Shared settings
+│   │   ├── dev.py          Laptop (used by runserver)
+│   │   ├── prod.py         Live server (HTTPS, secure cookies)
+│   │   └── test.py         Automated tests (offline AI, temporary uploads)
+│   └── urls.py             Mounts every app under its own prefix
+├── apps/
+│   ├── core/               Shared pieces used by every module
+│   ├── accounts/           Module 1  Account and Access          /accounts/
+│   ├── jobs/               Module 2  Job Recruitment             /jobs/
+│   ├── applications/       Module 3  Application Tracking        /applications/
+│   ├── career_fairs/       Module 4  Career Fair Management      /career-fairs/
+│   ├── ai_tools/           Module 5  AI Resume and Career Tools  /ai/
+│   └── administration/     Module 6  Administration              /administration/
+├── templates/              Shared layout: base.html, navigation, form includes, error pages
+└── static/                 CSS, JavaScript and the CareerBridge logo
+```
+
+### Where each feature lives
+
+| Feature | App | Main files |
+|---|---|---|
+| F01 Register Account, F02 Log In, F05 Log Out | accounts | `views.py` (register, login_view, logout_view) |
+| F03 Manage Job Seeker Profile | accounts | `views.py` (edit_profile), `services.py` (save_resume) |
+| F04 Manage Company Profile | accounts | `views.py` (edit_company) |
+| F06 Search and View Jobs | jobs | `views.py` (job_list, job_detail), `services.py` (search_jobs) |
+| F07 Apply for Job | jobs | `views.py` (apply), `applications/services.py` (submit_application) |
+| F08 Manage Job Postings | jobs | `views.py` (my_postings, create/edit/close/delete) |
+| F09 Track Application Status | applications | `views.py` (my_applications, application_history) |
+| F10 Review Applicants and Update Status | applications | `views.py` (job_applicants, applicant_detail, update_status), `services.py` (change_status) |
+| F11 Register for Career Fair | career_fairs | `views/jobseeker.py` |
+| F12 Join Career Fair and Provide Fair Details | career_fairs | `views/employer.py` |
+| F13 Manage Career Fair Events and Agenda | career_fairs | `views/manage.py` (fairs and sessions) |
+| F14 Manage Participating Employers and Registrations | career_fairs | `views/manage.py` (participants, decide, registrations, CSV) |
+| F15 Analyse and Evaluate Resume | ai_tools | `views/analysis.py`, `services/resume_analysis.py` |
+| F16 Generate Verified Resume | ai_tools | `views/verified_resume.py`, `services/verified_resume.py` |
+| F17 View Recommended Jobs | ai_tools | `views/recommendations.py`, `services/recommendations.py` |
+| F18 Prepare for Career Fair with AI | ai_tools | `views/fair_prep.py`, `services/fair_prep.py` |
+| F19 Access Admin Dashboard | administration | `views.py` (dashboard), `services.py` (dashboard_stats) |
+| F20 Manage Users | administration | `views.py` (user_list, user_detail, set_active, delete_user) |
+| F21 Moderate Job Postings | administration | `views.py` (posting_list, posting_detail, restore) |
+| F22 Configure AI Settings | administration | `views.py` (ai_settings), `services.py` (save_ai_settings) |
+
+### apps/core (shared)
+
+| File | Purpose |
+|---|---|
+| `views.py` | Home page and the job seeker / employer dashboards (the Admin goes to `administration`) |
+| `decorators.py` | `jobseeker_required`, `employer_required`, `admin_required` (page access by role) |
+| `forms.py` | `StyledFormMixin` (Bootstrap styling for every form) and skills field validation |
+| `skills.py` | Reading and comparing comma-separated skills ("Python, Django") |
+| `pdf.py` | Reading text from a PDF resume, and building the ATS-friendly PDF |
+| `validators.py` | Resume (PDF, 5 MB) and logo (JPG/PNG, 2 MB) checks |
+| `choices.py` | Field of study list shared by profiles, vacancies and fairs |
+| `pagination.py`, `ratelimit.py` | Page numbers for long lists; sign-up rate limit |
+| `templatetags/cb_tags.py` | `status_badge`, `score_colour` and `query_with` for templates |
+| `management/commands/seed_demo.py` | `python manage.py seed_demo` |
+| `testing.py` | Helpers that create test data for every app's `tests.py` |
+
+### apps/ai_tools (AI)
+
+| File | Purpose |
+|---|---|
+| `prompts.py` | The fixed prompts and the scoring rubric sent to Gemini |
+| `schemas.py` | Checks every AI reply before it is saved (scores 0 to 100, known IDs only) |
+| `services/providers.py` | Chooses Gemini or offline (`AI_PROVIDER`) and logs every call for the AI status |
+| `services/gemini.py` | Gemini API client (standard library only; the key is sent in a header) |
+| `services/offline.py` | Rule-based provider for demos and tests |
+
+---
+
+## 3. Scope notes
+
+* Application statuses are the four in the SRS: Pending, Shortlisted, Accepted, Rejected.
+  Accepted and Rejected ask the employer to confirm first.
+* Employers do not need Admin approval to register (not in the SRS). Job seekers cannot withdraw an application.
+* Bootstrap 5 is used for the interface (the SRS mentions Tailwind).
+* The AI score is advisory and never changes an application status.
+* Resumes are never served as public files: `/accounts/resumes/<id>/` checks who is asking.
+
+## 4. Before going live
+
+* Use `config.settings.prod` (set in `config/wsgi.py`) with a new `DJANGO_SECRET_KEY`.
+* Set `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`, then run `python manage.py collectstatic`.
+* Let the web server serve only `/static/` and `/media/logos/`. Do not serve `/media/resumes/`.

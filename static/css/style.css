@@ -1,0 +1,68 @@
+/* CareerBridge brand styles on top of Bootstrap 5. Colours come from the CareerBridge logo. */
+:root {
+  --cb-nav: #1c1c1c;
+  --cb-accent: #1b6f7f;
+  --cb-accent-dark: #155866;
+  --cb-accent-light: #6cc9d6;
+  --cb-page: #f7f6f2;
+  --cb-ink: #141414;
+  --bs-link-color: var(--cb-accent);
+  --bs-link-hover-color: var(--cb-accent-dark);
+  --bs-link-color-rgb: 27, 111, 127;
+  --bs-link-hover-color-rgb: 21, 88, 102;
+}
+
+body { background: var(--cb-page); color: var(--cb-ink); }
+
+.skip-link { position: absolute; left: 1rem; top: .5rem; z-index: 2000; background: #fff; padding: .5rem 1rem; }
+
+/* Navigation and footer */
+.cb-nav { background: var(--cb-nav); }
+.cb-nav .nav-link.active { color: var(--cb-accent-light) !important; }
+.cb-footer { background: var(--cb-nav); color: #cfcfcf; }
+
+/* Accent button and text */
+.btn-accent { --bs-btn-color: #fff; --bs-btn-bg: var(--cb-accent); --bs-btn-border-color: var(--cb-accent);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--cb-accent-dark); --bs-btn-hover-border-color: var(--cb-accent-dark);
+  --bs-btn-active-bg: var(--cb-accent-dark); --bs-btn-disabled-bg: var(--cb-accent); --bs-btn-disabled-border-color: var(--cb-accent); }
+.btn-outline-accent { --bs-btn-color: var(--cb-accent); --bs-btn-border-color: var(--cb-accent);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--cb-accent); --bs-btn-hover-border-color: var(--cb-accent);
+  --bs-btn-active-bg: var(--cb-accent-dark); --bs-btn-active-color: #fff; }
+.text-accent { color: var(--cb-accent) !important; }
+.bg-accent-subtle { background: #e3f3f5 !important; }
+
+/* Focus outlines that are easy to see */
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--cb-accent); box-shadow: 0 0 0 .2rem rgba(27, 111, 127, .3); }
+.form-check-input:checked { background-color: var(--cb-accent); border-color: var(--cb-accent); }
+.page-link { color: var(--cb-accent); }
+.page-item.active .page-link { background: var(--cb-accent); border-color: var(--cb-accent); }
+
+/* Cards */
+.card { border: 1px solid #e4e2db; border-radius: .75rem; }
+.card-hover { transition: box-shadow .15s ease; }
+.card-hover:hover { box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08); }
+.stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--cb-accent); line-height: 1.1; }
+
+/* Hero on the home page */
+.hero { background: linear-gradient(135deg, var(--cb-nav) 0%, #23434a 100%); color: #fff; border-radius: 1rem; }
+.hero .lead { color: #d9e9ec; }
+
+/* AI score */
+.score-circle { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; flex-direction: column; border: 8px solid currentColor; }
+.score-circle .score-number { font-size: 2.2rem; font-weight: 700; line-height: 1; }
+
+/* Before-and-after comparison */
+.diff-table td { font-size: .875rem; vertical-align: top; white-space: pre-wrap; word-break: break-word; }
+.diff-added   td.new { background: #e6f4ea; }
+.diff-removed td.old { background: #fdecea; text-decoration: line-through; }
+.diff-reworded td.old { background: #fff4e5; }
+.diff-reworded td.new { background: #fff4e5; }
+.legend-box { display: inline-block; width: .9rem; height: .9rem; border-radius: .2rem; vertical-align: middle; }
+
+/* Schedule list */
+.timeline-time { min-width: 7.5rem; font-variant-numeric: tabular-nums; }
+
+/* Long text that people typed keeps its line breaks */
+.text-prewrap { white-space: pre-line; }

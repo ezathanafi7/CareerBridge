@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Admin dashboard" subtitle="CareerBridge at a glance." %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><a class="card stat-card card-hover h-100 text-decoration-none text-reset" href="{% url 'administration:users' %}?role=job_seeker"><div class="card-body"><div class="stat-value">{{ totals.job_seekers }}</div><div class="text-muted">Job seekers</div></div></a></div>
+  <div class="col-6 col-lg-3"><a class="card stat-card card-hover h-100 text-decoration-none text-reset" href="{% url 'administration:users' %}?role=employer"><div class="card-body"><div class="stat-value">{{ totals.employers }}</div><div class="text-muted">Employers</div></div></a></div>
+  <div class="col-6 col-lg-3"><a class="card stat-card card-hover h-100 text-decoration-none text-reset" href="{% url 'administration:postings' %}?status=published"><div class="card-body"><div class="stat-value">{{ totals.open_postings }}</div><div class="text-muted">Open job postings</div></div></a></div>
+  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="stat-value">{{ totals.applications }}</div><div class="text-muted">Applications</div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header bg-white d-flex justify-content-between"><h2 class="h6 mb-0">Career fairs</h2><a class="small" href="{% url 'career_fairs:manage_fairs' %}">Manage fairs</a></div>
+      <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th scope="col">Fair</th><th scope="col">Date</th><th scope="col" class="text-center">Registered</th><th scope="col" class="text-center">Employers</th></tr></thead>
+        <tbody>
+        {% for fair in fairs %}
+          <tr><td><a href="{% url 'career_fairs:manage_fair' fair.id %}">{{ fair.name }}</a> {% status_badge fair.status_css fair.display_status %}</td>
+            <td>{{ fair.date|date:"j M Y" }}</td><td class="text-center">{{ fair.num_registered }}</td><td class="text-center">{{ fair.num_employers }}</td></tr>
+        {% empty %}
+          <tr><td colspan="4" class="p-4 text-muted">No published fairs yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card mb-4"><div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 mb-0">AI service</h2>
+        {% if ai_status == "available" %}<span class="badge text-bg-success">Available</span>
+        {% elif ai_status == "unavailable" %}<span class="badge text-bg-danger">Unavailable</span>
+        {% else %}<span class="badge text-bg-secondary">No requests yet</span>{% endif %}
+      </div>
+      <p class="small text-muted">Based on the most recent AI request.</p>
+      <dl class="row mb-0">
+        <dt class="col-8 fw-normal">Resume analyses</dt><dd class="col-4 text-end fw-semibold">{{ ai_counts.analyses }}</dd>
+        <dt class="col-8 fw-normal">Verified resumes</dt><dd class="col-4 text-end fw-semibold">{{ ai_counts.verified_resumes }}</dd>
+        <dt class="col-8 fw-normal">Career fair plans</dt><dd class="col-4 text-end fw-semibold mb-0">{{ ai_counts.fair_plans }}</dd>
+      </dl>
+    </div></div>
+    <div class="card"><div class="list-group list-group-flush">
+      <a class="list-group-item list-group-item-action" href="{% url 'administration:users' %}">Manage users</a>
+      <a class="list-group-item list-group-item-action" href="{% url 'administration:postings' %}">Moderate job postings</a>
+      <a class="list-group-item list-group-item-action" href="{% url 'administration:ai_settings' %}">Configure AI settings</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

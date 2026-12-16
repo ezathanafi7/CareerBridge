@@ -1,0 +1,22 @@
+{% load cb_tags %}
+{% if page_obj.paginator.num_pages > 1 %}
+<nav aria-label="Pages" class="mt-3">
+  <ul class="pagination justify-content-center flex-wrap">
+    {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?{% query_with page=page_obj.previous_page_number %}">Previous</a></li>
+    {% endif %}
+    {% for number in page_obj.elided_range %}
+      {% if number == page_obj.paginator.ELLIPSIS %}
+        <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+      {% elif number == page_obj.number %}
+        <li class="page-item active" aria-current="page"><span class="page-link">{{ number }}</span></li>
+      {% else %}
+        <li class="page-item"><a class="page-link" href="?{% query_with page=number %}">{{ number }}</a></li>
+      {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?{% query_with page=page_obj.next_page_number %}">Next</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}

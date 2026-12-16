@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Delete account{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-8 col-lg-6">
+  <div class="card border-danger"><div class="card-body p-4">
+    <h1 class="h4 text-danger">Delete this account?</h1>
+    <p>You are about to delete <strong>{{ account.full_name }}</strong> ({{ account.email }}, {{ account.get_role_display }}).</p>
+    <p>This also deletes everything that belongs to the account, such as {% if account.is_employer %}the company profile, job postings and their applications{% else %}the profile, resumes, applications and fair registrations{% endif %}. This cannot be undone.</p>
+    <form method="post" class="d-flex gap-2">{% csrf_token %}
+      <button type="submit" class="btn btn-danger">Yes, delete the account</button>
+      <a class="btn btn-outline-secondary" href="{% url 'administration:user_detail' account.id %}">Cancel</a>
+    </form>
+  </div></div>
+</div></div>
+{% endblock %}
