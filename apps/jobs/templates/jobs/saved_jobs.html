@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Saved jobs{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Saved jobs" subtitle="Vacancies you saved to come back to. Only you can see this list." %}
+{% if items %}
+<div class="card"><div class="table-responsive">
+  <table class="table align-middle list-table">
+    <thead class="table-light"><tr>
+      <th scope="col">Vacancy</th><th scope="col" class="col-text">Company</th><th scope="col" class="col-date">Closing date</th>
+      <th scope="col" class="col-status">Status</th><th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+    </tr></thead>
+    <tbody>
+    {% for item in items %}{% with job=item.job %}
+      <tr>
+        <td>
+          {% if job.is_open or item.applied %}<a class="list-title" href="{% url 'jobs:detail' job.id %}">{{ job.title }}</a>{% else %}<span class="list-title">{{ job.title }}</span>{% endif %}
+          <div class="list-sub">{{ job.location }} &middot; {{ job.get_job_type_display }} &middot; saved {{ item.saved_at|date:"j M Y" }}</div>
+        </td>
+        <td class="col-text">{{ job.employer.company_name }}</td>
+        <td class="col-date">{{ job.closing_date|date:"j M Y" }}</td>
+        <td class="col-status">
+          {% if item.applied %}<span class="badge text-bg-info">Applied</span>
+          {% elif job.is_open %}<span class="badge text-bg-success">Open</span>
+          {% else %}<span class="badge text-bg-secondary">Closed</span>{% endif %}
+        </td>
+        <td class="col-actions">
+          {% if job.is_open and not item.applied %}<a class="btn btn-sm btn-accent" href="{% url 'jobs:apply' job.id %}">Apply</a>{% endif %}
+          {% include "jobs/_save_button.html" with saved=True %}
+        </td>
+      </tr>
+    {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+<p class="small text-muted mt-2">Closed vacancies stay here, marked Closed, until you remove them. They can no longer receive applications.</p>
+{% else %}
+  <div class="empty-box">
+    <i class="bi bi-bookmark display-6 d-block mb-2" aria-hidden="true"></i>
+    <p class="fw-semibold mb-1">No saved jobs yet</p>
+    <p class="mb-3">Select <strong>Save job</strong> on any vacancy to keep it here.</p>
+    <a class="btn btn-accent" href="{% url 'jobs:list' %}">Find jobs</a>
+  </div>
+{% endif %}
+{% endblock %}

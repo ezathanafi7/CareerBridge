@@ -4,13 +4,13 @@
 {% include "includes/page_header.html" with title="Analyse and evaluate my resume" subtitle="Get an advisory ATS score for your resume against a vacancy, with tips to improve it." %}
 <div class="row g-4">
   <div class="col-lg-7">
-    <form method="post" enctype="multipart/form-data" class="card card-body" novalidate>
+    <form method="post" enctype="multipart/form-data" class="card card-body" novalidate data-once>
       {% csrf_token %}
       {% include "includes/form_errors.html" %}
       {% include "includes/field.html" with field=form.job %}
       {% include "includes/field.html" with field=form.resume_choice %}
       <div id="upload-field">{% include "includes/field.html" with field=form.new_resume %}</div>
-      <button type="submit" class="btn btn-accent">Analyse resume</button>
+      <button type="submit" class="btn btn-accent" data-loading-text="Analysing… this can take up to a minute">Analyse resume</button>
       <p class="small text-muted mt-2 mb-0">This can take up to a minute.</p>
     </form>
   </div>
@@ -22,7 +22,19 @@
         <li>The AI compares it with the vacancy using a fixed rubric: structure, keywords, clarity and completeness.</li>
         <li>You get a score out of 100, the keywords you match and miss, and tips in plain language.</li>
       </ol>
-      <p class="mb-0">The score is advisory. It is not an official score from any employer's ATS.</p>
+      <p class="mb-0">The score is advisory. It is not an official score from any employer's ATS, and employers never see it.</p>
+    </div></div>
+    <div class="card mt-3"><div class="card-body small">
+      <h2 class="h6">What is sent, and where</h2>
+      {% if ai_provider == "offline" %}
+        <p class="mb-0">This site is running the <strong>offline provider</strong>: your resume is checked with simple
+          keyword rules on the CareerBridge server and isn't sent anywhere else.</p>
+      {% else %}
+        <p class="mb-2">The text read from your resume (including any contact details in it) and the vacancy details are
+          sent to Google's Gemini API. Your PDF file and account details are not sent.</p>
+        <p class="mb-0">Remove details you don't want to share from the resume first.
+          <a href="{% url 'core:ai_processing' %}">More about AI and resume processing</a>.</p>
+      {% endif %}
     </div></div>
   </div>
 </div>

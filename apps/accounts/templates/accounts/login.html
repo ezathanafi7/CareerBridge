@@ -1,19 +1,30 @@
 {% extends "base.html" %}
-{% block title %}Log in{% endblock %}
+{% block title %}Sign in{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-6 col-lg-5">
-    <div class="card shadow-sm">
-      <div class="card-body p-4">
-        <h1 class="h4 mb-1">Log in</h1>
-        <p class="text-muted">New to CareerBridge? <a href="{% url 'accounts:register' %}">Create an account</a>.</p>
-        <form method="post" novalidate>
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.GET.next }}">
-          {% include "includes/form_fields.html" %}
-          <button type="submit" class="btn btn-accent w-100">Log in</button>
-        </form>
-      </div>
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="card-body">
+      <h1 class="h3 mb-1">Sign in</h1>
+      <p class="text-muted mb-4">New to CareerBridge? <a href="{% url 'accounts:register' %}">Create an account</a>.</p>
+
+      {% include "includes/social_buttons.html" with next=request.GET.next %}
+
+      <form method="post" novalidate data-once>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.GET.next }}">
+        {% include "includes/form_errors.html" %}
+        {% include "includes/field.html" with field=form.email %}
+        <div class="d-flex justify-content-between align-items-baseline">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Password <span class="text-danger" aria-hidden="true">*</span></label>
+          <a class="small" href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+        </div>
+        {% include "includes/field.html" with field=form.password hide_label=True %}
+        <button type="submit" class="btn btn-accent w-100" data-loading-text="Signing in…">Sign in</button>
+      </form>
+      {% if social_providers %}
+        <p class="small text-muted mt-3 mb-0">Created your account with Google or Microsoft? Use the same button above.
+          Those accounts don't have a CareerBridge password unless you add one in Account security.</p>
+      {% endif %}
     </div>
   </div>
 </div>

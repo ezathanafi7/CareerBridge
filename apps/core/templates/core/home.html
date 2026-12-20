@@ -1,50 +1,82 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}Welcome{% endblock %}
+{% block title %}Find jobs and career fairs{% endblock %}
 {% block content %}
-<section class="hero p-4 p-md-5 mb-5">
-  <div class="row align-items-center g-4">
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="row g-4 align-items-center">
     <div class="col-lg-7">
-      <h1 class="display-6 fw-bold">Bridge your studies to your career</h1>
-      <p class="lead">Find jobs and internships, join career fairs, and use AI to check how well your resume
-        matches a vacancy before you apply.</p>
-      <div class="d-flex flex-wrap gap-2">
-        <a class="btn btn-accent btn-lg" href="{% url 'accounts:register' %}">Create a free account</a>
-        <a class="btn btn-outline-light btn-lg" href="{% url 'jobs:list' %}">Browse jobs</a>
-      </div>
+      <h1 id="home-title" class="home-title">Find your next role and meet employers at career fairs.</h1>
+      <p class="home-lead">Search vacancies and internships, apply with your resume, follow every application, and get
+        practical feedback on how well your resume matches a vacancy.</p>
+      <form class="home-search" method="get" action="{% url 'jobs:list' %}" role="search" aria-label="Search vacancies">
+        <div class="home-search-field">
+          <label for="home-q" class="form-label">What</label>
+          <input id="home-q" name="q" type="search" class="form-control form-control-lg" placeholder="Job title or skill" maxlength="100">
+        </div>
+        <div class="home-search-field">
+          <label for="home-location" class="form-label">Where</label>
+          <input id="home-location" name="location" type="search" class="form-control form-control-lg" placeholder="e.g. Kuala Lumpur" maxlength="100">
+        </div>
+        <button type="submit" class="btn btn-accent btn-lg">Search jobs</button>
+      </form>
+      <p class="small mt-3 mb-0">Hiring? <a class="home-employer-link" href="{% url 'core:for_employers' %}">Post vacancies and join career fairs as an employer</a>.</p>
     </div>
     <div class="col-lg-5">
-      <ul class="list-unstyled mb-0">
-        <li class="mb-2"><i class="bi bi-file-earmark-check text-info me-2" aria-hidden="true"></i>Advisory ATS score with clear tips</li>
-        <li class="mb-2"><i class="bi bi-shield-check text-info me-2" aria-hidden="true"></i>Verified resume that never invents experience</li>
-        <li class="mb-2"><i class="bi bi-stars text-info me-2" aria-hidden="true"></i>Job recommendations based on your skills</li>
-        <li><i class="bi bi-calendar-event text-info me-2" aria-hidden="true"></i>A personal plan for every career fair</li>
+      <ul class="home-points">
+        <li><i class="bi bi-search" aria-hidden="true"></i><div><strong>Search and save vacancies</strong><span>Filter by location, job type, field of study and salary.</span></div></li>
+        <li><i class="bi bi-list-check" aria-hidden="true"></i><div><strong>Track every application</strong><span>See its status, interview details and employer messages.</span></div></li>
+        <li><i class="bi bi-calendar-event" aria-hidden="true"></i><div><strong>Meet employers at career fairs</strong><span>Register with your profile and plan your visit.</span></div></li>
       </ul>
     </div>
   </div>
 </section>
 
-<div class="d-flex justify-content-between align-items-baseline mb-3">
-  <h2 class="h4 mb-0">Latest vacancies</h2>
-  <a href="{% url 'jobs:list' %}">See all jobs</a>
-</div>
-<div class="row g-3 mb-5">
-  {% for job in latest_jobs %}
-    <div class="col-md-6 col-lg-4">{% include "jobs/_job_card.html" %}</div>
-  {% empty %}
-    <p class="text-muted">No vacancies are open right now. Please check again soon.</p>
-  {% endfor %}
-</div>
+{% if latest_jobs %}
+<section class="mb-5" aria-labelledby="latest-title">
+  <div class="d-flex justify-content-between align-items-baseline mb-3">
+    <h2 class="h4 mb-0" id="latest-title">Recent vacancies</h2>
+    <a class="dash-link" href="{% url 'jobs:list' %}">See all vacancies ›</a>
+  </div>
+  <div class="row g-3">
+    {% for job in latest_jobs %}<div class="col-md-6 col-lg-4">{% include "jobs/_job_card.html" %}</div>{% endfor %}
+  </div>
+</section>
+{% endif %}
 
-<div class="d-flex justify-content-between align-items-baseline mb-3">
-  <h2 class="h4 mb-0">Upcoming career fairs</h2>
-  <a href="{% url 'career_fairs:list' %}">See all fairs</a>
-</div>
-<div class="row g-3">
-  {% for fair in fairs %}
-    <div class="col-md-6 col-lg-4">{% include "career_fairs/_fair_card.html" %}</div>
-  {% empty %}
-    <p class="text-muted">No career fairs are scheduled yet.</p>
-  {% endfor %}
-</div>
+{% if fairs %}
+<section class="mb-5" aria-labelledby="fairs-title">
+  <div class="d-flex justify-content-between align-items-baseline mb-3">
+    <h2 class="h4 mb-0" id="fairs-title">Upcoming career fairs</h2>
+    <a class="dash-link" href="{% url 'career_fairs:list' %}">See all fairs ›</a>
+  </div>
+  <div class="row g-3">
+    {% for fair in fairs %}<div class="col-md-6 col-lg-4">{% include "career_fairs/_fair_card.html" %}</div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if not latest_jobs and not fairs %}
+  <div class="empty-box mb-5">There are no open vacancies or upcoming fairs right now. Create an account to be ready
+    when employers post them, or <a href="{% url 'jobs:companies' %}">explore the companies</a> already here.</div>
+{% endif %}
+
+<section class="feature-band" aria-labelledby="ai-title">
+  <div class="row g-4 align-items-center">
+    <div class="col-lg-6">
+      <h2 class="h4" id="ai-title">Feedback on your resume before you apply</h2>
+      <p>Choose a vacancy and CareerBridge compares your resume with it: a match score, the keywords you already have,
+        the ones that are missing, and specific improvements. If your score is low, it can suggest a clearer version
+        that only uses what is already in your resume.</p>
+      <p class="small text-muted mb-0">The feedback is advice only: employers decide, and never see your score.
+        <a href="{% url 'core:ai_processing' %}">What is sent to the AI service?</a></p>
+    </div>
+    <div class="col-lg-6">
+      <ol class="steps-list">
+        <li><strong>Upload a PDF resume</strong> to your profile.</li>
+        <li><strong>Pick a vacancy</strong> and select <em>Check my resume for this job</em>.</li>
+        <li><strong>Improve and apply</strong> using the missing keywords and suggestions.</li>
+      </ol>
+      <a class="btn btn-accent" href="{% url 'accounts:register' %}">Create a free account</a>
+    </div>
+  </div>
+</section>
 {% endblock %}

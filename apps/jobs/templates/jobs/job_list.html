@@ -21,15 +21,34 @@
 
 {% if teaser %}{% include "jobs/_recommended_teaser.html" %}{% endif %}
 
-<div class="d-flex justify-content-between align-items-baseline mb-2">
+<div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
   <h2 class="h5 mb-0">{% if form.is_searching %}Search results{% else %}All vacancies{% endif %}</h2>
-  <span class="small text-muted" aria-live="polite">{{ page_obj.paginator.count }} found</span>
+  <span class="small text-muted" aria-live="polite">{{ page_obj.paginator.count }} vacanc{{ page_obj.paginator.count|pluralize:"y,ies" }} found</span>
 </div>
+{% if chips %}
+  <ul class="filter-chips" aria-label="Filters in use">
+    {% for chip in chips %}
+      <li><a class="filter-chip" href="{{ chip.remove_url }}" aria-label="Remove filter {{ chip.label }}">{{ chip.label }} <i class="bi bi-x" aria-hidden="true"></i></a></li>
+    {% endfor %}
+    <li><a class="filter-chip-clear" href="{% url 'jobs:list' %}">Clear all</a></li>
+  </ul>
+{% endif %}
 <div class="row g-3">
   {% for job in page_obj %}
-    <div class="col-md-6 col-lg-4 col-xxl-3">{% include "jobs/_job_card.html" %}</div>
+    <div class="col-md-6 col-lg-4 col-xxl-3">{% include "jobs/_job_card.html" with back=request.get_full_path %}</div>
   {% empty %}
-    <div class="col-12"><div class="alert alert-info">No vacancy matches your search. Try fewer words or clear the filters.</div></div>
+    <div class="col-12">
+      <div class="empty-box text-start">
+        <p class="fw-semibold mb-1">No vacancy matches your search.</p>
+        {% if chips %}
+          <p class="mb-2">Try removing one filter:</p>
+          <ul class="filter-chips mb-2">{% for chip in chips %}<li><a class="filter-chip" href="{{ chip.remove_url }}">Remove “{{ chip.label }}” <i class="bi bi-x" aria-hidden="true"></i></a></li>{% endfor %}</ul>
+          <p class="mb-0">Or <a href="{% url 'jobs:list' %}">see all vacancies</a>.</p>
+        {% else %}
+          <p class="mb-0">No vacancies are open right now. <a href="{% url 'career_fairs:list' %}">Upcoming career fairs</a> are another way to meet employers.</p>
+        {% endif %}
+      </div>
+    </div>
   {% endfor %}
 </div>
 {% include "includes/pagination.html" %}

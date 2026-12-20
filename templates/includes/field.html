@@ -1,4 +1,6 @@
-{% comment %}One form field with label, help text and errors. Usage: {% include "includes/field.html" with field=form.email %}{% endcomment %}
+{% comment %}One form field with label, help text and errors. Usage: {% include "includes/field.html" with field=form.email %}
+Help text and errors carry ids that the field points to (aria-describedby, set by StyledFormMixin), so screen readers
+read them with the field. hide_label=True: the page writes the label itself (e.g. Password with "Forgot password?").{% endcomment %}
 {% with type=field.widget_type %}
 <div class="{{ wrapper_class|default:'mb-3' }}">
   {% if type == "checkbox" %}
@@ -7,7 +9,7 @@
       <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
     </div>
   {% elif type == "radioselect" or type == "checkboxselectmultiple" %}
-    <fieldset>
+    <fieldset{% if field.help_text or field.errors %} aria-describedby="{% if field.help_text %}{{ field.auto_id }}_help{% endif %}{% if field.help_text and field.errors %} {% endif %}{% if field.errors %}{{ field.auto_id }}_error{% endif %}"{% endif %}>
       <legend class="form-label fs-6 mb-1">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</legend>
       {% for choice in field %}
         <div class="form-check">
@@ -19,10 +21,10 @@
       {% endfor %}
     </fieldset>
   {% else %}
-    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>
+    {% if not hide_label %}<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>{% endif %}
     {{ field }}
   {% endif %}
-  {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
-  {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+  {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_help">{{ field.help_text|safe }}</div>{% endif %}
+  {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}_error">{% for error in field.errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
 </div>
 {% endwith %}

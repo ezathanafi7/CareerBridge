@@ -1,0 +1,30 @@
+{% extends "core/pages/_layout.html" %}
+{% block title %}About CareerBridge{% endblock %}
+{% block page_title %}About CareerBridge{% endblock %}
+{% block lead %}<p class="lead">A job portal and career fair system with AI resume feedback, built as a Final Year Project.</p>{% endblock %}
+{% block body %}
+<h2>What it is</h2>
+<p>CareerBridge brings three things that students and fresh graduates usually find in different places into one website:
+  vacancies and applications, career fairs, and feedback on how well a resume matches a vacancy. Employers use the same
+  site to post vacancies, review applicants and take part in career fairs.</p>
+
+<h2>Who it is for</h2>
+<ul>
+  <li><strong>Job seekers</strong>, mainly students and fresh graduates, who want to find vacancies and internships,
+    apply with a resume, follow their applications and prepare for career fairs.</li>
+  <li><strong>Employers</strong> who want to reach these candidates, post vacancies and meet them at career fairs.</li>
+  <li><strong>The career fair administrator</strong>, who organises the fairs and looks after the platform.</li>
+</ul>
+
+<h2>Academic context</h2>
+<p>CareerBridge was developed by Muhammad Ezat Hanafi bin Saadon and Muhamad Hariz bin Mohd Hamzaini as their Final Year
+  Project at the Malaysian Institute of Information Technology, Universiti Kuala Lumpur (UniKL MIIT), under the
+  supervision of Ts. Dr. Noor Widasuria Abu Bakar.</p>
+<p>It is a student project. It is not an official UniKL service and is not endorsed by UniKL or by any employer shown on
+  it. Vacancies and career fairs on a demonstration copy may be sample data.</p>
+
+<h2>How the AI features fit in</h2>
+<p>The AI features give advice only. They never decide who is shortlisted or hired: every application status is chosen
+  by the employer. Read <a href="{% url 'core:ai_processing' %}">AI and Resume Processing</a> to see what is sent to the
+  AI service and how to read the results.</p>
+{% endblock %}

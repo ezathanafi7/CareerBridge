@@ -1,15 +1,21 @@
 """Views for Module 1 - Account and Access: register, log in, log out, profiles and resumes."""
 from django.contrib import messages
-from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
+from django.contrib.auth import views as auth_views
+from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_POST
 
 from apps.core.decorators import employer_required, jobseeker_required
 from apps.core.ratelimit import rate_limit
 
-from .forms import CompanyForm, JobSeekerProfileForm, LoginForm, RegisterForm
+from .forms import (ChangePasswordForm, CompanyForm, ConfirmPasswordForm, JobSeekerProfileForm, LoginForm,
+                    NewPasswordForm, PasswordResetRequestForm, RegisterForm)
+from .security import (configured_providers, is_recently_authenticated, linked_accounts, mark_recently_authenticated,
+                       recent_auth_required, sign_in_methods)
 from .models import Resume, User, UserManager
 from .services import can_view_resume, create_profile_for, get_company, get_jobseeker_profile, save_resume
 
@@ -104,3 +110,113 @@ def download_resume(request, id):
         raise Http404
     return FileResponse(resume.file.open("rb"), as_attachment=False, filename=resume.original_name,
                         content_type="application/pdf")
+
+
+# ---- Forgot password (F02 extension): Django's built-in reset views with CareerBridge pages ----------
+
+class PasswordResetRequestView(auth_views.PasswordResetView):
+    form_class = PasswordResetRequestForm
+    template_name = "accounts/password_reset_form.html"
+    email_template_name = "accounts/email/password_reset.txt"
+    html_email_template_name = "accounts/email/password_reset.html"
+    subject_template_name = "accounts/email/password_reset_subject.txt"
+    success_url = reverse_lazy("accounts:password_reset_sent")
+
+
+password_reset = rate_limit("password-reset", limit=10, period_seconds=60 * 60)(PasswordResetRequestView.as_view())
+
+password_reset_sent = auth_views.PasswordResetDoneView.as_view(template_name="accounts/password_reset_sent.html")
+
+password_reset_confirm = auth_views.PasswordResetConfirmView.as_view(
+    form_class=NewPasswordForm,
+    template_name="accounts/password_reset_confirm.html",
+    success_url=reverse_lazy("accounts:password_reset_complete"),
+)
+
+password_reset_complete = auth_views.PasswordResetCompleteView.as_view(
+    template_name="accounts/password_reset_complete.html")
+
+
+# ---- Account security: sign-in methods, change or add a password, link or unlink Google and Microsoft ----
+
+@login_required
+def account_security(request):
+    user = request.user
+    linked = linked_accounts(user)
+    providers = []
+    for provider in configured_providers():
+        account = linked.get(provider["id"])
+        providers.append({**provider, "account": account,
+                          "email": (account.extra_data.get("email") or account.extra_data.get("mail")
+                                    or account.extra_data.get("userPrincipalName")) if account else ""})
+    # A provider linked earlier stays listed (so it can be unlinked) even if its keys were later removed from .env
+    shown = {p["id"] for p in providers}
+    for provider_id, account in linked.items():
+        if provider_id not in shown:
+            providers.append({"id": provider_id, "name": provider_id.title(), "account": account, "email": "",
+                              "login_url": ""})
+
+    change_form = ChangePasswordForm(user) if user.has_usable_password() else None
+    set_form = None if user.has_usable_password() else NewPasswordForm(user)
+    if request.method == "POST":
+        if request.POST.get("action") == "change" and change_form is not None:
+            change_form = ChangePasswordForm(user, request.POST)
+            if change_form.is_valid():
+                change_form.save()
+                update_session_auth_hash(request, user)  # stay signed in here; other devices are signed out
+                mark_recently_authenticated(request)
+                messages.success(request, "Your password has been changed. Other devices have been signed out.")
+                return redirect("accounts:security")
+        elif request.POST.get("action") == "set" and set_form is not None:
+            if not is_recently_authenticated(request):
+                return redirect(f"{reverse('accounts:confirm_identity')}?next={reverse('accounts:security')}")
+            set_form = NewPasswordForm(user, request.POST)
+            if set_form.is_valid():
+                set_form.save()
+                update_session_auth_hash(request, user)
+                messages.success(request, "Password added. You can now also sign in with your email and password.")
+                return redirect("accounts:security")
+    return render(request, "accounts/security.html", {
+        "providers": providers, "change_form": change_form, "set_form": set_form,
+        "recently_authenticated": is_recently_authenticated(request),
+        "methods": sign_in_methods(user),
+    })
+
+
+@login_required
+def confirm_identity(request):
+    """'Confirm it's you' before a sensitive change. Password accounts type their password;
+    Google or Microsoft accounts sign in with their provider again."""
+    next_url = request.GET.get("next", "")
+    if not (next_url.startswith("/") and not next_url.startswith("//")):
+        next_url = reverse("accounts:security")
+    form = ConfirmPasswordForm(request.user, request.POST or None) if request.user.has_usable_password() else None
+    if request.method == "POST" and form is not None and form.is_valid():
+        mark_recently_authenticated(request)
+        return redirect(next_url)
+    linked = linked_accounts(request.user)
+    providers = [p for p in configured_providers() if p["id"] in linked]
+    return render(request, "accounts/confirm_identity.html", {"form": form, "providers": providers,
+                                                              "next_url": next_url})
+
+
+@require_POST
+@login_required
+@recent_auth_required
+def unlink_provider(request, provider):
+    account = linked_accounts(request.user).get(provider)
+    if account is None:
+        raise Http404
+    if sign_in_methods(request.user) <= 1:  # never remove the last way to sign in
+        messages.error(request, f"Add a password or link another account before you unlink {account.get_provider().name}, "
+                                "otherwise you could not sign in any more.")
+        return redirect("accounts:security")
+    name = account.get_provider().name
+    account.delete()
+    messages.success(request, f"{name} sign-in has been unlinked from your account.")
+    return redirect("accounts:security")
+
+
+def account_inactive(request):
+    """Shown when a deactivated account tries to sign in with Google or Microsoft (REQ_F010)."""
+    return render(request, "account/account_inactive.html", status=403)

@@ -1,4 +1,5 @@
 """F15 Analyse and Evaluate Resume."""
+from django.conf import settings
 from django.shortcuts import get_object_or_404, redirect, render
 
 from apps.accounts.services import get_jobseeker_profile, save_resume
@@ -38,7 +39,8 @@ def analyse(request):
                 form.add_error(None, str(error))
             else:
                 return redirect("ai_tools:analysis_detail", id=analysis.id)
-    return render(request, "ai_tools/analyse.html", {"form": form, "profile_resume": profile_resume})
+    return render(request, "ai_tools/analyse.html", {"form": form, "profile_resume": profile_resume,
+                                                     "ai_provider": settings.AI_PROVIDER})
 
 
 @jobseeker_required

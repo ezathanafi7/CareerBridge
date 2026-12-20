@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Support message{% endblock %}
+{% block content %}
+<p><a href="{% url 'administration:support' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Support messages</a></p>
+{% include "includes/page_header.html" with title=item.get_topic_display %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body">
+      <dl class="detail-list mb-4">
+        <dt>From</dt><dd>{{ item.name }} &lt;{{ item.email }}&gt;{% if item.user %} &middot; <a href="{% url 'administration:user_detail' item.user.id %}">{{ item.user.get_role_display }} account</a>{% endif %}</dd>
+        <dt>Sent on</dt><dd>{{ item.created_at|date:"j M Y, H:i" }}</dd>
+        <dt>Page</dt><dd>{% if item.page_link %}{% if item.is_internal_link %}<a href="{{ item.page_link }}">{{ item.page_link }}</a>{% else %}<span class="text-break">{{ item.page_link }}</span> <span class="small text-muted">(external link: check before opening)</span>{% endif %}{% else %}—{% endif %}</dd>
+        <dt>Status</dt><dd>{{ item.get_status_display }}{% if item.resolved_at %} on {{ item.resolved_at|date:"j M Y" }} by {{ item.resolved_by.full_name|default:"an Admin" }}{% endif %}</dd>
+      </dl>
+      <h2 class="h6">Message</h2>
+      <p class="text-prewrap mb-0">{{ item.message }}</p>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <p class="small text-muted">Reply from your own email to {{ item.email }}. CareerBridge doesn't send replies itself.</p>
+      <form method="post">{% csrf_token %}
+        {% if item.status == "new" %}
+          <input type="hidden" name="action" value="resolve"><button type="submit" class="btn btn-accent w-100">Mark as resolved</button>
+        {% else %}
+          <input type="hidden" name="action" value="reopen"><button type="submit" class="btn btn-outline-secondary w-100">Mark as new again</button>
+        {% endif %}
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

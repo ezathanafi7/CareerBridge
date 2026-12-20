@@ -5,6 +5,7 @@ Secrets and anything that differs between your laptop and the live server are re
 from the .env file (or the server's environment variables), never written here.
 """
 from datetime import timedelta
+from importlib.util import find_spec
 from pathlib import Path
 
 import environ
@@ -36,6 +37,21 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "axes",
+]
+
+# Google and Microsoft sign-in use django-allauth (only its "socialaccount" part: CareerBridge keeps its own
+# email/password login and registration pages). If the package is missing, the site still runs without those buttons.
+SOCIAL_LOGIN_INSTALLED = find_spec("allauth") is not None
+if SOCIAL_LOGIN_INSTALLED:
+    INSTALLED_APPS += [
+        "allauth",
+        "allauth.account",
+        "allauth.socialaccount",
+        "allauth.socialaccount.providers.google",
+        "allauth.socialaccount.providers.microsoft",
+    ]
+
+INSTALLED_APPS += [
     "apps.core",            # shared pieces: home page, dashboards, decorators, form styling
     "apps.accounts",        # Module 1: Account and Access
     "apps.jobs",            # Module 2: Job Recruitment
@@ -55,6 +71,8 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "axes.middleware.AxesMiddleware",
 ]
+if SOCIAL_LOGIN_INSTALLED:
+    MIDDLEWARE.append("allauth.account.middleware.AccountMiddleware")
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -69,6 +87,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "apps.core.context_processors.site",   # sign-in options, support contact, footer
             ],
         },
     },
@@ -108,6 +127,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# Password reset links (F02 extension) work once and expire after 1 hour.
+PASSWORD_RESET_TIMEOUT = 60 * 60
+
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:dashboard"
 LOGOUT_REDIRECT_URL = "accounts:login"
@@ -116,6 +138,77 @@ LOGOUT_REDIRECT_URL = "accounts:login"
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 SESSION_COOKIE_AGE = 60 * 60 * 2
 SESSION_SAVE_EVERY_REQUEST = True
+
+# Sensitive account changes (password, sign-in methods) need a sign-in within the last 15 minutes.
+RECENT_AUTH_SECONDS = 15 * 60
+
+# ---------------------------------------------------------------------------
+# Google and Microsoft sign-in (django-allauth). Each button only appears when its keys are set in .env.
+# ---------------------------------------------------------------------------
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
+GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
+MICROSOFT_CLIENT_ID = env("MICROSOFT_CLIENT_ID", default="")
+MICROSOFT_CLIENT_SECRET = env("MICROSOFT_CLIENT_SECRET", default="")
+# "common" = personal Microsoft accounts and work/school accounts; "organizations" = work/school only;
+# "consumers" = personal only; or a tenant ID to allow one organisation (e.g. a university) only.
+MICROSOFT_TENANT = env("MICROSOFT_TENANT", default="common")
+
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APPS": [{"client_id": GOOGLE_CLIENT_ID, "secret": GOOGLE_CLIENT_SECRET, "key": ""}]
+        if GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET else [],
+        "SCOPE": ["openid", "profile", "email"],          # identity only: no Gmail, contacts, calendar or Drive
+        "AUTH_PARAMS": {"access_type": "online", "prompt": "select_account"},
+        "OAUTH_PKCE_ENABLED": True,
+    },
+    "microsoft": {
+        "APPS": [{"client_id": MICROSOFT_CLIENT_ID, "secret": MICROSOFT_CLIENT_SECRET,
+                  "settings": {"tenant": MICROSOFT_TENANT}}]
+        if MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET else [],
+        "SCOPE": ["User.Read"],                            # sign-in and basic profile only: no mail, files or calendar
+        "AUTH_PARAMS": {"prompt": "select_account"},
+        "OAUTH_PKCE_ENABLED": True,
+    },
+}
+ACCOUNT_ADAPTER = "apps.accounts.social.AccountAdapter"
+SOCIALACCOUNT_ADAPTER = "apps.accounts.social.SocialAccountAdapter"
+SOCIALACCOUNT_FORMS = {"signup": "apps.accounts.social.SocialSignupForm"}
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None           # CareerBridge users log in with their email
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*"]
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_EMAIL_VERIFICATION = "none"                # Google confirms the email; see SocialAccountAdapter
+SOCIALACCOUNT_AUTO_SIGNUP = False                  # always show "One more step" to choose Job Seeker or Employer
+SOCIALACCOUNT_EMAIL_REQUIRED = True
+SOCIALACCOUNT_QUERY_EMAIL = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False         # never sign in to an existing account just because emails match
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = False
+SOCIALACCOUNT_STORE_TOKENS = False                 # provider tokens are not kept
+SOCIALACCOUNT_LOGIN_ON_GET = False                 # the buttons send a POST with a CSRF token
+
+# ---------------------------------------------------------------------------
+# Email (password reset links, support messages)
+# On a laptop the email is printed in the terminal. On the live server set EMAIL_BACKEND in the environment:
+#   apps.core.mail.BrevoAPIBackend          Brevo's HTTPS API (works on Render's free plan, which blocks SMTP ports)
+#   django.core.mail.backends.smtp.EmailBackend   any SMTP server (EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, ...)
+# ---------------------------------------------------------------------------
+EMAIL_BACKEND = env("EMAIL_BACKEND", default="") or "django.core.mail.backends.console.EmailBackend"
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="CareerBridge <no-reply@localhost>")
+EMAIL_HOST = env("EMAIL_HOST", default="localhost")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_TIMEOUT = env.int("EMAIL_TIMEOUT", default=20)
+BREVO_API_KEY = env("BREVO_API_KEY", default="")
+
+# The public address of the site, used in links inside emails (e.g. https://careerbridge-lj68.onrender.com).
+# Empty: the address the request came to (fine on a laptop).
+SITE_URL = env("SITE_URL", default="").rstrip("/")
+
+# Optional public contact address shown on Contact and Support. Leave empty if there isn't one:
+# messages sent with the support form are then read by the Admin in CareerBridge.
+SUPPORT_EMAIL = env("SUPPORT_EMAIL", default="")
 
 # ---------------------------------------------------------------------------
 # Messages: Django calls errors "error"; Bootstrap's red alert is "danger"

@@ -1,0 +1,51 @@
+{% extends "core/pages/_layout.html" %}
+{% block title %}Terms of Use{% endblock %}
+{% block page_title %}Terms of Use{% endblock %}
+{% block lead %}<p class="lead">The rules for using CareerBridge, in plain English.</p>{% endblock %}
+{% block updated %}<p class="small text-muted mb-0">Last updated {{ policy_updated|date:"j M Y" }}</p>{% endblock %}
+{% block body %}
+<div class="alert alert-light border small">CareerBridge is a university Final Year Project, provided as it is for
+  learning and demonstration. These terms have not been reviewed by a lawyer or approved by UniKL.</div>
+
+<h2>Your account</h2>
+<ul>
+  <li>Give your real name and an email address you control. One person, one account per role.</li>
+  <li>Keep your password private and don't share your account. You are responsible for what is done with it.</li>
+  <li>Tell us through <a href="{% url 'core:contact' %}?topic=account">Contact and Support</a> if you think someone else
+    has used your account.</li>
+</ul>
+
+<h2>Honest content</h2>
+<ul>
+  <li><strong>Job seekers</strong>: your profile and resumes must describe your own education and experience truthfully.</li>
+  <li><strong>Employers</strong>: vacancies must be real, describe the actual role, and never ask applicants for
+    payment, bank details, passwords or other information that a genuine application doesn't need.</li>
+  <li>Career fair details must match what you will actually offer at the fair.</li>
+</ul>
+
+<h2>Not allowed</h2>
+<ul>
+  <li>Fake, misleading or discriminatory vacancies, and anything illegal.</li>
+  <li>Collecting other users' personal data for purposes unrelated to recruitment.</li>
+  <li>Spam, harassment, or contacting applicants for anything other than their application.</li>
+  <li>Trying to get into accounts or pages that aren't yours, overloading the site, or uploading harmful files.</li>
+</ul>
+<p>The administrator may hide vacancies and deactivate or delete accounts that break these rules. You can
+  <a href="{% url 'core:report' %}">report a concern</a> about anything you see.</p>
+
+<h2>AI features</h2>
+<p>AI results are suggestions. Check them before using them, especially an improved resume: you are responsible for
+  what you send to employers. See <a href="{% url 'core:ai_processing' %}">AI and Resume Processing</a>.</p>
+
+<h2>Limits of the service</h2>
+<ul>
+  <li>CareerBridge does not employ anyone, check employers, or guarantee that an application leads to an interview or a job.</li>
+  <li>The site may be unavailable, changed or reset, especially while the project is being assessed. Keep your own copy
+    of important documents.</li>
+  <li>Employers, not CareerBridge, are responsible for their vacancies and hiring decisions.</li>
+</ul>
+
+<h2>Changes</h2>
+<p>If these terms change, the date at the top changes too. Continuing to use the site after a change means you accept
+  the new version.</p>
+{% endblock %}

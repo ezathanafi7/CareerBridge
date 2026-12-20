@@ -1,5 +1,14 @@
-{% if form.non_field_errors %}
-  <div class="alert alert-danger" role="alert">
+{% load cb_tags %}{% comment %}Error summary at the top of a form: problems that belong to no single field, then a link to each field that
+needs attention (WCAG 3.3.1). static/js/app.js moves keyboard focus here when the page loads with errors.{% endcomment %}
+{% errored_fields form as errored %}
+{% if form.non_field_errors or errored %}
+  <div class="alert alert-danger error-summary" role="alert" tabindex="-1" data-error-summary>
     {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+    {% if errored %}
+      <p class="fw-semibold mb-1{% if form.non_field_errors %} mt-2{% endif %}">Please check {% if errored|length == 1 %}this field{% else %}these {{ errored|length }} fields{% endif %}:</p>
+      <ul class="mb-0 ps-3">
+        {% for field in errored %}<li><a class="alert-link" href="#{{ field.id_for_label }}">{{ field.label }}</a>: {{ field.errors.0 }}</li>{% endfor %}
+      </ul>
+    {% endif %}
   </div>
 {% endif %}

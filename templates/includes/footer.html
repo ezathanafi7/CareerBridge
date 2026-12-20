@@ -1,0 +1,67 @@
+{% comment %}Site footer: four columns on wide screens, two on tablets, stacked on phones. Links adapt to who is signed in,
+so nobody sees an action their role can't use. Every link is a named URL.{% endcomment %}
+<footer class="cb-footer mt-auto" aria-labelledby="footer-title">
+  <div class="container">
+    <h2 class="visually-hidden" id="footer-title">Site information</h2>
+    <div class="footer-grid">
+      <section class="footer-about">
+        <img src="{{ logo_url }}" alt="CareerBridge" height="34" class="mb-3">
+        <p>Discover vacancies, meet employers at career fairs and get practical feedback on your resume. CareerBridge
+          brings your job search and applications together in one place.</p>
+      </section>
+
+      <nav aria-labelledby="footer-seekers">
+        <h3 class="footer-heading" id="footer-seekers">For Job Seekers</h3>
+        <ul>
+          <li><a href="{% url 'jobs:list' %}">Find Jobs</a></li>
+          <li><a href="{% url 'jobs:companies' %}">Explore Companies</a></li>
+          <li><a href="{% url 'career_fairs:list' %}">Career Fairs</a></li>
+          {% if user.is_job_seeker %}
+            <li><a href="{% url 'ai_tools:analyse' %}">Resume Analysis</a></li>
+            <li><a href="{% url 'applications:my_applications' %}">Track Applications</a></li>
+          {% elif not user.is_authenticated %}
+            <li><a href="{% url 'core:ai_processing' %}">Resume Analysis</a></li>
+            <li><a href="{% url 'accounts:login' %}?next={% url 'applications:my_applications' %}">Track Applications</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-employers">
+        <h3 class="footer-heading" id="footer-employers">For Employers</h3>
+        <ul>
+          <li><a href="{% url 'core:for_employers' %}">Employer Overview</a></li>
+          {% if user.is_employer %}
+            <li><a href="{% url 'jobs:create' %}">Post a Job</a></li>
+            <li><a href="{% url 'jobs:my_postings' %}">Manage Vacancies</a></li>
+            <li><a href="{% url 'applications:received' %}">Review Applicants</a></li>
+            <li><a href="{% url 'career_fairs:employer_open' %}">Join a Career Fair</a></li>
+          {% elif not user.is_authenticated %}
+            <li><a href="{% url 'accounts:login' %}?next={% url 'jobs:create' %}">Post a Job</a></li>
+            <li><a href="{% url 'accounts:register' %}">Create an employer account</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+
+      <nav aria-labelledby="footer-help">
+        <h3 class="footer-heading" id="footer-help">Help and Information</h3>
+        <ul>
+          <li><a href="{% url 'core:about' %}">About CareerBridge</a></li>
+          <li><a href="{% url 'core:help' %}">Help Centre</a></li>
+          <li><a href="{% url 'core:contact' %}">Contact and Support</a></li>
+          <li><a href="{% url 'core:accessibility' %}">Accessibility</a></li>
+          <li><a href="{% url 'core:report' %}">Report a Concern</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="mb-0">&copy; {% now "Y" %} CareerBridge &middot; UniKL MIIT Final Year Project</p>
+      <ul class="footer-legal" aria-label="Policies">
+        <li><a href="{% url 'core:privacy' %}">Privacy Notice</a></li>
+        <li><a href="{% url 'core:terms' %}">Terms of Use</a></li>
+        <li><a href="{% url 'core:cookies' %}">Cookie Notice</a></li>
+        <li><a href="{% url 'core:ai_processing' %}">AI and Resume Processing</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>

@@ -4,6 +4,8 @@ from django.db import transaction
 from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.accounts.services import get_company, get_jobseeker_profile, save_resume
@@ -17,7 +19,7 @@ from apps.core.pagination import paginate
 from apps.core.skills import skill_overlap
 
 from .forms import JobPostingForm, JobSearchForm, PostingFilterForm
-from .models import JobPosting, JobStatus
+from .models import JobPosting, JobStatus, SavedJob
 from .services import can_view_job, search_jobs
 
 
@@ -30,6 +32,7 @@ def job_list(request):
     page_obj = paginate(request, jobs, per_page=12)
     return render(request, "jobs/job_list.html", {
         "form": form, "page_obj": page_obj, "teaser": recommendation_teaser(request, form, page_obj),
+        "chips": form.active_filters() if form.is_bound else [], "saved_ids": saved_job_ids(request.user),
     })
 
 
@@ -54,11 +57,20 @@ def job_detail(request, id):
     job = get_object_or_404(JobPosting.objects.select_related("employer"), id=id)
     if not can_view_job(request.user, job):
         raise Http404
-    context = {"job": job}
+    back = request.GET.get("back", "")
+    context = {
+        "job": job,
+        # "Back to results" keeps the search, filters, sort and page the job seeker came from
+        "back_url": back if back.startswith("/") and not back.startswith("//") else reverse("jobs:list"),
+        "days_left": (job.closing_date - timezone.localdate()).days,
+    }
     if request.user.is_authenticated and request.user.is_job_seeker:
         profile = get_jobseeker_profile(request.user)
         context["skill_match"] = skill_overlap(job.skills_required, profile.skills)
         context["application"] = Application.objects.filter(job=job, applicant=profile).first()
+        context["profile"] = profile
+        context["profile_resume"] = profile.profile_resume
+        context["is_saved"] = SavedJob.objects.filter(job_seeker=profile, job=job).exists()
     return render(request, "jobs/job_detail.html", context)
 
 
@@ -121,6 +133,12 @@ def my_postings(request):
     })
 
 
+def preview_job(form, company):
+    """The vacancy as job seekers would see it, built from the form without saving anything."""
+    job = JobPosting(employer=company, **{name: form.cleaned_data[name] for name in form.Meta.fields})
+    return job
+
+
 @employer_required
 def create_posting(request):
     company = get_company(request.user)
@@ -129,6 +147,8 @@ def create_posting(request):
                                   "location) before posting a vacancy.")
         return redirect("accounts:company")
     form = JobPostingForm(request.POST or None)
+    if request.method == "POST" and "preview" in request.POST and form.is_valid():
+        return render(request, "jobs/posting_form.html", {"form": form, "preview": preview_job(form, company)})
     if request.method == "POST" and form.is_valid():
         job = form.save(commit=False)
         job.employer = company
@@ -143,6 +163,8 @@ def edit_posting(request, id):
     # Only finds the vacancy if it belongs to this employer; anyone else gets 404 (REQ_F042)
     job = get_object_or_404(JobPosting, id=id, employer__user=request.user)
     form = JobPostingForm(request.POST or None, instance=job)
+    if request.method == "POST" and "preview" in request.POST and form.is_valid():
+        return render(request, "jobs/posting_form.html", {"form": form, "job": job, "preview": preview_job(form, job.employer)})
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Vacancy updated.")
@@ -172,3 +194,47 @@ def delete_posting(request, id):
         job.delete()
         messages.success(request, "Vacancy deleted.")
     return redirect("jobs:my_postings")
+
+
+# ---- Saved jobs (enhancement beyond F01-F22) ----------------------------------------------------------
+
+def saved_job_ids(user):
+    """Ids of the vacancies this user saved (an empty set for everyone but job seekers), for the Save buttons."""
+    if not (user.is_authenticated and user.is_job_seeker):
+        return set()
+    return set(SavedJob.objects.filter(job_seeker__user=user).values_list("job_id", flat=True))
+
+
+def safe_next(request, default):
+    next_url = request.POST.get("next") or request.GET.get("next") or ""
+    if next_url.startswith("/") and not next_url.startswith("//"):
+        return next_url
+    return default
+
+
+@require_POST
+@jobseeker_required
+def toggle_saved(request, id):
+    """Save or unsave a vacancy. A normal form POST, so it works without JavaScript."""
+    profile = get_jobseeker_profile(request.user)
+    job = get_object_or_404(JobPosting, id=id)
+    saved = SavedJob.objects.filter(job_seeker=profile, job=job)
+    if saved.exists():
+        saved.delete()
+        messages.success(request, f"Removed {job.title} from your saved jobs.")
+    elif job.is_open:
+        SavedJob.objects.get_or_create(job_seeker=profile, job=job)  # get_or_create: a double click saves it once
+        messages.success(request, f"Saved {job.title}. Find it under Jobs > Saved jobs.")
+    else:
+        messages.error(request, "This vacancy is closed, so it can't be saved.")
+    return redirect(safe_next(request, reverse("jobs:detail", args=[job.id])))
+
+
+@jobseeker_required
+def saved_jobs(request):
+    profile = get_jobseeker_profile(request.user)
+    items = list(SavedJob.objects.filter(job_seeker=profile).select_related("job__employer"))
+    applied = set(Application.objects.filter(applicant=profile).values_list("job_id", flat=True))
+    for item in items:
+        item.applied = item.job_id in applied
+    return render(request, "jobs/saved_jobs.html", {"items": items})

@@ -1,0 +1,28 @@
+{% extends "core/pages/_layout.html" %}
+{% block title %}{% if concern %}Report a concern{% else %}Contact and Support{% endif %}{% endblock %}
+{% block page_title %}{% if concern %}Report a concern{% else %}Contact and Support{% endif %}{% endblock %}
+{% block lead %}<p class="lead">{% if concern %}Tell us about a suspicious vacancy, an employer asking for payment or
+  personal documents, or anything else that doesn't look right.{% else %}Ask a question or tell us about a problem.
+  Many answers are already in the <a href="{% url 'core:help' %}">Help Centre</a>.{% endif %}</p>{% endblock %}
+{% block body %}
+{% if concern %}
+  <div class="alert alert-warning small">
+    <strong>Keep yourself safe:</strong> genuine employers never ask for payment, your bank details or your
+    passwords to process an application. Don't send passwords, IC numbers or documents through this form. If you are
+    in immediate danger, contact the police.
+  </div>
+{% endif %}
+<form method="post" novalidate data-once class="card card-body">
+  {% csrf_token %}
+  {% include "includes/form_fields.html" %}
+  <div><button type="submit" class="btn btn-accent" data-loading-text="Sending…">Send message</button></div>
+</form>
+{% endblock %}
+{% block aside %}
+<div class="card aside-card"><div class="card-body small">
+  <h2 class="h6">Who reads this</h2>
+  <p>Messages are saved in CareerBridge and read by the administrator only. A reply, if one is needed, goes to the
+    email you give. CareerBridge is a student project, so there is no guaranteed response time.</p>
+  {% if support_email %}<p class="mb-0">You can also email <a href="mailto:{{ support_email }}">{{ support_email }}</a>.</p>{% endif %}
+</div></div>
+{% endblock %}

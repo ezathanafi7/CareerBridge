@@ -1,0 +1,19 @@
+{% comment %}"Continue with Google / Microsoft" buttons. Each is its own small POST form (with a CSRF token), so the
+provider sign-in can't be started by another website. Only configured providers appear.
+Usage: {% include "includes/social_buttons.html" with next=request.GET.next %}{% endcomment %}
+{% if social_providers %}
+  <div class="social-buttons">
+    {% for provider in social_providers %}
+      <form method="post" action="{{ provider.login_url }}">
+        {% csrf_token %}
+        <input type="hidden" name="process" value="login">
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button type="submit" class="btn btn-provider w-100" data-loading-text="Opening {{ provider.name }}…">
+          {% include "includes/provider_logo.html" with id=provider.id %}
+          <span>Continue with {{ provider.name }}</span>
+        </button>
+      </form>
+    {% endfor %}
+  </div>
+  <div class="auth-divider" role="separator"><span>{{ divider|default:"or use your email" }}</span></div>
+{% endif %}

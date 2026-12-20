@@ -3,7 +3,7 @@
 Job Portal and Career Fair Management System featuring an AI Resume Analysis and Evaluation
 (UniKL MIIT Final Year Project).
 
-Built with Django 5.2, Bootstrap 5 and the Google Gemini API. It uses SQLite.
+Built with Django 5.2, Bootstrap 5 and the Google Gemini API. It uses SQLite. Python 3.11 or newer.
 
 ---
 
@@ -45,7 +45,13 @@ To create your own Admin account: `python manage.py createsuperuser`.
 **No Gemini key?** Set `AI_PROVIDER=offline` in `.env`. The AI pages then use simple keyword
 rules on your laptop, and each result says it came from the offline provider.
 
-**Run the automated tests:** `python manage.py test` (they always use the offline provider).
+**Run the automated tests:** `python manage.py test` (they always use the offline provider and never send email).
+
+**Forgot password on a laptop:** the reset email is printed in the terminal where `runserver` is running.
+Copy the link from there.
+
+**Google and Microsoft sign-in** are optional: the buttons appear only when their keys are in `.env`.
+Step-by-step setup is in `SETUP_GUIDE.md`.
 
 ---
 
@@ -113,6 +119,11 @@ job-portal/
 | F20 Manage Users | administration | `views.py` (user_list, user_detail, set_active, delete_user) |
 | F21 Moderate Job Postings | administration | `views.py` (posting_list, posting_detail, restore) |
 | F22 Configure AI Settings | administration | `views.py` (ai_settings), `services.py` (save_ai_settings) |
+| F01/F02 extensions: Google and Microsoft sign-in | accounts | `social.py` (rules and "One more step" form), `config/urls.py` (`/auth/`) |
+| F02 extensions: forgot password, Account security | accounts | `views.py` (password_reset..., account_security, confirm_identity, unlink_provider), `security.py` |
+| Saved jobs (beyond F01-F22) | jobs | `models.py` (SavedJob), `views.py` (toggle_saved, saved_jobs) |
+| Help, support and policy pages (beyond F01-F22) | core | `views.py` (info pages, contact), `models.py` (SupportRequest), `templates/core/pages/` |
+| Support messages for the Admin | administration | `views.py` (support_list, support_detail) |
 
 ### apps/core (shared)
 
@@ -125,7 +136,10 @@ job-portal/
 | `pdf.py` | Reading text from a PDF resume, and building the ATS-friendly PDF |
 | `validators.py` | Resume (PDF, 5 MB) and logo (JPG/PNG, 2 MB) checks |
 | `choices.py` | Field of study list shared by profiles, vacancies and fairs |
-| `pagination.py`, `ratelimit.py` | Page numbers for long lists; sign-up rate limit |
+| `pagination.py`, `ratelimit.py` | Page numbers for long lists; rate limits (sign-up, password reset, support form) |
+| `mail.py` | Sends email through Brevo's HTTPS API (Render's free plan blocks SMTP) |
+| `context_processors.py` | Sign-in options, support contact and new support messages for every page |
+| `models.py` | Support messages (Contact and Support, Report a concern) |
 | `templatetags/cb_tags.py` | `status_badge`, `score_colour` and `query_with` for templates |
 | `management/commands/seed_demo.py` | `python manage.py seed_demo` |
 | `testing.py` | Helpers that create test data for every app's `tests.py` |
@@ -147,7 +161,7 @@ job-portal/
 * Application statuses are the four in the SRS: Pending, Shortlisted, Accepted, Rejected.
   Accepted and Rejected ask the employer to confirm first.
 * Employers do not need Admin approval to register (not in the SRS). Job seekers cannot withdraw an application.
-* Bootstrap 5 is used for the interface (the SRS mentions Tailwind).
+* Bootstrap 5.3 and Bootstrap Icons are used for the interface, and Chart.js for the dashboard charts.
 * The AI score is advisory and never changes an application status.
 * Resumes are never served as public files: `/accounts/resumes/<id>/` checks who is asking.
 
@@ -156,3 +170,6 @@ job-portal/
 * Use `config.settings.prod` (set in `config/wsgi.py`) with a new `DJANGO_SECRET_KEY`.
 * Set `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`, then run `python manage.py collectstatic`.
 * Let the web server serve only `/static/` and `/media/logos/`. Do not serve `/media/resumes/`.
+* Set `EMAIL_BACKEND`, `DEFAULT_FROM_EMAIL` and `SITE_URL` so password reset emails are delivered (see `.env.example`).
+  Without them the live site sends no email at all (it never prints reset links into the logs).
+* For Google and Microsoft sign-in, add the live callback URLs to each provider (see `SETUP_GUIDE.md`).

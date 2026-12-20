@@ -99,3 +99,18 @@ class JobPosting(models.Model):
         if self.status == JobStatus.PUBLISHED and self.published_at is None:
             self.published_at = timezone.now()
         super().save(*args, **kwargs)
+
+
+class SavedJob(models.Model):
+    """A vacancy a job seeker saved to come back to (enhancement beyond F01-F22). Private to that job seeker."""
+
+    job_seeker = models.ForeignKey("accounts.JobSeekerProfile", on_delete=models.CASCADE, related_name="saved_jobs")
+    job = models.ForeignKey(JobPosting, on_delete=models.CASCADE, related_name="saved_by")
+    saved_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-saved_at"]
+        constraints = [models.UniqueConstraint(fields=["job_seeker", "job"], name="unique_saved_job")]
+
+    def __str__(self):
+        return f"{self.job_seeker} saved {self.job}"

@@ -1,8 +1,10 @@
 {% with name=request.resolver_match.namespace page=request.resolver_match.url_name %}
 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
   {% if not user.is_authenticated %}
-    <li class="nav-item"><a class="nav-link {% if name == 'jobs' %}active{% endif %}" href="{% url 'jobs:list' %}">Jobs</a></li>
-    <li class="nav-item"><a class="nav-link {% if name == 'career_fairs' %}active{% endif %}" href="{% url 'career_fairs:list' %}">Career Fairs</a></li>
+    <li class="nav-item"><a class="nav-link {% if name == 'jobs' and page != 'companies' and page != 'company' %}active{% endif %}" href="{% url 'jobs:list' %}" {% if name == 'jobs' and page != 'companies' and page != 'company' %}aria-current="page"{% endif %}>Find Jobs</a></li>
+    <li class="nav-item"><a class="nav-link {% if page == 'companies' or page == 'company' %}active{% endif %}" href="{% url 'jobs:companies' %}" {% if page == 'companies' or page == 'company' %}aria-current="page"{% endif %}>Companies</a></li>
+    <li class="nav-item"><a class="nav-link {% if name == 'career_fairs' %}active{% endif %}" href="{% url 'career_fairs:list' %}" {% if name == 'career_fairs' %}aria-current="page"{% endif %}>Career Fairs</a></li>
+    <li class="nav-item"><a class="nav-link {% if page == 'help' %}active{% endif %}" href="{% url 'core:help' %}" {% if page == 'help' %}aria-current="page"{% endif %}>Help</a></li>
 
   {% elif user.is_job_seeker %}
     <li class="nav-item"><a class="nav-link {% if name == 'core' %}active{% endif %}" href="{% url 'core:dashboard' %}">Dashboard</a></li>
@@ -10,6 +12,7 @@
       <a class="nav-link dropdown-toggle {% if name == 'jobs' and page != 'companies' and page != 'company' or name == 'applications' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Jobs</a>
       <ul class="dropdown-menu">
         <li><a class="dropdown-item" href="{% url 'jobs:list' %}">Find jobs</a></li>
+        <li><a class="dropdown-item" href="{% url 'jobs:saved' %}">Saved jobs</a></li>
         <li><a class="dropdown-item" href="{% url 'applications:my_applications' %}">My applications</a></li>
       </ul>
     </li>
@@ -54,6 +57,7 @@
     <li class="nav-item"><a class="nav-link {% if 'posting' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'administration:postings' %}">Job Postings</a></li>
     <li class="nav-item"><a class="nav-link {% if name == 'career_fairs' %}active{% endif %}" href="{% url 'career_fairs:manage_fairs' %}">Career Fairs</a></li>
     <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'ai_settings' %}active{% endif %}" href="{% url 'administration:ai_settings' %}">AI Settings</a></li>
+    <li class="nav-item"><a class="nav-link {% if 'support' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'administration:support' %}">Support{% if support_new_count %} <span class="badge rounded-pill text-bg-light ms-1">{{ support_new_count }}<span class="visually-hidden"> new</span></span>{% endif %}</a></li>
   {% endif %}
 </ul>
 
@@ -61,26 +65,28 @@
   {% if user.is_authenticated %}
     <li class="nav-item dropdown">
       <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-        <i class="bi bi-person-circle" aria-hidden="true"></i> {{ user.full_name|default:user.email }}
+        <i class="bi bi-person-circle" aria-hidden="true"></i> <span class="user-menu-name">{{ user.full_name|default:user.email }}</span>
       </a>
       <ul class="dropdown-menu dropdown-menu-end">
         <li><span class="dropdown-item-text small text-muted">Signed in as {{ user.get_role_display }}</span></li>
         {% if user.is_job_seeker %}
-          <li><a class="dropdown-item" href="{% url 'accounts:profile' %}">My profile</a></li>
+          <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2" aria-hidden="true"></i>My profile</a></li>
         {% elif user.is_employer %}
-          <li><a class="dropdown-item" href="{% url 'accounts:company' %}">Company profile</a></li>
+          <li><a class="dropdown-item" href="{% url 'accounts:company' %}"><i class="bi bi-building me-2" aria-hidden="true"></i>Company profile</a></li>
         {% endif %}
+        <li><a class="dropdown-item" href="{% url 'accounts:security' %}"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Account security</a></li>
+        <li><a class="dropdown-item" href="{% url 'core:help' %}"><i class="bi bi-question-circle me-2" aria-hidden="true"></i>Help Centre</a></li>
         <li><hr class="dropdown-divider"></li>
         <li>
           <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
-            <button type="submit" class="dropdown-item">Log out</button>
+            <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Sign out</button>
           </form>
         </li>
       </ul>
     </li>
   {% else %}
-    <li class="nav-item"><a class="nav-link" href="{% url 'accounts:login' %}">Log in</a></li>
-    <li class="nav-item ms-lg-2"><a class="btn btn-accent btn-sm" href="{% url 'accounts:register' %}">Register</a></li>
+    <li class="nav-item"><a class="nav-link {% if page == 'login' %}active{% endif %}" href="{% url 'accounts:login' %}">Sign in</a></li>
+    <li class="nav-item ms-lg-2 my-2 my-lg-0"><a class="btn btn-accent btn-sm" href="{% url 'accounts:register' %}">Create account</a></li>
   {% endif %}
 </ul>
 {% endwith %}

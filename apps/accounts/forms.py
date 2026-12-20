@@ -1,8 +1,12 @@
 """Forms for Module 1 - Account and Access."""
+import logging
 from urllib.parse import urlparse
 
 from django import forms
-from django.contrib.auth.forms import BaseUserCreationForm
+from django.conf import settings
+from django.contrib.auth import password_validation
+from django.contrib.auth.forms import BaseUserCreationForm, PasswordChangeForm, PasswordResetForm, SetPasswordForm
+from django.core.cache import cache
 
 from apps.core.forms import StyledFormMixin, clean_skills_field
 from apps.core.validators import validate_resume_pdf
@@ -48,6 +52,79 @@ class RegisterForm(StyledFormMixin, BaseUserCreationForm):
 class LoginForm(StyledFormMixin, forms.Form):
     email = forms.EmailField(widget=forms.EmailInput(attrs={"autocomplete": "email", "autofocus": True}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
+
+
+logger = logging.getLogger("careerbridge.email")
+
+# At most 3 reset emails per address per hour, however many times the form is sent (the page looks the same).
+RESET_EMAILS_PER_HOUR = 3
+
+
+class PasswordResetRequestForm(StyledFormMixin, PasswordResetForm):
+    """Forgot password: sends a one-time link (F02 extension).
+
+    Django's form already skips deactivated accounts and accounts without a password (Google or Microsoft only),
+    and the page shows the same message whatever happens, so nobody can find out which emails have accounts.
+    """
+
+    email = forms.EmailField(label="Email", max_length=254,
+                             widget=forms.EmailInput(attrs={"autocomplete": "email", "autofocus": True}))
+
+    def clean_email(self):
+        return UserManager.normalize_email(self.cleaned_data["email"])
+
+    def save(self, **kwargs):
+        email = self.cleaned_data["email"]
+        key = f"password-reset:{email}"
+        cache.add(key, 0, timeout=60 * 60)
+        if cache.incr(key) > RESET_EMAILS_PER_HOUR:
+            logger.info("Password reset email not sent: hourly limit reached for one address.")
+            return
+        if settings.SITE_URL:  # links in emails use the real public address, never the request's Host header
+            parts = urlparse(settings.SITE_URL)
+            kwargs.update(domain_override=parts.netloc, use_https=parts.scheme == "https")
+        super().save(**kwargs)
+
+    def send_mail(self, subject_template_name, email_template_name, context, from_email, to_email,
+                  html_email_template_name=None):
+        context["expiry_minutes"] = settings.PASSWORD_RESET_TIMEOUT // 60
+        try:
+            super().send_mail(subject_template_name, email_template_name, context, from_email, to_email,
+                              html_email_template_name)
+        except Exception:  # noqa: BLE001 - the email service failed; the person still sees the neutral page
+            # Never log the link itself.
+            logger.exception("Password reset email could not be sent.")
+
+
+class NewPasswordForm(StyledFormMixin, SetPasswordForm):
+    """Choose a new password (reset link) or add a first password (Google or Microsoft account)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("new_password1", "new_password2"):
+            self.fields[name].widget.attrs["autocomplete"] = "new-password"
+        self.fields["new_password1"].help_text = password_validation.password_validators_help_text_html()
+
+
+class ChangePasswordForm(StyledFormMixin, PasswordChangeForm):
+    """Change password while signed in: needs the current password."""
+
+
+class ConfirmPasswordForm(StyledFormMixin, forms.Form):
+    """'Confirm it's you' before a sensitive change, for accounts that have a password."""
+
+    password = forms.CharField(label="Current password",
+                               widget=forms.PasswordInput(attrs={"autocomplete": "current-password", "autofocus": True}))
+
+    def __init__(self, user, *args, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError("That password is not correct.")
+        return password
 
 
 class JobSeekerProfileForm(StyledFormMixin, forms.ModelForm):

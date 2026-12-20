@@ -20,6 +20,24 @@ class StyledFormMixin:
                 css = "form-control"
             if css:
                 widget.attrs["class"] = f"{widget.attrs.get('class', '')} {css}".strip()
+        self._describe_fields()
+
+    def _describe_fields(self):
+        """Point each box at its help text and error message (ids written by templates/includes/field.html)."""
+        errors = getattr(self, "_errors", None) or {}
+        for name, field in self.fields.items():
+            # The same id as BoundField.auto_id, worked out without creating the BoundField: a BoundField made now
+            # would keep the label as it is now, before a form's own __init__ changes it.
+            auto_id = self.auto_id % self.add_prefix(name) if self.auto_id and "%s" in str(self.auto_id) else ""
+            if not auto_id:
+                continue
+            ids = []
+            if field.help_text:
+                ids.append(f"{auto_id}_help")
+            if name in errors:
+                ids.append(f"{auto_id}_error")
+            if ids and not isinstance(field.widget, (forms.RadioSelect, forms.CheckboxSelectMultiple)):
+                field.widget.attrs["aria-describedby"] = " ".join(ids)
 
     def full_clean(self):
         super().full_clean()
@@ -28,6 +46,7 @@ class StyledFormMixin:
                 widget = self.fields[name].widget
                 widget.attrs["class"] = f"{widget.attrs.get('class', '')} is-invalid".strip()
                 widget.attrs["aria-invalid"] = "true"
+        self._describe_fields()
 
 
 # Sort choices shared by every list that is sorted by date added (Users, Job postings, Applications)
@@ -48,3 +67,31 @@ def clean_skills_field(text, required=True):
             f"Each skill must be at most {MAX_SKILL_LENGTH} characters. Did you forget a comma between skills?"
         )
     return ", ".join(skills)
+
+
+class SupportForm(StyledFormMixin, forms.Form):
+    """Contact and Support / Report a concern. No attachments: never send passwords or documents here."""
+
+    name = forms.CharField(max_length=100, widget=forms.TextInput(attrs={"autocomplete": "name"}))
+    email = forms.EmailField(label="Email for our reply", widget=forms.EmailInput(attrs={"autocomplete": "email"}))
+    topic = forms.ChoiceField(label="What is it about?")
+    page_link = forms.CharField(
+        required=False, max_length=300, label="Link to the page (optional)",
+        help_text="For example the address of the vacancy you are reporting.",
+    )
+    message = forms.CharField(
+        max_length=2000, widget=forms.Textarea(attrs={"rows": 6}),
+        help_text="Up to 2,000 characters. Don't include passwords, IC numbers or bank details.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        from .models import SupportTopic
+
+        super().__init__(*args, **kwargs)
+        self.fields["topic"].choices = [("", "Choose a topic"), *SupportTopic.choices]
+
+    def clean_page_link(self):
+        link = self.cleaned_data["page_link"].strip()
+        if link and not link.startswith(("/", "http://", "https://")):
+            raise forms.ValidationError("Enter a web address starting with https:// or leave this empty.")
+        return link

@@ -1,18 +1,25 @@
-<div class="card card-hover h-100">
+{% comment %}One vacancy in a list. Title, company, location, work type, salary (only if the employer gave one), closing date,
+and Save for job seekers. The whole card opens the vacancy; links keep the current search for "Back to results".{% endcomment %}
+<article class="card card-hover h-100 job-card">
   <div class="card-body d-flex flex-column">
     <div class="d-flex gap-3 align-items-start mb-2">
-      {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt="" width="44" height="44" class="rounded border object-fit-contain bg-white">{% endif %}
-      <div>
-        <h3 class="h6 mb-0"><a class="stretched-link text-decoration-none" href="{% url 'jobs:detail' job.id %}">{{ job.title }}</a></h3>
+      {% include "jobs/_company_logo.html" with company=job.employer size=44 %}
+      <div class="min-w-0 flex-grow-1">
+        <h3 class="h6 mb-0 job-card-title"><a class="stretched-link text-decoration-none" href="{% url 'jobs:detail' job.id %}{% if back %}?back={{ back|urlencode }}{% endif %}">{{ job.title }}</a></h3>
         <a class="small link-secondary above-stretch" href="{% url 'jobs:company' job.employer_id %}">{{ job.employer.company_name }}</a>
       </div>
+      {% if job.id in saved_ids %}{% include "jobs/_save_button.html" with saved=True extra_class="above-stretch" %}{% else %}{% include "jobs/_save_button.html" with saved=False extra_class="above-stretch" %}{% endif %}
     </div>
-    <div class="small text-muted mb-2">
-      <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ job.location }} &middot; {{ job.get_job_type_display }}
-    </div>
-    <div class="mt-auto small d-flex justify-content-between">
-      <span>Posted {{ job.published_at|date:"j M Y" }}</span>
-      <span class="text-muted">Closes {{ job.closing_date|date:"j M" }}</span>
+    <ul class="job-facts">
+      <li><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ job.location }}</li>
+      <li><i class="bi bi-briefcase" aria-hidden="true"></i> {{ job.get_job_type_display }}</li>
+      {% if job.salary_min or job.salary_max %}
+        <li><i class="bi bi-cash" aria-hidden="true"></i> {% if job.salary_min and job.salary_max %}RM {{ job.salary_min }} – {{ job.salary_max }}{% elif job.salary_min %}From RM {{ job.salary_min }}{% else %}Up to RM {{ job.salary_max }}{% endif %} a month</li>
+      {% endif %}
+    </ul>
+    <div class="mt-auto small d-flex justify-content-between gap-2 pt-2">
+      <span class="text-muted">Posted {{ job.published_at|date:"j M Y" }}</span>
+      <span class="{% if not job.is_open %}text-danger fw-semibold{% endif %}">{% if job.is_open %}Closes {{ job.closing_date|date:"j M Y" }}{% else %}Closed{% endif %}</span>
     </div>
   </div>
-</div>
+</article>

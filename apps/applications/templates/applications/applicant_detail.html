@@ -39,8 +39,9 @@
   <div class="col-lg-4">
     <div class="card mb-4"><div class="card-body">
       <h2 class="h6">Update status</h2>
-      <form method="post" action="{% url 'applications:update_status' application.id %}" novalidate>
+      <form method="post" action="{% url 'applications:update_status' application.id %}" novalidate data-once data-warn-unsaved>
         {% csrf_token %}
+        <input type="hidden" name="seen_status" value="{{ application.status }}">
         {% include "includes/field.html" with field=form.status %}
         {# Optional: shown to the applicant at the top of their application page #}
         <fieldset class="interview-fields">

@@ -1,0 +1,28 @@
+{% extends "core/pages/_layout.html" %}
+{% block title %}Cookie Notice{% endblock %}
+{% block page_title %}Cookie Notice{% endblock %}
+{% block lead %}<p class="lead">CareerBridge only uses cookies that are needed for the site to work. There are no
+  advertising, analytics or tracking cookies, so there is nothing to switch off.</p>{% endblock %}
+{% block updated %}<p class="small text-muted mb-0">Last updated {{ policy_updated|date:"j M Y" }}</p>{% endblock %}
+{% block body %}
+<div class="table-responsive">
+<table class="table">
+  <caption class="small">Cookies set by CareerBridge</caption>
+  <thead><tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">How long</th></tr></thead>
+  <tbody>
+    <tr><td><code>sessionid</code></td><td>Keeps you signed in, and remembers short-lived things such as your latest
+      job recommendations and a Google or Microsoft sign-in that is in progress.</td>
+      <td>Until you close the browser, or after 2 hours without activity.</td></tr>
+    <tr><td><code>csrftoken</code></td><td>Protects forms against cross-site request forgery: other websites can't
+      submit forms on CareerBridge in your name.</td><td>Up to one year (Django's default).</td></tr>
+    <tr><td><code>messages</code></td><td>Carries a one-off notice such as “Profile updated” to the next page.</td>
+      <td>Deleted once the notice is shown.</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Because these cookies are strictly necessary, CareerBridge doesn't show a cookie banner. If you block all cookies in
+  your browser, you won't be able to sign in.</p>
+<h2>Other websites</h2>
+<p>Pages load Bootstrap, Bootstrap Icons and Chart.js from the cdnjs content delivery network, which receives your IP
+  address like any website you visit. If you sign in with Google or Microsoft, their own cookies apply on their pages.</p>
+{% endblock %}

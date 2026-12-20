@@ -58,3 +58,19 @@ def query_with(context, **kwargs):
     for key, value in kwargs.items():
         query[key] = value
     return query.urlencode()
+
+
+@register.simple_tag
+def errored_fields(form):
+    """The visible fields of a form that have errors, for the error summary (includes/form_errors.html)."""
+    if not form or not getattr(form, "errors", None):
+        return []
+    return [field for field in form.visible_fields() if field.errors]
+
+
+@register.filter
+def split_skills(text):
+    """'Python, Django, SQL' -> ['Python', 'Django', 'SQL'] for showing skills as a list."""
+    from apps.core.skills import clean_skills_text
+
+    return clean_skills_text(text or "")

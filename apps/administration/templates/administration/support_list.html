@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Support messages{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Support messages" subtitle="Messages sent with Contact and Support and Report a Concern. Only Admins can see them." %}
+{% url 'administration:support' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
+<div class="card"><div class="table-responsive">
+  <table class="table align-middle list-table">
+    <thead class="table-light"><tr>
+      <th scope="col">From</th><th scope="col" class="col-text">Topic</th><th scope="col" class="col-date">Sent on</th>
+      <th scope="col" class="col-status">Status</th><th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+    </tr></thead>
+    <tbody>
+    {% for item in page_obj %}
+      <tr>
+        <td><a class="list-title" href="{% url 'administration:support_detail' item.id %}">{{ item.name }}</a>
+          <div class="list-sub">{{ item.email }}{% if item.user %} &middot; {{ item.user.get_role_display }} account{% else %} &middot; not signed in{% endif %}</div></td>
+        <td class="col-text">{{ item.get_topic_display }}</td>
+        <td class="col-date">{{ item.created_at|date:"j M Y, H:i" }}</td>
+        <td class="col-status"><span class="badge {% if item.status == 'new' %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ item.get_status_display }}</span></td>
+        <td class="col-actions"><a class="btn btn-sm btn-outline-accent" href="{% url 'administration:support_detail' item.id %}">Open</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="list-empty">{% if request.GET %}No message matches these filters. <a href="{% url 'administration:support' %}">Clear the filters</a>{% else %}No support messages yet.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

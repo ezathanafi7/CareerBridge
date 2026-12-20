@@ -50,3 +50,18 @@ class AISettingsForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = AISettings
         fields = AISettings.TRACKED_FIELDS
+
+
+class SupportFilterForm(StyledFormMixin, forms.Form):
+    q = forms.CharField(required=False, max_length=100, label="Search",
+                        widget=forms.TextInput(attrs={"placeholder": "Name, email or message"}))
+    topic = forms.ChoiceField(required=False, label="Topic")
+    status = forms.ChoiceField(required=False, label="Status")
+    sort = forms.ChoiceField(required=False, label="Sort by", choices=DATE_SORT_CHOICES)
+
+    def __init__(self, *args, **kwargs):
+        from apps.core.models import SupportRequest, SupportTopic
+
+        super().__init__(*args, **kwargs)
+        self.fields["topic"].choices = [("", "All topics"), *SupportTopic.choices]
+        self.fields["status"].choices = [("", "All statuses"), *SupportRequest.Status.choices]

@@ -1,15 +1,19 @@
 """Views for Module 6 - Administration (Admin only)."""
 from django.contrib import messages
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from apps.accounts.models import User
 from apps.ai_tools.models import AISettingChange, AISettings
 from apps.core.decorators import admin_required
+from apps.core.models import SupportRequest
 from apps.core.pagination import paginate
 from apps.jobs.models import JobPosting
 
-from .forms import AISettingsForm, ApplicationFilterForm, HidePostingForm, PostingFilterForm, UserFilterForm
+from .forms import (AISettingsForm, ApplicationFilterForm, HidePostingForm, PostingFilterForm, SupportFilterForm,
+                    UserFilterForm)
 from .services import (dashboard_stats, delete_account, hide_posting, restore_posting, save_ai_settings,
                        search_applications, search_postings, search_users)
 
@@ -134,3 +138,36 @@ def ai_settings(request):
     return render(request, "administration/ai_settings.html", {
         "form": form, "changes": AISettingChange.objects.select_related("changed_by")[:20],
     })
+
+
+# ---- Support messages (Contact and Support, Report a concern) -------------------------------------------
+
+@admin_required
+def support_list(request):
+    form = SupportFilterForm(request.GET or None)
+    data = form.cleaned_data if form.is_valid() else {}
+    items = SupportRequest.objects.select_related("user")
+    keyword = (data.get("q") or "").strip()
+    if keyword:
+        items = items.filter(Q(name__icontains=keyword) | Q(email__icontains=keyword) | Q(message__icontains=keyword))
+    if data.get("topic"):
+        items = items.filter(topic=data["topic"])
+    if data.get("status"):
+        items = items.filter(status=data["status"])
+    items = items.order_by(*(("created_at", "id") if data.get("sort") == "oldest" else ("-created_at", "-id")))
+    return render(request, "administration/support_list.html", {"form": form, "page_obj": paginate(request, items, 20)})
+
+
+@admin_required
+def support_detail(request, id):
+    item = get_object_or_404(SupportRequest.objects.select_related("user", "resolved_by"), id=id)
+    if request.method == "POST":
+        if request.POST.get("action") == "resolve":
+            item.status, item.resolved_at, item.resolved_by = SupportRequest.Status.RESOLVED, timezone.now(), request.user
+            messages.success(request, "Marked as resolved.")
+        else:
+            item.status, item.resolved_at, item.resolved_by = SupportRequest.Status.NEW, None, None
+            messages.success(request, "Marked as new again.")
+        item.save(update_fields=["status", "resolved_at", "resolved_by"])
+        return redirect("administration:support_detail", id=item.id)
+    return render(request, "administration/support_detail.html", {"item": item})

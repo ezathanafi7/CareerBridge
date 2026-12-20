@@ -1,6 +1,8 @@
 Django>=5.2,<6.0
 django-environ>=0.12
 django-axes>=6.0
+# Google and Microsoft sign-in. Needs Python 3.11 or newer. [socialaccount] adds requests and PyJWT.
+django-allauth[socialaccount]==65.23.2
 Pillow>=10.0
 pypdf>=4.0
 reportlab>=4.0

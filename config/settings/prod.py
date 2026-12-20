@@ -47,3 +47,12 @@ RENDER_EXTERNAL_HOSTNAME = env("RENDER_EXTERNAL_HOSTNAME", default="")
 if RENDER_EXTERNAL_HOSTNAME:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
     CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_EXTERNAL_HOSTNAME}")
+
+# ---------------------------------------------------------------------------
+# Email: never print emails (they contain password reset links) into the live server's logs.
+# Without EMAIL_BACKEND set, nothing is sent: set it as described in .env.example.
+# ---------------------------------------------------------------------------
+from .base import EMAIL_BACKEND  # noqa: E402
+
+if EMAIL_BACKEND == "django.core.mail.backends.console.EmailBackend":
+    EMAIL_BACKEND = "django.core.mail.backends.dummy.EmailBackend"

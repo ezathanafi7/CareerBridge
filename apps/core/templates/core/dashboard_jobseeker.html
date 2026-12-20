@@ -4,12 +4,47 @@
 {% block content %}
 {% include "includes/page_header.html" with title="Welcome, "|add:user.full_name subtitle="Your job search at a glance." %}
 
-{% if not profile.is_complete %}
-  <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <span>Complete your profile and upload a resume to apply for jobs and use the AI tools.</span>
-    <a class="btn btn-sm btn-dark" href="{% url 'accounts:profile' %}">Complete profile</a>
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <section class="card h-100 next-steps" aria-labelledby="next-title">
+      <div class="card-header bg-white py-3"><h2 class="h6 mb-0" id="next-title">Your next step</h2></div>
+      {% if next_steps %}
+        <ul class="list-group list-group-flush">
+          {% for icon, text, url, action in next_steps %}
+            <li class="list-group-item next-step{% if forloop.first %} is-first{% endif %}">
+              <i class="bi {{ icon }}" aria-hidden="true"></i>
+              <span class="flex-grow-1">{{ text }}</span>
+              <a class="btn btn-sm {% if forloop.first %}btn-accent{% else %}btn-outline-accent{% endif %}" href="{{ url }}">{{ action }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="card-body"><p class="mb-2">You're all caught up. New vacancies are posted regularly.</p>
+          <a class="btn btn-sm btn-accent" href="{% url 'jobs:list' %}">Browse vacancies</a>
+          {% if saved_count %}<a class="btn btn-sm btn-outline-accent ms-1" href="{% url 'jobs:saved' %}">Saved jobs ({{ saved_count }})</a>{% endif %}</div>
+      {% endif %}
+    </section>
   </div>
-{% endif %}
+  <div class="col-lg-4">
+    <section class="card h-100" aria-labelledby="profile-title">
+      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-baseline">
+        <h2 class="h6 mb-0" id="profile-title">Profile {{ checklist.percent }}% complete</h2>
+        <a class="dash-link" href="{% url 'accounts:profile' %}">Edit ›</a>
+      </div>
+      <div class="card-body">
+        <div class="progress mb-3" role="progressbar" aria-label="Profile completion" aria-valuenow="{{ checklist.percent }}" aria-valuemin="0" aria-valuemax="100" style="height:.5rem">
+          <div class="progress-bar bg-accent" style="width: {{ checklist.percent }}%"></div>
+        </div>
+        <ul class="checklist">
+          {% for label, done in checklist.items %}
+            <li class="{% if done %}is-done{% endif %}"><i class="bi {% if done %}bi-check-circle-fill{% else %}bi-circle{% endif %}" aria-hidden="true"></i> {{ label }}<span class="visually-hidden">: {% if done %}done{% else %}not done yet{% endif %}</span></li>
+          {% endfor %}
+        </ul>
+        <p class="small text-muted mb-0">Each item counts equally ({{ checklist.done }} of {{ checklist.total }} done).</p>
+      </div>
+    </section>
+  </div>
+</div>
 
 {# Application pipeline: one tile per status, each opens My applications filtered to it #}
 <nav class="pipeline mb-4" aria-label="My applications by status">

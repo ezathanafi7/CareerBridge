@@ -1,0 +1,40 @@
+{% extends "core/pages/_layout.html" %}
+{% block title %}For employers{% endblock %}
+{% block page_title %}Recruit students and graduates on CareerBridge{% endblock %}
+{% block lead %}<p class="lead">Post vacancies, review applicants in one place and meet candidates at career fairs.</p>
+  <div class="d-flex flex-wrap gap-2 mb-2">
+    {% if user.is_employer %}
+      <a class="btn btn-accent" href="{% url 'jobs:create' %}">Post a vacancy</a>
+      <a class="btn btn-outline-accent" href="{% url 'core:dashboard' %}">Go to your dashboard</a>
+    {% elif not user.is_authenticated %}
+      <a class="btn btn-accent" href="{% url 'accounts:register' %}">Create an employer account</a>
+      <a class="btn btn-outline-accent" href="{% url 'accounts:login' %}?next={% url 'core:dashboard' %}">Sign in</a>
+    {% endif %}
+  </div>{% endblock %}
+{% block body %}
+<h2>How it works</h2>
+<ol class="steps-list">
+  <li><strong>Create an employer account</strong> and complete your company profile: description, contact email and
+    location are needed before you can publish.</li>
+  <li><strong>Post a vacancy</strong> with its requirements, skills, job type, location, an optional monthly salary
+    range in RM and a closing date. Save it as a draft or publish it.</li>
+  <li><strong>Review applicants</strong> on <em>Applications received</em>: open each profile, cover note and resume,
+    shortlist, send interview details and messages, and record your decision.</li>
+  <li><strong>Join a career fair</strong>: describe your booth, roles and the skills you are looking for, and link your
+    vacancies. The administrator approves requests and assigns booth numbers.</li>
+</ol>
+
+<h2>What applicants see</h2>
+<ul>
+  <li>Your company profile, open vacancies and the fairs you take part in.</li>
+  <li>Their application status, plus any interview details and messages you send.</li>
+</ul>
+
+<h2>Good to know</h2>
+<ul>
+  <li>Registration is free and doesn't need approval.</li>
+  <li>You decide every status. CareerBridge's AI tools are for job seekers and never change an application.</li>
+  <li>Vacancies must follow the <a href="{% url 'core:terms' %}">Terms of Use</a>. The administrator can hide a vacancy
+    that breaks them, and you'll see the reason.</li>
+</ul>
+{% endblock %}

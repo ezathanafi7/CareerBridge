@@ -16,8 +16,15 @@ class JobPostingForm(StyledFormMixin, forms.ModelForm):
         model = JobPosting
         fields = ["title", "description", "requirements", "skills_required", "field_of_study", "job_type",
                   "location", "salary_min", "salary_max", "closing_date", "status"]
-        labels = {"salary_min": "Minimum salary (RM, optional)", "salary_max": "Maximum salary (RM, optional)",
+        labels = {"salary_min": "Minimum monthly salary (RM, optional)", "salary_max": "Maximum monthly salary (RM, optional)",
                   "skills_required": "Skills required"}
+        help_texts = {
+            "title": "For example: Junior Python Developer, or Marketing Intern (6 months).",
+            "description": "What the person will do day to day, who they work with and what they will learn.",
+            "requirements": "Qualifications and experience needed, one per line, e.g. Diploma or degree in IT.",
+            "salary_min": "Leave both empty if you prefer not to state a salary; job seekers will see “Not stated”.",
+            "location": "City or area, e.g. Kuala Lumpur, or Remote.",
+        }
         widgets = {
             "closing_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "description": forms.Textarea(attrs={"rows": 5}),
@@ -70,6 +77,23 @@ class JobSearchForm(StyledFormMixin, forms.Form):
         data = self.data if self.is_bound else {}
         changed_sort = data.get("sort", "recent") not in ("", "recent")
         return changed_sort or any(data.get(name) for name in ("job_type", "field_of_study", "salary"))
+
+    def active_filters(self):
+        """One removable chip per filter in use: [{"label": "Location: Kuala Lumpur", "remove_url": "?q=..."}]."""
+        if not self.is_valid():
+            return []
+        chips = []
+        for name in ("q", "location", "job_type", "field_of_study", "salary"):
+            value = self.cleaned_data.get(name)
+            if not value:
+                continue
+            field = self.fields[name]
+            shown = dict(field.choices).get(value, value) if hasattr(field, "choices") else value
+            query = self.data.copy()
+            query.pop(name, None)
+            query.pop("page", None)
+            chips.append({"label": f"{self[name].label}: {shown}", "remove_url": f"?{query.urlencode()}"})
+        return chips
 
 
 class CompanySearchForm(StyledFormMixin, forms.Form):

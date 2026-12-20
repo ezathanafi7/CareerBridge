@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign-in didn't work{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card">
+    <div class="card-body">
+      <h1 class="h3 mb-2">Sign-in didn't work</h1>
+      <p>We couldn't complete the sign-in with {{ provider.name|default:"your provider" }}. This can happen when the sign-in
+        page was open for too long, was opened in another tab, or the provider is temporarily unavailable.</p>
+      <ul class="small text-muted ps-3">
+        <li>Try again from the sign-in page.</li>
+        <li>If it keeps failing, sign in with your email and password, or use “Forgot password?”.</li>
+      </ul>
+      <a class="btn btn-accent w-100" href="{% url 'accounts:login' %}">Back to sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

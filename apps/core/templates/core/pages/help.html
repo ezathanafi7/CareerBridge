@@ -1,0 +1,89 @@
+{% extends "core/pages/_layout.html" %}
+{% block title %}Help Centre{% endblock %}
+{% block page_title %}Help Centre{% endblock %}
+{% block lead %}<p class="lead">Answers to common questions. Can't find yours? <a href="{% url 'core:contact' %}">Contact support</a>.</p>{% endblock %}
+{% block body %}
+<nav aria-label="Help topics" class="help-toc mb-4">
+  <a href="#accounts">Accounts and sign-in</a><a href="#passwords">Passwords</a><a href="#applications">Applications</a>
+  <a href="#uploads">Uploads</a><a href="#fairs">Career fairs</a><a href="#ai">AI results</a>
+</nav>
+
+<h2 id="accounts">Accounts and sign-in</h2>
+<details><summary>Which account type should I choose?</summary>
+  <p>Choose <strong>Job Seeker</strong> to search and apply for vacancies, register for career fairs and use the resume
+    tools. Choose <strong>Employer</strong> to post vacancies, review applicants and join career fairs. The account type
+    can't be changed later, so create a second account with another email if you need both.</p></details>
+<details><summary>Can I sign in with Google or Microsoft?</summary>
+  <p>Yes, when the buttons appear on the sign-in page. The first time, you choose Job Seeker or Employer on a short
+    “One more step” page. CareerBridge only receives your name, email address and an account ID from the provider. It
+    can't read your email, files, contacts or calendar.</p></details>
+<details><summary>I already have an account. Can I add Google or Microsoft sign-in?</summary>
+  <p>Yes. Sign in with your email and password, open <em>Account security</em> from the menu with your name, and choose
+    <em>Link Google</em> or <em>Link Microsoft</em>. For your safety, CareerBridge never joins two accounts just because
+    they use the same email address.</p></details>
+<details><summary>My account has been deactivated.</summary>
+  <p>A deactivated account can't sign in with any method. If you think this is a mistake,
+    <a href="{% url 'core:contact' %}?topic=account">contact support</a>.</p></details>
+
+<h2 id="passwords">Passwords</h2>
+<details><summary>I forgot my password.</summary>
+  <p>Select <a href="{% url 'accounts:password_reset' %}">Forgot password?</a> on the sign-in page and enter your email.
+    If it belongs to an account with a password, you'll receive a link that works once and expires after one hour.
+    Check your spam folder if it doesn't arrive.</p></details>
+<details><summary>I signed up with Google or Microsoft and have no password.</summary>
+  <p>That's expected: use the same button to sign in. If you'd also like to sign in with a password, open
+    <em>Account security</em> and choose <em>Add a password</em>.</p></details>
+<details><summary>How do I change my password?</summary>
+  <p>Open <em>Account security</em> from the menu with your name. Changing your password signs you out on every other
+    device.</p></details>
+<details><summary>Why can't I sign in after several attempts?</summary>
+  <p>After five wrong passwords the account is locked for 15 minutes to protect it. Wait, then try again, or reset your
+    password.</p></details>
+
+<h2 id="applications">Vacancies and applications</h2>
+<details><summary>How do I apply?</summary>
+  <p>Open a vacancy and select <em>Apply now</em>. You can use your profile resume or upload a different PDF for that
+    application, and add a short cover note.</p></details>
+<details><summary>What do the statuses mean?</summary>
+  <p><strong>Pending</strong>: the employer hasn't decided yet. <strong>Shortlisted</strong>: the employer wants to
+    consider you further, often with an interview. <strong>Accepted</strong> or <strong>Rejected</strong>: the
+    employer's final decision. Only the employer changes the status.</p></details>
+<details><summary>Can I withdraw an application?</summary>
+  <p>No. Once sent, an application stays with the employer. Check the vacancy and your resume before you apply.</p></details>
+<details><summary>What does “Save job” do?</summary>
+  <p>It keeps a vacancy on your <em>Saved jobs</em> list so you can come back to it. Saving is private: employers can't
+    see it. A saved vacancy that closes stays on the list, marked as closed.</p></details>
+
+<h2 id="uploads">Uploads</h2>
+<details><summary>Which files can I upload?</summary>
+  <p>Resumes: PDF only, up to 5 MB. Use a PDF exported from a word processor: a scanned image has no text, so the AI
+    tools can't read it. Company logos: JPG or PNG, up to 2 MB.</p></details>
+<details><summary>If I upload a new resume, what happens to my applications?</summary>
+  <p>Your new file becomes your profile resume. Applications you already sent keep the resume you sent with them.</p></details>
+<details><summary>Who can see my resume?</summary>
+  <p>You, the administrator, and employers you have applied to (only the resume you sent them). Resumes are never
+    public files.</p></details>
+
+<h2 id="fairs">Career fairs</h2>
+<details><summary>How do I register for a career fair?</summary>
+  <p>Open <a href="{% url 'career_fairs:list' %}">Career Fairs</a>, choose a fair and select <em>Register with my profile</em> before the
+    registration deadline. You can cancel from <em>My registrations</em> before the fair.</p></details>
+<details><summary>Can I add a fair to my calendar?</summary>
+  <p>Yes. Each fair page has an <em>Add to calendar</em> link that downloads a calendar file for Google Calendar, Outlook
+    or Apple Calendar. Times are Malaysia time (MYT).</p></details>
+<details><summary>How does an employer join a fair?</summary>
+  <p>Employers open <em>Career Fairs</em>, choose <em>Join this fair</em> and describe their booth. The administrator
+    approves or rejects each request and assigns booth numbers.</p></details>
+
+<h2 id="ai">AI results</h2>
+<details><summary>How accurate is the resume score?</summary>
+  <p>It is a guide, not a judgement. It compares your resume with the vacancy using a fixed rubric. Employers make their
+    own decisions and never see your AI score; they only see how many of the vacancy's skills appear in your profile.</p></details>
+<details><summary>What is a “Verified Resume”?</summary>
+  <p>An improved version of your resume that only rewrites what is already in it. “Verified” means CareerBridge checks
+    that nothing new was invented; it does not mean anyone has checked your qualifications. Review every line before
+    you download it.</p></details>
+<details><summary>Why does a result say “offline provider”?</summary>
+  <p>The site was running without the Gemini AI service, so simple keyword rules produced the result instead. It is
+    less detailed. See <a href="{% url 'core:ai_processing' %}">AI and Resume Processing</a>.</p></details>
+{% endblock %}

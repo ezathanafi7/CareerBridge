@@ -130,6 +130,14 @@ def update_status(request, id):
     if not form.is_valid():
         return _applicant_page(request, application, form)   # shows what to fix next to each field
 
+    # Someone (e.g. the same employer in another tab) changed the status after this page was opened:
+    # don't overwrite it without the employer seeing the current status first.
+    seen_status = request.POST.get("seen_status")
+    if seen_status and seen_status != application.status:
+        messages.warning(request, f"This application was changed to {application.get_status_display()} after you "
+                                  "opened the page. Check the latest status and history, then try again.")
+        return redirect("applications:applicant_detail", id=id)
+
     new_status = form.cleaned_data["status"]
     details = form.details()
     status_changes = new_status != application.status
@@ -139,6 +147,7 @@ def update_status(request, id):
             "new_status_label": ApplicationStatus(new_status).label,
             # carried to the confirm step unchanged, so nothing typed is lost
             "details": {name: request.POST[name] for name in StatusUpdateForm.DETAIL_FIELDS if request.POST.get(name)},
+            "seen_status": application.status,
         })
 
     if change_status(application, new_status, request.user, details):

@@ -1,0 +1,76 @@
+{% extends "core/pages/_layout.html" %}
+{% block title %}Privacy Notice{% endblock %}
+{% block page_title %}Privacy Notice{% endblock %}
+{% block lead %}<p class="lead">What personal data CareerBridge collects, why, who can see it and what you can do about it.</p>{% endblock %}
+{% block updated %}<p class="small text-muted mb-0">Last updated {{ policy_updated|date:"j M Y" }}</p>{% endblock %}
+{% block body %}
+<div class="alert alert-light border small">CareerBridge is a university Final Year Project. This notice describes how
+  the software works. It has not been reviewed by a lawyer or approved by UniKL.</div>
+
+<h2>Who is responsible</h2>
+<p>The project team (see <a href="{% url 'core:about' %}">About</a>) runs this copy of CareerBridge. Questions about your
+  data go through <a href="{% url 'core:contact' %}?topic=privacy">Contact and Support</a>{% if support_email %} or
+  {{ support_email }}{% endif %}.</p>
+
+<h2>What we collect</h2>
+<ul>
+  <li><strong>Account</strong>: name, email address, account type (Job Seeker, Employer or Admin), a securely hashed
+    password if you set one, and the date you joined. If you use Google or Microsoft sign-in: your name, email address
+    and the provider's account ID.</li>
+  <li><strong>Job seeker profile</strong>: phone, location, education, field of study, skills, experience summary,
+    LinkedIn link, uploaded resumes (PDF) and the text read from them.</li>
+  <li><strong>Company profile</strong>: company name, industry, description, contact details, website, location and logo.</li>
+  <li><strong>Activity</strong>: vacancies, applications and cover notes, status changes with interview details and
+    messages, saved jobs, career fair registrations and participation requests, AI results (scores, suggestions,
+    improved resumes, fair plans) and support messages.</li>
+  <li><strong>Security records</strong>: failed sign-in attempts (email and IP address) to block password guessing, and
+    a log of AI requests (feature, success or failure, time taken) without their content.</li>
+</ul>
+
+<h2>Why we use it</h2>
+<ul>
+  <li>To run your account and show you the right pages for your role.</li>
+  <li>To let job seekers apply for vacancies and employers review those applications.</li>
+  <li>To organise career fairs and their registrations.</li>
+  <li>To produce the AI feedback you ask for (see <a href="{% url 'core:ai_processing' %}">AI and Resume Processing</a>).</li>
+  <li>To keep the service secure, answer support messages and look into reports of misuse.</li>
+</ul>
+
+<h2>Who can see it</h2>
+<ul>
+  <li><strong>Employers</strong> see the profile, cover note and resume of people who applied to <em>their</em>
+    vacancies, and nothing about other job seekers.</li>
+  <li><strong>Job seekers</strong> see public company profiles and vacancies, never other job seekers' data.</li>
+  <li><strong>The administrator</strong> can see accounts, vacancies, applications and registrations to run the platform
+    and the career fairs.</li>
+  <li><strong>Service providers</strong>: Google (Gemini API) processes resume text and vacancy details when you use an
+    AI feature; Google or Microsoft confirm your identity if you use their sign-in button; the hosting provider stores
+    the data; an email service delivers password reset emails. These providers may process data outside Malaysia.</li>
+</ul>
+<p>We don't sell personal data or use it for advertising.</p>
+
+<h2>How long we keep it</h2>
+<p>Data is kept while your account exists. There is no automatic deletion period yet. Applications keep the resume they
+  were sent with, so an employer's record stays accurate. When the administrator deletes an account, its profile,
+  resume records, applications and AI results are deleted with it. The uploaded PDF files themselves are not yet removed
+  automatically from the server's storage; the administrator removes them separately.</p>
+
+<h2>Your choices and rights</h2>
+<ul>
+  <li>View and correct your profile at any time; upload a new resume whenever you like.</li>
+  <li>Ask for a copy of your data, a correction you can't make yourself, or deletion of your account through
+    <a href="{% url 'core:contact' %}?topic=privacy">Contact and Support</a>.</li>
+  <li>You don't have to use the AI features. If you don't, nothing of yours is sent to Gemini.</li>
+</ul>
+<p>Malaysia's Personal Data Protection Act 2010 (Act 709), as amended by the Personal Data Protection (Amendment) Act
+  2024, gives individuals rights such as access to and correction of their personal data. See the
+  <a href="https://www.malaysia.gov.my/en/quick-links/protection-of-personal-data" rel="noopener">MyGOV page on personal data protection</a>.</p>
+
+<h2>Security</h2>
+<p>Passwords are stored as one-way hashes. The live site uses HTTPS only. Resumes are not public files: each download
+  checks who is asking. Repeated wrong passwords lock sign-in for 15 minutes. No system is perfectly secure, so please
+  use a strong password that you don't use elsewhere.</p>
+
+<h2>Cookies</h2>
+<p>CareerBridge uses only the cookies it needs to work. See the <a href="{% url 'core:cookies' %}">Cookie Notice</a>.</p>
+{% endblock %}

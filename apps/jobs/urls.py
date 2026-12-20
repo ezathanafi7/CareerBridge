@@ -8,6 +8,8 @@ urlpatterns = [
     path("", views.job_list, name="list"),
     path("<int:id>/", views.job_detail, name="detail"),
     path("<int:id>/apply/", views.apply, name="apply"),
+    path("<int:id>/save/", views.toggle_saved, name="toggle_saved"),
+    path("saved/", views.saved_jobs, name="saved"),
     # Companies: browse employers and view a company profile
     path("companies/", company_views.company_list, name="companies"),
     path("companies/<int:id>/", company_views.company_detail, name="company"),

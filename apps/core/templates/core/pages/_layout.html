@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% comment %}Shared layout for text pages: title, optional "Last updated", readable line length, and a side box.{% endcomment %}
+{% block content %}
+<div class="prose-page">
+  <header class="mb-4">
+    <h1>{% block page_title %}{% endblock %}</h1>
+    {% block lead %}{% endblock %}
+    {% block updated %}{% endblock %}
+  </header>
+  <div class="row g-4 g-lg-5">
+    <div class="col-lg-8 prose">{% block body %}{% endblock %}</div>
+    <aside class="col-lg-4" aria-label="Related pages">
+      {% block aside %}
+      <div class="card aside-card"><div class="card-body">
+        <h2 class="h6">Related</h2>
+        <ul class="list-unstyled mb-0 small">
+          <li><a href="{% url 'core:help' %}">Help Centre</a></li>
+          <li><a href="{% url 'core:privacy' %}">Privacy Notice</a></li>
+          <li><a href="{% url 'core:ai_processing' %}">AI and Resume Processing</a></li>
+          <li><a href="{% url 'core:contact' %}">Contact and Support</a></li>
+        </ul>
+      </div></div>
+      {% endblock %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

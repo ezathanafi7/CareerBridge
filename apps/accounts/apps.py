@@ -6,3 +6,6 @@ class AccountsConfig(AppConfig):
     name = "apps.accounts"
     label = "accounts"
     verbose_name = "Account and Access"
+
+    def ready(self):
+        from . import security  # noqa: F401  (connects the "signed in at" signal)

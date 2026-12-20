@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Account security{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Account security" subtitle="How you sign in to CareerBridge, and your password." %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <section class="card" aria-labelledby="methods-title">
+      <div class="card-header bg-white"><h2 class="h5 mb-0" id="methods-title">Sign-in methods</h2></div>
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item method-row">
+          <i class="bi bi-envelope method-icon" aria-hidden="true"></i>
+          <div class="min-w-0">
+            <div class="fw-semibold">Email and password</div>
+            <div class="small text-muted text-truncate">{{ user.email }}</div>
+          </div>
+          {% if user.has_usable_password %}<span class="badge text-bg-success">On</span>{% else %}<span class="badge text-bg-secondary">No password yet</span>{% endif %}
+        </li>
+        {% for provider in providers %}
+          <li class="list-group-item method-row">
+            <span class="method-icon">{% include "includes/provider_logo.html" with id=provider.id %}</span>
+            <div class="min-w-0">
+              <div class="fw-semibold">{{ provider.name }}</div>
+              <div class="small text-muted text-truncate">{% if provider.account %}Linked{% if provider.email %}: {{ provider.email }}{% endif %}{% else %}Not linked{% endif %}</div>
+            </div>
+            {% if provider.account %}
+              <form method="post" action="{% url 'accounts:unlink_provider' provider.id %}" data-confirm="Unlink {{ provider.name }}? You will no longer be able to sign in with it.">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger" {% if methods <= 1 %}aria-describedby="last-method-note"{% endif %}>Unlink</button>
+              </form>
+            {% elif provider.login_url %}
+              <form method="post" action="{{ provider.login_url }}">
+                {% csrf_token %}
+                <input type="hidden" name="process" value="connect">
+                <input type="hidden" name="next" value="{% url 'accounts:security' %}">
+                <button type="submit" class="btn btn-sm btn-outline-accent">Link {{ provider.name }}</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+      <div class="card-body small text-muted border-top">
+        {% if not social_installed %}
+          Google and Microsoft sign-in are not installed on this server.
+        {% elif not providers %}
+          Google and Microsoft sign-in are not set up on this server yet, so only email and password can be used.
+        {% else %}
+          Linking lets you sign in with that account as well as your current method. You can't remove your last sign-in method.
+          {% if methods <= 1 %}<span id="last-method-note"> This is currently your only sign-in method.</span>{% endif %}
+          {% if not recently_authenticated %} Linking or unlinking asks you to <a href="{% url 'accounts:confirm_identity' %}?next={% url 'accounts:security' %}">confirm it's you</a> first.{% endif %}
+        {% endif %}
+      </div>
+    </section>
+  </div>
+
+  <div class="col-lg-5">
+    {% if change_form %}
+      <section class="card" aria-labelledby="change-title">
+        <div class="card-header bg-white"><h2 class="h5 mb-0" id="change-title">Change password</h2></div>
+        <div class="card-body">
+          <form method="post" novalidate data-once>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="change">
+            {% include "includes/form_fields.html" with form=change_form %}
+            <button type="submit" class="btn btn-accent" data-loading-text="Saving…">Change password</button>
+          </form>
+          <p class="small text-muted mt-3 mb-0">Forgotten it? <a href="{% url 'accounts:password_reset' %}">Reset it by email</a>.</p>
+        </div>
+      </section>
+    {% elif set_form %}
+      <section class="card" aria-labelledby="set-title">
+        <div class="card-header bg-white"><h2 class="h5 mb-0" id="set-title">Add a password</h2></div>
+        <div class="card-body">
+          <p class="small text-muted">You sign in with {% for p in providers %}{% if p.account %}{{ p.name }}{% endif %}{% endfor %}. A password is optional:
+            add one if you also want to sign in with {{ user.email }} and a password, or to use “Forgot password?” later.</p>
+          {% if recently_authenticated %}
+            <form method="post" novalidate data-once>
+              {% csrf_token %}
+              <input type="hidden" name="action" value="set">
+              {% include "includes/form_fields.html" with form=set_form %}
+              <button type="submit" class="btn btn-accent" data-loading-text="Saving…">Add password</button>
+            </form>
+          {% else %}
+            <a class="btn btn-outline-accent" href="{% url 'accounts:confirm_identity' %}?next={% url 'accounts:security' %}">Confirm it's you to add a password</a>
+          {% endif %}
+        </div>
+      </section>
+    {% endif %}
+    <p class="small text-muted mt-3">Changing your password signs you out on every other device. To close your account
+      or change your email, <a href="{% url 'core:contact' %}">contact support</a>.</p>
+  </div>
+</div>
+{% endblock %}

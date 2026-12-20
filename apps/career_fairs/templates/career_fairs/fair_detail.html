@@ -17,12 +17,13 @@
         <div>{% status_badge fair.status_css fair.display_status %}</div>
       </div>
       <p class="text-muted mb-3">
-        <i class="bi bi-calendar-event" aria-hidden="true"></i> {{ fair.date|date:"l, j F Y" }}, {{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }}<br>
+        <i class="bi bi-calendar-event" aria-hidden="true"></i> {{ fair.date|date:"l, j M Y" }}, {{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }} <abbr title="Malaysia time">MYT</abbr>
+        {% if fair.status == "published" %}&middot; <a href="{% url 'career_fairs:calendar' fair.id %}"><i class="bi bi-calendar-plus" aria-hidden="true"></i> Add to calendar</a>{% endif %}<br>
         <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ fair.mode }}{% if fair.venue %}: {{ fair.venue }}{% endif %}
         {% if fair.virtual_link %}<br><i class="bi bi-camera-video" aria-hidden="true"></i> <a href="{{ fair.virtual_link }}" target="_blank" rel="noopener noreferrer">Virtual link</a>{% endif %}
       </p>
       <p class="text-prewrap">{{ fair.description }}</p>
-      <p class="small text-muted mb-0">Registration closes {{ fair.registration_deadline|date:"j M Y" }}{% if fair.capacity %} &middot; {{ fair.spots_left }} of {{ fair.capacity }} places left{% endif %}</p>
+      <p class="small text-muted mb-0">Registration closes at the end of {{ fair.registration_deadline|date:"j M Y" }}{% if fair.capacity %} &middot; {{ fair.spots_left }} of {{ fair.capacity }} places left{% endif %}</p>
     </div></div>
 
     <h2 class="h5">Participating employers</h2>
@@ -60,8 +61,14 @@
   <div class="col-lg-4">
     <div class="card"><div class="card-body">
       {% if not user.is_authenticated %}
-        <p>Log in as a job seeker to register for this fair.</p>
-        <a class="btn btn-accent w-100" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Log in</a>
+        {% if fair.registration_open %}
+          <p>Sign in as a job seeker to register for this fair. Registration is never completed automatically: you
+            confirm it on this page after signing in.</p>
+          <a class="btn btn-accent w-100 mb-2" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Sign in to register</a>
+          <a class="btn btn-outline-accent w-100" href="{% url 'accounts:register' %}">Create an account</a>
+        {% else %}
+          <p class="text-muted mb-0">Registration is closed for this fair.</p>
+        {% endif %}
       {% elif user.is_job_seeker %}
         {% if registration %}
           <p class="mb-2"><i class="bi bi-check-circle-fill text-success" aria-hidden="true"></i> You are registered (since {{ registration.registered_at|date:"j M Y" }}).</p>
@@ -72,7 +79,7 @@
             <button class="btn btn-accent w-100" type="submit">Register with my profile</button></form>
           <p class="small text-muted mt-2 mb-0">Your profile details are shared with the organiser.</p>
         {% else %}
-          <p class="text-muted mb-0">Registration is closed for this fair.</p>
+          <p class="text-muted mb-0">{% if fair.has_ended %}This fair has ended.{% elif fair.status == "cancelled" %}This fair was cancelled.{% elif fair.capacity and not fair.spots_left %}This fair is full.{% else %}Registration is closed for this fair.{% endif %}</p>
         {% endif %}
       {% elif user.is_employer %}
         {% if participation %}

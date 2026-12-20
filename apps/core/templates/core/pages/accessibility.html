@@ -1,0 +1,34 @@
+{% extends "core/pages/_layout.html" %}
+{% block title %}Accessibility{% endblock %}
+{% block page_title %}Accessibility{% endblock %}
+{% block lead %}<p class="lead">CareerBridge aims to be usable by everyone, including people who use a keyboard,
+  a screen reader or zoom.</p>{% endblock %}
+{% block updated %}<p class="small text-muted mb-0">Last updated {{ policy_updated|date:"j M Y" }}</p>{% endblock %}
+{% block body %}
+<h2>Our target</h2>
+<p>We aim to meet the <a href="https://www.w3.org/TR/WCAG22/" rel="noopener">Web Content Accessibility Guidelines (WCAG) 2.2</a>
+  at level AA. CareerBridge has been checked by its developers, not by an independent auditor, so it may not meet every
+  requirement yet.</p>
+
+<h2>What we have done</h2>
+<ul>
+  <li>Every page works with a keyboard, starts with a “Skip to main content” link and shows a clear focus outline.</li>
+  <li>Form fields have visible labels; errors are listed at the top of the form, linked to each field, and read out by
+    screen readers.</li>
+  <li>Statuses are shown with words as well as colours.</li>
+  <li>Dashboard charts have a text summary and a legend, and their animation stops if your device asks for reduced motion.</li>
+  <li>Pages work at 200% zoom and on screens from 360 pixels wide without scrolling sideways.</li>
+  <li>Passwords can be shown while typing, and password managers can fill the sign-in forms.</li>
+</ul>
+
+<h2>Known limitations</h2>
+<ul>
+  <li>Some long tables (for example on the Admin pages) scroll sideways inside their box on small phones.</li>
+  <li>Uploaded PDF resumes and company logos come from users, so we can't make sure they are accessible.</li>
+  <li>The improved resume PDF is a simple text layout; it has not been tested with every screen reader.</li>
+</ul>
+
+<h2>Tell us about a problem</h2>
+<p>If something is hard to use, <a href="{% url 'core:contact' %}?topic=accessibility">tell us what happened</a> and which
+  page it was on. Include your browser and any assistive technology you use if you can.</p>
+{% endblock %}
