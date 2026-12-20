@@ -4,7 +4,7 @@
       {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt="" width="44" height="44" class="rounded border object-fit-contain bg-white">{% endif %}
       <div>
         <h3 class="h6 mb-0"><a class="stretched-link text-decoration-none" href="{% url 'jobs:detail' job.id %}">{{ job.title }}</a></h3>
-        <div class="small text-muted">{{ job.employer.company_name }}</div>
+        <a class="small link-secondary above-stretch" href="{% url 'jobs:company' job.employer_id %}">{{ job.employer.company_name }}</a>
       </div>
     </div>
     <div class="small text-muted mb-2">

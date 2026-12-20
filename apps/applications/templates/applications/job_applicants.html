@@ -6,36 +6,35 @@
   <li class="breadcrumb-item"><a href="{% url 'jobs:my_postings' %}">My job postings</a></li>
   <li class="breadcrumb-item active" aria-current="page">{{ job.title }}</li>
 </ol></nav>
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
-  <div><h1 class="h4 mb-0">Applicants for {{ job.title }}</h1><div class="text-muted small">{{ total }} application{{ total|pluralize }} in total</div></div>
-  <form method="get" class="d-flex gap-2 align-items-end">
-    {% include "includes/field.html" with field=form.status wrapper_class="mb-0" %}
-    <button class="btn btn-outline-accent" type="submit">Filter</button>
-  </form>
-</div>
-<div class="card">
-  <div class="table-responsive">
-    <table class="table align-middle mb-0">
-      <thead class="table-light"><tr>
-        <th scope="col">Applicant</th><th scope="col">Applied on</th><th scope="col">Status</th>
-        <th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th>
-      </tr></thead>
-      <tbody>
-      {% for application in page_obj %}
-        <tr>
-          <td>{{ application.applicant.full_name }}<div class="small text-muted">{{ application.applicant.user.email }}</div></td>
-          <td>{{ application.submitted_at|date:"j M Y, H:i" }}</td>
-          <td>{% status_badge application.status application.get_status_display %}</td>
-          <td class="text-end"><a class="btn btn-sm btn-accent" href="{% url 'applications:applicant_detail' application.id %}">Review</a></td>
-        </tr>
-      {% empty %}
-        <tr><td colspan="4" class="p-4 text-muted">
-          {% if total %}No applicant matches the selected status.{% else %}This vacancy has no applicants yet.{% endif %}
-        </td></tr>
-      {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</div>
+{% include "includes/page_header.html" with title="Applicants for "|add:job.title subtitle="Everyone who applied for this vacancy." %}
+
+{% url 'applications:job_applicants' job.id as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
+
+<div class="card"><div class="table-responsive">
+  <table class="table align-middle list-table">
+    <thead class="table-light"><tr>
+      <th scope="col">Applicant</th><th scope="col" class="col-date">Applied on</th>
+      <th scope="col" class="col-status">Status</th><th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+    </tr></thead>
+    <tbody>
+    {% for application in page_obj %}
+      <tr>
+        <td>
+          <a class="list-title" href="{% url 'applications:applicant_detail' application.id %}">{{ application.applicant.full_name }}</a>
+          <div class="list-sub">{{ application.applicant.user.email }}</div>
+        </td>
+        <td class="col-date">{{ application.submitted_at|date:"j M Y" }}</td>
+        <td class="col-status">{% status_badge application.status application.get_status_display %}</td>
+        <td class="col-actions"><a class="btn btn-sm btn-outline-accent" href="{% url 'applications:applicant_detail' application.id %}">Review</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="4" class="list-empty">
+        {% if has_any %}No applicant matches these filters. <a href="{% url 'applications:job_applicants' job.id %}">Clear the filters</a>
+        {% else %}This vacancy has no applicants yet.{% endif %}
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
 {% include "includes/pagination.html" %}
 {% endblock %}

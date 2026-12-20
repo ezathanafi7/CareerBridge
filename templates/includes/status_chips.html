@@ -1,0 +1,14 @@
+{% comment %}
+Row of rounded status chips with counts, used to show only one status in a list.
+Usage: {% include "includes/status_chips.html" with tabs=status_counts current=current_status %}
+  tabs    : [(label, count, value), ...]; the first one has value "" and means "All"
+  current : the value being shown now
+Other filters in the address (keyword, sort) are kept when switching chips.
+{% endcomment %}
+{% load cb_tags %}
+<nav class="status-chips" aria-label="Filter the list by status">
+  {% for label, count, value in tabs %}
+    <a class="status-chip{% if value == current %} active{% endif %}" href="{% tab_url 'status' value %}"
+       {% if value == current %}aria-current="page"{% endif %}>{{ label }}<span class="chip-count">{{ count }}</span></a>
+  {% endfor %}
+</nav>

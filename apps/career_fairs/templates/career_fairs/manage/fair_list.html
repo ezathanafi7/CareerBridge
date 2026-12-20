@@ -6,22 +6,33 @@
   <h1 class="h3 mb-0">Career fairs</h1>
   <a class="btn btn-accent" href="{% url 'career_fairs:create_fair' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Create a fair</a>
 </div>
+{% url 'career_fairs:manage_fairs' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
+
 <div class="card"><div class="table-responsive">
-  <table class="table align-middle mb-0">
-    <thead class="table-light"><tr><th scope="col">Fair</th><th scope="col">Date</th><th scope="col">Status</th>
-      <th scope="col" class="text-center">Registered</th><th scope="col" class="text-center">Pending requests</th><th scope="col"></th></tr></thead>
+  <table class="table align-middle list-table">
+    <thead class="table-light"><tr>
+      <th scope="col">Career fair</th><th scope="col" class="col-num">Registered</th><th scope="col" class="col-num">Pending requests</th>
+      <th scope="col" class="col-date">Fair date</th><th scope="col" class="col-status">Status</th>
+      <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+    </tr></thead>
     <tbody>
     {% for fair in fairs %}
       <tr>
-        <td><a class="fw-semibold" href="{% url 'career_fairs:manage_fair' fair.id %}">{{ fair.name }}</a><div class="small text-muted">{{ fair.mode }}</div></td>
-        <td>{{ fair.date|date:"j M Y" }}</td>
-        <td>{% status_badge fair.status_css fair.display_status %}</td>
-        <td class="text-center">{{ fair.num_registrations }}</td>
-        <td class="text-center">{% if fair.num_pending %}<span class="badge text-bg-warning">{{ fair.num_pending }}</span>{% else %}0{% endif %}</td>
-        <td class="text-end"><a class="btn btn-sm btn-outline-accent" href="{% url 'career_fairs:manage_fair' fair.id %}">Manage</a></td>
+        <td>
+          <a class="list-title" href="{% url 'career_fairs:manage_fair' fair.id %}">{{ fair.name }}</a>
+          <div class="list-sub">{{ fair.mode }}{% if fair.venue %} &middot; {{ fair.venue }}{% endif %}</div>
+        </td>
+        <td class="col-num">{{ fair.num_registrations }}</td>
+        <td class="col-num">{% if fair.num_pending %}<span class="badge text-bg-warning">{{ fair.num_pending }}</span>{% else %}0{% endif %}</td>
+        <td class="col-date">{{ fair.date|date:"D, j M Y" }}<div class="list-sub">{{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }}</div></td>
+        <td class="col-status">{% status_badge fair.status_css fair.display_status %}</td>
+        <td class="col-actions"><a class="btn btn-sm btn-outline-accent" href="{% url 'career_fairs:manage_fair' fair.id %}">Manage</a></td>
       </tr>
     {% empty %}
-      <tr><td colspan="6" class="p-4 text-muted">No career fairs yet.</td></tr>
+      <tr><td colspan="6" class="list-empty">
+        {% if request.GET %}No career fair matches these filters. <a href="{% url 'career_fairs:manage_fairs' %}">Clear the filters</a>
+        {% else %}No career fairs yet.{% endif %}
+      </td></tr>
     {% endfor %}
     </tbody>
   </table>

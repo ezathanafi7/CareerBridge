@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.utils import timezone
 
 from apps.applications.models import Application, ApplicationStatus
+from apps.applications.services import submit_application
 from apps.core.testing import make_employer, make_job, make_jobseeker, pdf_upload
 
 from .models import JobPosting, JobStatus
@@ -32,11 +33,68 @@ class SearchJobsTests(TestCase):
         response = self.client.get(reverse("jobs:list"), {"q": "zzz"})
         self.assertContains(response, "No vacancy matches your search")
 
+    def test_salary_range_and_sort(self):
+        make_job(self.employer, title="Intern", salary_min=1200, salary_max=1500)
+        make_job(self.employer, title="Junior", salary_min=2800, salary_max=3300)
+        make_job(self.employer, title="Senior", salary_min=5000, salary_max=7000)
+        titles = lambda **query: [j.title for j in self.client.get(reverse("jobs:list"), query).context["page_obj"]]
+        self.assertEqual(titles(salary="below_2000"), ["Intern"])
+        self.assertEqual(titles(salary="3000_4999"), ["Junior"])  # 2,800 - 3,300 overlaps the band
+        self.assertEqual(titles(salary="5000_up"), ["Senior"])
+        # jobs with no salary (Python Developer) go last in both salary sorts
+        self.assertEqual(titles(sort="salary_high"), ["Senior", "Junior", "Intern", "Python Developer"])
+        self.assertEqual(titles(sort="salary_low"), ["Intern", "Junior", "Senior", "Python Developer"])
+
+    def test_more_options_panel_opens_when_used(self):
+        url = reverse("jobs:list")
+        self.assertNotContains(self.client.get(url), 'class="collapse show"')
+        self.assertContains(self.client.get(url, {"q": "python"}), "More options")
+        self.assertNotContains(self.client.get(url, {"q": "python"}), 'class="collapse show"')
+        self.assertContains(self.client.get(url, {"salary": "below_2000"}), 'class="collapse show"')
+        self.assertContains(self.client.get(url, {"sort": "salary_high"}), 'class="collapse show"')
+
+    def test_applicant_can_still_open_a_closed_job(self):
+        seeker = make_jobseeker()
+        submit_application(self.open_job, seeker.jobseeker_profile, seeker.jobseeker_profile.profile_resume)
+        self.open_job.status = JobStatus.CLOSED
+        self.open_job.save()
+        self.client.force_login(seeker)
+        response = self.client.get(reverse("jobs:detail", args=[self.open_job.id]))
+        self.assertContains(response, "not accepting applications")
+        self.client.force_login(make_jobseeker(email="other@example.com"))
+        self.assertEqual(self.client.get(reverse("jobs:detail", args=[self.open_job.id])).status_code, 404)
+
     def test_unpublished_job_detail_is_404_for_public(self):
         draft = JobPosting.objects.get(title="Draft Job")
         self.assertEqual(self.client.get(reverse("jobs:detail", args=[draft.id])).status_code, 404)
         self.client.force_login(self.employer)  # the owner can still see it
         self.assertEqual(self.client.get(reverse("jobs:detail", args=[draft.id])).status_code, 200)
+
+
+class CompanyPagesTests(TestCase):
+    def setUp(self):
+        self.employer = make_employer(company_name="Acme Sdn Bhd")
+        self.job = make_job(self.employer, title="Python Developer")
+        make_job(self.employer, title="Old Draft", status=JobStatus.DRAFT)
+
+    def test_list_and_detail(self):
+        hidden = make_employer(email="off@example.com", company_name="Gone Ltd")
+        hidden.is_active = False
+        hidden.save()
+        companies = self.client.get(reverse("jobs:companies")).context["page_obj"]
+        self.assertEqual([(c.company_name, c.num_open_jobs) for c in companies], [("Acme Sdn Bhd", 1)])
+        response = self.client.get(reverse("jobs:company", args=[self.employer.company.id]))
+        self.assertEqual([j.title for j in response.context["jobs"]], ["Python Developer"])  # no drafts
+
+    def test_incomplete_profile_has_no_page(self):
+        self.employer.company.description = ""
+        self.employer.company.save()
+        self.assertEqual(self.client.get(reverse("jobs:company", args=[self.employer.company.id])).status_code, 404)
+
+    def test_company_name_links_from_job_pages(self):
+        url = reverse("jobs:company", args=[self.employer.company.id])
+        self.assertContains(self.client.get(reverse("jobs:list")), url)
+        self.assertContains(self.client.get(reverse("jobs:detail", args=[self.job.id])), url)
 
 
 class ApplyTests(TestCase):

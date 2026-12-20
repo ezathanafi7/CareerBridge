@@ -1,0 +1,16 @@
+{% comment %}
+Search and Clear buttons under every filter form.
+Usage: {% include "includes/filter_buttons.html" with clear_url=... %}
+With a More options panel: add more_target="id of the panel" and more_open=True when the panel starts open.
+{% endcomment %}
+<div class="mt-3 d-flex flex-wrap align-items-center gap-2">
+  <button type="submit" class="btn btn-accent"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+  <a class="btn btn-outline-secondary" href="{{ clear_url }}">Clear</a>
+  {% if more_target %}
+    <button type="button" class="btn more-toggle{% if not more_open %} collapsed{% endif %}" data-bs-toggle="collapse"
+            data-bs-target="#{{ more_target }}" aria-controls="{{ more_target }}" aria-expanded="{% if more_open %}true{% else %}false{% endif %}">
+      <span class="when-closed">More options <i class="bi bi-chevron-down" aria-hidden="true"></i></span>
+      <span class="when-open">Fewer options <i class="bi bi-chevron-up" aria-hidden="true"></i></span>
+    </button>
+  {% endif %}
+</div>

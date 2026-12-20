@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ company.company_name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb"><ol class="breadcrumb">
+  <li class="breadcrumb-item"><a href="{% url 'jobs:companies' %}">Companies</a></li>
+  <li class="breadcrumb-item active" aria-current="page">{{ company.company_name }}</li>
+</ol></nav>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card mb-4"><div class="card-body p-4">
+      <div class="d-flex gap-3 align-items-center mb-3">
+        {% include "jobs/_company_logo.html" with size=72 %}
+        <div>
+          <h1 class="h3 mb-1">{{ company.company_name }}</h1>
+          <div class="text-muted">{{ company.get_industry_display }} &middot; {{ company.location }}</div>
+        </div>
+      </div>
+      <h2 class="h6">About</h2>
+      <p class="text-prewrap mb-0">{{ company.description }}</p>
+    </div></div>
+
+    <h2 class="h5">Open vacancies ({{ jobs|length }})</h2>
+    <div class="row g-3 mb-4">
+      {% for job in jobs %}
+        <div class="col-md-6">{% include "jobs/_job_card.html" %}</div>
+      {% empty %}
+        <div class="col-12"><p class="text-muted">This company has no open vacancies at the moment.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-3"><div class="card-body">
+      <h2 class="h6">Contact</h2>
+      <dl class="small mb-0">
+        {% if company.contact_email %}<dt>Email</dt><dd><a href="mailto:{{ company.contact_email }}">{{ company.contact_email }}</a></dd>{% endif %}
+        {% if company.website %}<dt>Website</dt><dd class="mb-0"><a href="{{ company.website }}" target="_blank" rel="noopener noreferrer">{{ company.website }}</a></dd>{% endif %}
+      </dl>
+    </div></div>
+    <div class="card"><div class="card-body">
+      <h2 class="h6">Upcoming career fairs</h2>
+      {% for fair in fairs %}
+        <div class="small{% if not forloop.last %} mb-2{% endif %}"><a href="{% url 'career_fairs:detail' fair.id %}">{{ fair.name }}</a><div class="text-muted">{{ fair.date|date:"j M Y" }}</div></div>
+      {% empty %}
+        <p class="small text-muted mb-0">Not taking part in any upcoming fair yet.</p>
+      {% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

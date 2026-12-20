@@ -1,0 +1,13 @@
+{% comment %}
+The filter bar on every list page, always in the same order: Search (wide) first, then the other filters, Status and
+Sort by last (the form's fields are declared in that order). Search and Clear sit underneath.
+Usage: {% url 'app:page' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
+{% endcomment %}
+<form method="get" class="card card-body mb-4 filter-bar" role="search">
+  <div class="row g-2">
+    {% for field in form %}
+      <div class="{% if forloop.first %}col-12 col-lg-5{% else %}col-sm col-lg{% endif %}">{% include "includes/field.html" with field=field wrapper_class="mb-0" %}</div>
+    {% endfor %}
+  </div>
+  {% include "includes/filter_buttons.html" with clear_url=clear_url %}
+</form>

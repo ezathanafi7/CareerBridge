@@ -23,6 +23,12 @@ def status_badge(value, label=None):
 
 
 @register.filter
+def status_tone(value):
+    """Colour name for a status: the same colour as its badge; All ("") uses the brand teal."""
+    return BADGE_COLOURS.get(str(value).lower(), "accent") if value else "accent"
+
+
+@register.filter
 def score_colour(score):
     """Bootstrap colour for a 0-100 score."""
     try:
@@ -30,6 +36,19 @@ def score_colour(score):
     except (TypeError, ValueError):
         return "secondary"
     return "success" if score >= 70 else "warning" if score >= 50 else "danger"
+
+
+@register.simple_tag(takes_context=True)
+def tab_url(context, param, value):
+    """Address of a tab: keeps the other filters (search, role), sets or clears this one, back to page 1."""
+    request = context["request"]
+    query = request.GET.copy()
+    query.pop("page", None)
+    if value:
+        query[param] = value
+    else:
+        query.pop(param, None)
+    return f"{request.path}?{query.urlencode()}" if query else request.path
 
 
 @register.simple_tag(takes_context=True)

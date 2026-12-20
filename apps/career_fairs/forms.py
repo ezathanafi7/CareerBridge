@@ -2,7 +2,7 @@
 from django import forms
 from django.utils import timezone
 
-from apps.core.forms import StyledFormMixin, clean_skills_field
+from apps.core.forms import DATE_SORT_CHOICES, StyledFormMixin, clean_skills_field
 from apps.jobs.models import JobPosting
 
 from .models import AgendaSession, CareerFair, FairParticipation, ParticipationStatus
@@ -104,3 +104,66 @@ class ParticipationDecisionForm(StyledFormMixin, forms.Form):
                 self.add_error("booth_number", "This booth number is already assigned in this fair. "
                                                "Enter another booth number.")
         return cleaned
+
+
+class FairFilterForm(StyledFormMixin, forms.Form):
+    """Admin's career fair list: search by name and filter by status."""
+
+    STATUS_CHOICES = [("", "All statuses"), ("draft", "Draft"), ("upcoming", "Upcoming or today"),
+                      ("past", "Completed"), ("cancelled", "Cancelled")]
+
+    q = forms.CharField(required=False, max_length=100, label="Search",
+                        widget=forms.TextInput(attrs={"placeholder": "Fair name or venue"}))
+    status = forms.ChoiceField(required=False, choices=STATUS_CHOICES, label="Status")
+    sort = forms.ChoiceField(required=False, label="Sort by", choices=DATE_SORT_CHOICES)
+
+
+class PublicFairFilterForm(StyledFormMixin, forms.Form):
+    """Upcoming fairs page: search by name or venue and filter by type."""
+
+    MODE_CHOICES = [("", "All types"), ("onsite", "On-site"), ("virtual", "Virtual"), ("hybrid", "Hybrid")]
+
+    q = forms.CharField(required=False, max_length=100, label="Search",
+                        widget=forms.TextInput(attrs={"placeholder": "Fair name or venue"}))
+    mode = forms.ChoiceField(required=False, choices=MODE_CHOICES, label="Type")
+    sort = forms.ChoiceField(required=False, label="Sort by", choices=DATE_SORT_CHOICES)
+
+
+FAIR_SORT_CHOICES = [("soonest", "Soonest first"), ("latest", "Latest first")]
+
+
+class EmployerFairFilterForm(StyledFormMixin, forms.Form):
+    """Career fairs open for employers: search, type, joined or not, and sort."""
+
+    SHOW_CHOICES = [("", "All fairs"), ("not_joined", "Not joined yet"), ("joined", "Already joined")]
+
+    q = forms.CharField(required=False, max_length=100, label="Search",
+                        widget=forms.TextInput(attrs={"placeholder": "Fair name or venue"}))
+    mode = forms.ChoiceField(required=False, choices=PublicFairFilterForm.MODE_CHOICES, label="Type")
+    show = forms.ChoiceField(required=False, choices=SHOW_CHOICES, label="Show")
+    sort = forms.ChoiceField(required=False, choices=FAIR_SORT_CHOICES, label="Sort by")
+
+
+class ParticipationFilterForm(StyledFormMixin, forms.Form):
+    """My participation: search, request status, upcoming or past fairs, and sort."""
+
+    WHEN_CHOICES = [("", "All"), ("upcoming", "Upcoming"), ("past", "Past")]
+
+    q = forms.CharField(required=False, max_length=100, label="Search",
+                        widget=forms.TextInput(attrs={"placeholder": "Fair name or venue"}))
+    when = forms.ChoiceField(required=False, choices=WHEN_CHOICES, label="When")
+    status = forms.ChoiceField(required=False, label="Status",
+                               choices=[("", "All statuses")] + list(ParticipationStatus.choices))
+    sort = forms.ChoiceField(required=False, choices=FAIR_SORT_CHOICES, label="Sort by")
+
+
+class RegistrationFilterForm(StyledFormMixin, forms.Form):
+    """My registrations (job seeker): search, which fairs (Upcoming by default), type and sort."""
+
+    WHEN_CHOICES = [("upcoming", "Upcoming"), ("past", "Completed"), ("cancelled", "Cancelled"), ("all", "All statuses")]
+
+    q = forms.CharField(required=False, max_length=100, label="Search",
+                        widget=forms.TextInput(attrs={"placeholder": "Fair name or venue"}))
+    mode = forms.ChoiceField(required=False, choices=PublicFairFilterForm.MODE_CHOICES, label="Type")
+    status = forms.ChoiceField(required=False, choices=WHEN_CHOICES, label="Status")
+    sort = forms.ChoiceField(required=False, choices=FAIR_SORT_CHOICES, label="Sort by")

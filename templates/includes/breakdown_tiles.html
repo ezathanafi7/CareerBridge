@@ -1,0 +1,18 @@
+{% comment %}Breakdown tiles: a total, a split bar and a legend naming every part; each tile opens its list.
+Usage: {% include "includes/breakdown_tiles.html" with tiles=tiles extra_class="breakdown-3" %}{% endcomment %}
+<div class="breakdown {{ extra_class }} mb-4">
+  {% for tile in tiles %}
+    <a class="breakdown-tile" href="{% url tile.url %}{{ tile.query }}">
+      <span class="pipeline-arrow" aria-hidden="true">&rsaquo;</span>
+      <div class="breakdown-title">{{ tile.title }}</div>
+      <div class="breakdown-total">{{ tile.total }}</div>
+      <div class="breakdown-added" data-added="{{ tile.key }}"></div>
+      <div class="breakdown-bar" aria-hidden="true">
+        {% for part in tile.parts %}{% if part.count %}<span style="flex: {{ part.count }}; background: {{ part.colour }};"></span>{% endif %}{% endfor %}
+      </div>
+      <div class="breakdown-legend">
+        {% for part in tile.parts %}<span><span class="swatch" style="background: {{ part.colour }};"></span>{{ part.count }} {{ part.label }}</span>{% endfor %}
+      </div>
+    </a>
+  {% endfor %}
+</div>

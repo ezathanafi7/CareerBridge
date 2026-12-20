@@ -1,0 +1,9 @@
+{% comment %}A fair's date in a list: the date, then the time and how many days are left.
+Usage: {% include "career_fairs/_fair_date_cell.html" with fair=fair days_left=... %}{% endcomment %}
+<td class="col-date">
+  {{ fair.date|date:"D, j M Y" }}
+  <div class="list-sub">{{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }}</div>
+  {% if fair.status == "published" and days_left >= 0 %}
+    <div class="small countdown">{% if days_left == 0 %}Today{% elif days_left == 1 %}Tomorrow{% else %}In {{ days_left }} days{% endif %}</div>
+  {% endif %}
+</td>

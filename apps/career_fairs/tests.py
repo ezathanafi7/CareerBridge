@@ -8,6 +8,7 @@ from django.utils import timezone
 from apps.core.testing import make_admin, make_employer, make_fair, make_job, make_jobseeker
 
 from .models import CareerFair, FairParticipation, FairRegistration, FairStatus, ParticipationStatus
+from .services import register_job_seeker
 
 
 class RegisterForFairTests(TestCase):
@@ -22,6 +23,35 @@ class RegisterForFairTests(TestCase):
         make_fair(status=FairStatus.DRAFT)
         published = make_fair()
         self.assertEqual(list(self.client.get(reverse("career_fairs:list")).context["fairs"]), [published])
+
+    def test_my_registrations_groups(self):
+        seeker = make_jobseeker()
+        self.client.force_login(seeker)
+        coming = make_fair()
+        register_job_seeker(coming, seeker.jobseeker_profile)
+        url = reverse("career_fairs:my_registrations")
+        response = self.client.get(url)
+        self.assertEqual([r.fair for r in response.context["registrations"]], [coming])
+        self.assertContains(response, "In ")
+        CareerFair.objects.filter(id=coming.id).update(status=FairStatus.CANCELLED)
+        self.assertEqual(len(self.client.get(url).context["registrations"]), 0)
+        self.assertEqual(len(self.client.get(url, {"status": "cancelled"}).context["registrations"]), 1)
+        self.assertEqual(len(self.client.get(url, {"status": "all"}).context["registrations"]), 1)
+        self.assertEqual(len(self.client.get(url, {"status": "all", "q": "nothing like this"}).context["registrations"]), 0)
+        self.assertContains(self.client.get(url, {"status": "past"}), "No fair matches these filters.")
+
+    def test_search_and_type_filter(self):
+        onsite = make_fair()
+        CareerFair.objects.filter(id=onsite.id).update(name="UniKL Fair")
+        virtual = make_fair(virtual_link="https://meet.example.com")
+        CareerFair.objects.filter(id=virtual.id).update(name="Online Fair", venue="")
+        url = reverse("career_fairs:list")
+        self.assertEqual(list(self.client.get(url, {"q": "unikl"}).context["fairs"]), [onsite])
+        self.assertEqual(list(self.client.get(url, {"mode": "virtual"}).context["fairs"]), [virtual])
+        self.assertEqual(list(self.client.get(url, {"mode": "hybrid"}).context["fairs"]), [])
+        later = make_fair(days=40)
+        self.assertEqual(list(self.client.get(url).context["fairs"])[-1], later)  # earliest date first
+        self.assertEqual(list(self.client.get(url, {"sort": "oldest"}).context["fairs"])[0], later)
 
     def test_register_once(self):
         fair = make_fair()
@@ -136,6 +166,14 @@ class AdminFairTests(TestCase):
         response = self.client.get(reverse("career_fairs:export_registrations", args=[fair.id]))
         self.assertEqual(response["Content-Type"], "text/csv")
         self.assertIn("reg@example.com", response.content.decode())
+
+    def test_filter_fair_list(self):
+        upcoming = make_fair()
+        CareerFair.objects.filter(id=make_fair(status=FairStatus.DRAFT).id).update(name="Draft Fair")
+        url = reverse("career_fairs:manage_fairs")
+        self.assertEqual(list(self.client.get(url, {"status": "upcoming"}).context["fairs"]), [upcoming])
+        self.assertEqual(len(self.client.get(url, {"q": "draft"}).context["fairs"]), 1)
+        self.assertContains(self.client.get(url, {"status": "cancelled"}), "No career fair matches these filters.")
 
     def test_only_admin_can_manage(self):
         self.client.force_login(make_employer())

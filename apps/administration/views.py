@@ -9,9 +9,9 @@ from apps.core.decorators import admin_required
 from apps.core.pagination import paginate
 from apps.jobs.models import JobPosting
 
-from .forms import AISettingsForm, HidePostingForm, PostingFilterForm, UserFilterForm
+from .forms import AISettingsForm, ApplicationFilterForm, HidePostingForm, PostingFilterForm, UserFilterForm
 from .services import (dashboard_stats, delete_account, hide_posting, restore_posting, save_ai_settings,
-                       search_postings, search_users)
+                       search_applications, search_postings, search_users)
 
 
 # ---- F19 Access Admin Dashboard ------------------------------------------------------------------
@@ -107,6 +107,17 @@ def restore_posting_view(request, id):
     restore_posting(posting)
     messages.success(request, f"{posting.title} has been restored.")
     return redirect("administration:posting_detail", id=posting.id)
+
+
+# ---- Applications (read-only overview, opened from the dashboard) --------------------------------------
+
+@admin_required
+def application_list(request):
+    form = ApplicationFilterForm(request.GET or None)
+    form.is_valid()
+    applications = search_applications(form.cleaned_data if form.is_bound else {})
+    return render(request, "administration/application_list.html",
+                  {"form": form, "page_obj": paginate(request, applications, 20)})
 
 
 # ---- F22 Configure AI Settings ---------------------------------------------------------------------------

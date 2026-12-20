@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% load cb_tags %}
+{% load cb_tags static %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title=company.company_name subtitle="Your vacancies, applicants and career fairs." %}
+{% include "includes/range_header.html" with title=company.company_name subtitle="Your vacancies, applicants and career fairs." %}
 
 {% if not company.is_complete %}
   <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -11,63 +11,123 @@
   </div>
 {% endif %}
 
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body">
-    <div class="stat-value">{{ num_open }}</div><div class="text-muted">Open vacancies</div>
-    <div class="small text-muted">{{ num_postings }} in total</div></div></div></div>
-  {% for label, count, value in status_counts %}
-    {% if value != "rejected" %}
-    <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body">
-      <div class="stat-value">{{ count }}</div><div class="text-muted">{{ label }} applications</div></div></div></div>
-    {% endif %}
-  {% endfor %}
+{% include "includes/breakdown_tiles.html" with tiles=tiles extra_class="breakdown-3" %}
+
+<div class="row g-4 mb-4">
+  {# The chart card is as tall as Quick actions beside it; one chart at a time, arrows and dots move between them #}
+  <div class="col-xl-8">
+    <section class="card chart-card chart-fill h-100" aria-roledescription="carousel" aria-label="Charts">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h2 class="h6 mb-0" id="chart-title" aria-live="polite" aria-atomic="true">Applications received</h2>
+        <span class="small text-muted" id="chart-unit">per day</span>
+      </div>
+      <div class="chart-stage">
+        <button type="button" class="chart-arrow chart-arrow-prev" id="chart-prev" aria-label="Previous chart">&lsaquo;</button>
+        <div class="chart-viewport">
+          <div class="chart-track" id="chart-track">
+            <div class="chart-slide" data-title="Applications received">
+              <div class="chart-canvas"><canvas role="img" aria-label="Applications received" data-kind="bar" data-series="received" data-names="Applications received" data-colours="#1b6f7f"></canvas><p class="chart-empty" hidden>No applications in this period yet</p></div>
+              <div class="chart-legend"></div>
+            </div>
+            <div class="chart-slide" data-title="Applications per vacancy" data-unit="most applied">
+              <div class="chart-canvas"><canvas role="img" aria-label="Applications per vacancy" data-kind="hbar" data-series="by_vacancy" data-names="Applications" data-colours="#1b6f7f"></canvas><p class="chart-empty" hidden>No applications in this period yet</p></div>
+              <div class="chart-legend"></div>
+            </div>
+            <div class="chart-slide" data-title="Decisions made">
+              <div class="chart-canvas"><canvas role="img" aria-label="Decisions made" data-kind="stacked" data-series="shortlisted,accepted,rejected" data-names="Shortlisted|Accepted|Rejected" data-colours="#0dcaf0,#198754,#dc3545"></canvas><p class="chart-empty" hidden>No decisions in this period yet</p></div>
+              <div class="chart-legend"><span><span class="swatch" style="background:#0dcaf0"></span>Shortlisted</span><span><span class="swatch" style="background:#198754"></span>Accepted</span><span><span class="swatch" style="background:#dc3545"></span>Rejected</span></div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="chart-arrow chart-arrow-next" id="chart-next" aria-label="Next chart">&rsaquo;</button>
+      </div>
+      <div class="chart-dots" id="chart-dots"></div>
+    </section>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card h-100">
+      <div class="card-header bg-white py-3"><h2 class="h6 mb-0">Quick actions</h2></div>
+      <div class="list-group list-group-flush dash-tools">
+        <a class="list-group-item list-group-item-action" href="{% url 'jobs:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i>Post a vacancy</a>
+        <a class="list-group-item list-group-item-action" href="{% url 'jobs:my_postings' %}"><i class="bi bi-briefcase" aria-hidden="true"></i>Manage job postings</a>
+        <a class="list-group-item list-group-item-action" href="{% url 'applications:received' %}"><i class="bi bi-people" aria-hidden="true"></i>Applications received</a>
+        <a class="list-group-item list-group-item-action" href="{% url 'career_fairs:employer_open' %}"><i class="bi bi-calendar-plus" aria-hidden="true"></i>Join a career fair</a>
+        <a class="list-group-item list-group-item-action" href="{% url 'career_fairs:employer_fairs' %}"><i class="bi bi-calendar-check" aria-hidden="true"></i>Manage fair participation</a>
+        <a class="list-group-item list-group-item-action" href="{% url 'accounts:company' %}"><i class="bi bi-building" aria-hidden="true"></i>Company profile</a>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="row g-4">
-  <div class="col-lg-7">
+  {# Latest applications and upcoming fairs share the row equally and are the same height (room for the latest 3) #}
+  <div class="col-md-6">
     <div class="card h-100">
-      <div class="card-header bg-white d-flex justify-content-between">
+      <div class="card-header bg-white d-flex justify-content-between align-items-baseline py-3">
         <h2 class="h6 mb-0">Latest applications</h2>
-        <a class="small" href="{% url 'jobs:my_postings' %}">My job postings</a>
+        <a class="dash-link" href="{% url 'applications:received' %}">View all &rsaquo;</a>
       </div>
-      <ul class="list-group list-group-flush">
-        {% for application in recent_applications %}
-          <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
-            <div>
-              <a class="fw-semibold" href="{% url 'applications:applicant_detail' application.id %}">{{ application.applicant.full_name }}</a>
-              <div class="small text-muted">{{ application.job.title }} &middot; {{ application.submitted_at|date:"j M Y" }}</div>
-            </div>
-            {% status_badge application.status application.get_status_display %}
-          </li>
-        {% empty %}
-          <li class="list-group-item text-muted">No applications yet.</li>
-        {% endfor %}
-      </ul>
+      <div class="dash-list">
+      {% for application in recent_applications %}
+        <div class="dash-row">
+          <span class="person-initial" aria-hidden="true">{{ application.applicant.full_name|first|upper }}</span>
+          <div class="flex-grow-1 min-w-0">
+            <a class="fw-semibold text-decoration-none" href="{% url 'applications:applicant_detail' application.id %}">{{ application.applicant.full_name }}</a>
+            <div class="small text-muted">{{ application.job.title }} &middot; Applied {{ application.submitted_at|date:"j M Y" }}</div>
+          </div>
+          {% status_badge application.status application.get_status_display %}
+        </div>
+      {% endfor %}
+      {% if recent_applications|length < 3 %}
+        <div class="dash-filler">
+          {% if recent_applications %}New applications to your vacancies show up here.{% else %}No one has applied to your vacancies yet.{% endif %}
+          <a class="dash-link" href="{% url 'jobs:my_postings' %}">My job postings &rsaquo;</a>
+        </div>
+      {% endif %}
+      </div>
     </div>
   </div>
-  <div class="col-lg-5">
-    <div class="card mb-4">
-      <div class="card-body d-grid gap-2">
-        <a class="btn btn-accent" href="{% url 'jobs:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Post a vacancy</a>
-        <a class="btn btn-outline-accent" href="{% url 'career_fairs:employer_fairs' %}">Join a career fair</a>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header bg-white d-flex justify-content-between align-items-baseline py-3">
+        <h2 class="h6 mb-0">My upcoming career fairs</h2>
+        <a class="dash-link" href="{% url 'career_fairs:employer_fairs' %}">View all &rsaquo;</a>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-header bg-white"><h2 class="h6 mb-0">My upcoming career fairs</h2></div>
-      <ul class="list-group list-group-flush">
-        {% for p in participations %}
-          <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
-            <div>
-              <a href="{% url 'career_fairs:detail' p.fair.id %}">{{ p.fair.name }}</a>
-              <div class="small text-muted">{{ p.fair.date|date:"j M Y" }}{% if p.booth_number %} &middot; Booth {{ p.booth_number }}{% endif %}</div>
-            </div>
-            {% status_badge p.status p.get_status_display %}
-          </li>
-        {% empty %}
-          <li class="list-group-item text-muted">You have not joined an upcoming fair.</li>
-        {% endfor %}
-      </ul>
+      <div class="dash-list">
+      {% for p in participations %}
+        {% with fair=p.fair %}
+        <div class="dash-row">
+          <div class="date-block" aria-hidden="true">
+            <div class="date-block-month">{{ fair.date|date:"M"|upper }}</div>
+            <div class="date-block-day">{{ fair.date|date:"j" }}</div>
+          </div>
+          <div class="flex-grow-1 min-w-0">
+            <a class="fw-semibold text-decoration-none" href="{% url 'career_fairs:detail' fair.id %}">{{ fair.name }}</a>
+            <div class="small text-muted text-truncate">{{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }} &middot; {{ fair.mode }} &middot; {% if p.booth_number %}Booth {{ p.booth_number }}{% else %}Booth not assigned yet{% endif %}</div>
+            {% if fair.status == "cancelled" %}<div class="small text-danger fw-semibold">Fair cancelled</div>
+            {% else %}<div class="small countdown">{% if p.days_left == 0 %}Today{% elif p.days_left == 1 %}Tomorrow{% else %}In {{ p.days_left }} days{% endif %}</div>{% endif %}
+          </div>
+          {% status_badge p.status p.get_status_display %}
+        </div>
+        {% endwith %}
+      {% endfor %}
+      {% if participations|length < 3 %}
+        <div class="dash-filler">
+          {% if participations %}Fairs you join show up here.{% else %}You have not joined an upcoming fair.{% endif %}
+          <a class="dash-link" href="{% url 'career_fairs:employer_open' %}">Join a career fair &rsaquo;</a>
+        </div>
+      {% endif %}
+      </div>
     </div>
   </div>
 </div>
+
+{{ chart_data|json_script:"dashboard-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="{% static 'js/dashboard_charts.js' %}?v=1"></script>
 {% endblock %}

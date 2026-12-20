@@ -1,0 +1,25 @@
+{% comment %}
+Row of tabs with counts, used to switch a list between statuses (or roles).
+Usage: {% include "includes/status_tabs.html" with tabs=status_counts current=current_status %}
+  tabs    : [(label, count, value), ...]; the first one has value "" and means "All"
+  current : the value being shown now
+  param   : the name used in the address, "status" unless given
+Other filters in the address (search box, role) are kept when switching tabs.
+{% endcomment %}
+{% load cb_tags %}
+<div class="card mb-3">
+  <div class="card-body py-0 px-2">
+    <ul class="nav status-tabs" aria-label="Filter the list">
+      {% for label, count, value in tabs %}
+        <li class="nav-item">
+          <a class="nav-link {% if value == current %}active{% endif %}"
+             href="{% tab_url param|default:'status' value %}"
+             {% if value == current %}aria-current="page"{% endif %}>
+            {{ label }}
+            <span class="badge rounded-pill ms-1 {% if count %}text-bg-{{ value|status_tone }}{% else %}text-bg-light text-secondary{% endif %}">{{ count }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>

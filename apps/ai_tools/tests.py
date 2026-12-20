@@ -154,6 +154,17 @@ class RecommendationTests(TestCase):
         self.client.force_login(make_jobseeker(skills="", with_resume=False))
         self.assertContains(self.client.post(reverse("ai_tools:recommended_jobs")), "Complete my profile")
 
+    def test_find_jobs_teaser_uses_the_latest_results(self):
+        jobs_page = reverse("jobs:list")
+        self.assertContains(self.client.get(jobs_page), "Find jobs for me")  # not asked yet
+        self.client.post(reverse("ai_tools:recommended_jobs"))
+        response = self.client.get(jobs_page)
+        self.assertEqual(response.context["teaser"]["results"][0]["job"].title, "Django Dev")
+        self.assertContains(response, "All vacancies")
+        self.assertIsNone(self.client.get(jobs_page, {"q": "python"}).context["teaser"])  # hidden while searching
+        again = self.client.get(reverse("ai_tools:recommended_jobs"))  # opened from the teaser: no new AI call
+        self.assertEqual(again.context["results"][0]["job"].title, "Django Dev")
+
 
 class FairPrepTests(TestCase):
     def setUp(self):

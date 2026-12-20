@@ -6,21 +6,22 @@ from django.views.decorators.http import require_POST
 
 from apps.core.decorators import admin_required
 
-from ..forms import AgendaSessionForm, CareerFairForm, ParticipationDecisionForm
+from ..forms import AgendaSessionForm, CareerFairForm, FairFilterForm, ParticipationDecisionForm
 from ..models import AgendaSession, CareerFair, FairParticipation, FairStatus, ParticipationStatus
-from ..services import decide_participation, registrations_csv
+from ..services import decide_participation, registrations_csv, search_fairs
 
 
 # ---- F13: fairs ---------------------------------------------------------------------------------
 
 @admin_required
 def manage_fairs(request):
-    fairs = CareerFair.objects.annotate(
+    form = FairFilterForm(request.GET or None)
+    fairs = search_fairs(form.cleaned_data if form.is_valid() else {}).annotate(
         num_registrations=Count("registrations", distinct=True),
         num_pending=Count("participations", filter=Q(participations__status=ParticipationStatus.PENDING),
                           distinct=True),
-    ).order_by("-date")
-    return render(request, "career_fairs/manage/fair_list.html", {"fairs": fairs})
+    )
+    return render(request, "career_fairs/manage/fair_list.html", {"fairs": fairs, "form": form})
 
 
 @admin_required

@@ -48,3 +48,29 @@ def recommend_jobs(profile):
     ranked = [{"job": by_id[r["job_id"]], "score": r["score"], "reason": r["reason"]} for r in results]
     ranked.sort(key=lambda r: -r["score"])
     return ranked, provider
+
+
+# ---- Latest results, kept for this login so Find jobs can show them without asking the AI again ----
+
+SESSION_KEY = "recommended_jobs"
+
+
+def remember(session, results, provider):
+    session[SESSION_KEY] = {"provider": provider, "results": [
+        {"job_id": r["job"].id, "score": r["score"], "reason": r["reason"]} for r in results]}
+
+
+def remembered(session, profile):
+    """(results, provider) from the latest run, or (None, None) if the AI has not been asked in this login.
+
+    Vacancies that have closed, or that the job seeker has applied for since, are left out.
+    """
+    saved = session.get(SESSION_KEY)
+    if saved is None:
+        return None, None
+    ids = [item["job_id"] for item in saved["results"]]
+    jobs = (JobPosting.objects.visible().exclude(applications__applicant=profile)
+            .select_related("employer").in_bulk(ids))
+    results = [{"job": jobs[item["job_id"]], "score": item["score"], "reason": item["reason"]}
+               for item in saved["results"] if item["job_id"] in jobs]
+    return results, saved["provider"]

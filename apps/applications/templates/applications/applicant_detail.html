@@ -39,9 +39,19 @@
   <div class="col-lg-4">
     <div class="card mb-4"><div class="card-body">
       <h2 class="h6">Update status</h2>
-      <form method="post" action="{% url 'applications:update_status' application.id %}">
+      <form method="post" action="{% url 'applications:update_status' application.id %}" novalidate>
         {% csrf_token %}
         {% include "includes/field.html" with field=form.status %}
+        {# Optional: shown to the applicant at the top of their application page #}
+        <fieldset class="interview-fields">
+          <legend class="form-label">Interview details (optional)</legend>
+          <div class="row g-2">
+            <div class="col-sm-6">{% include "includes/field.html" with field=form.interview_date wrapper_class="mb-0" %}</div>
+            <div class="col-sm-6">{% include "includes/field.html" with field=form.interview_time wrapper_class="mb-0" %}</div>
+            <div class="col-12">{% include "includes/field.html" with field=form.interview_location wrapper_class="mb-0" %}</div>
+          </div>
+        </fieldset>
+        {% include "includes/field.html" with field=form.message %}
         <button class="btn btn-accent w-100" type="submit">Save status</button>
       </form>
       <p class="small text-muted mt-2 mb-0">You decide the status. AI scores never change it.</p>
@@ -58,9 +68,11 @@
       <h2 class="h6">Status history</h2>
       <ul class="list-unstyled small mb-0">
         {% for entry in history %}
-          <li class="mb-2">{{ entry.changed_at|date:"j M Y, H:i" }}:
-            {% if entry.old_status %}{{ entry.get_old_status_display }} &rarr; {% endif %}<strong>{{ entry.get_new_status_display }}</strong>
-            <span class="text-muted">({{ entry.changed_by.full_name|default:"system" }})</span></li>
+          <li class="{% if not forloop.last %}mb-3{% endif %}">{{ entry.changed_at|date:"j M Y, H:i" }}:
+            {% if entry.old_status == entry.new_status %}<strong>New details sent</strong>
+            {% else %}{% if entry.old_status %}{{ entry.get_old_status_display }} &rarr; {% endif %}<strong>{{ entry.get_new_status_display }}</strong>{% endif %}
+            <span class="text-muted">({{ entry.changed_by.full_name|default:"system" }})</span>
+            {% if entry.has_note %}{% include "applications/_note.html" with entry=entry %}{% endif %}</li>
         {% endfor %}
       </ul>
     </div></div>

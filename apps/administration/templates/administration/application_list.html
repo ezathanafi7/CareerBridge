@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}Applications{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Applications" subtitle="Every application sent on CareerBridge. Employers change the status; this page is for viewing only." %}
+{% url 'administration:applications' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
+
+<div class="card"><div class="table-responsive">
+  <table class="table align-middle list-table">
+    <thead class="table-light"><tr>
+      <th scope="col">Applicant</th><th scope="col" class="col-text">Vacancy</th><th scope="col" class="col-text">Employer</th><th scope="col" class="col-date">Applied on</th>
+      <th scope="col" class="col-status">Status</th><th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+    </tr></thead>
+    <tbody>
+    {% for application in page_obj %}
+      <tr>
+        <td>
+          <a class="list-title" href="{% url 'administration:user_detail' application.applicant.user.id %}">{{ application.applicant.user.full_name }}</a>
+          <div class="list-sub">{{ application.applicant.user.email }}</div>
+        </td>
+        <td class="col-text"><a href="{% url 'administration:posting_detail' application.job.id %}">{{ application.job.title }}</a></td>
+        <td class="col-text">{{ application.job.employer.company_name }}</td>
+        <td class="col-date">{{ application.submitted_at|date:"j M Y" }}</td>
+        <td class="col-status">{% status_badge application.status application.get_status_display %}</td>
+        <td class="col-actions"><a class="btn btn-sm btn-outline-accent" href="{% url 'administration:user_detail' application.applicant.user.id %}">View applicant</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="list-empty">
+        {% if request.GET %}No application matches these filters. <a href="{% url 'administration:applications' %}">Clear the filters</a>
+        {% else %}No applications yet.{% endif %}
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

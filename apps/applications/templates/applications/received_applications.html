@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load cb_tags %}
+{% block title %}Applications received{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Applications received" subtitle="Every application to your vacancies." %}
+
+{% url 'applications:received' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
+
+<div class="card"><div class="table-responsive">
+  <table class="table align-middle list-table">
+    <thead class="table-light"><tr>
+      <th scope="col">Applicant</th><th scope="col" class="col-text">Vacancy</th><th scope="col" class="col-date">Applied on</th>
+      <th scope="col" class="col-status">Status</th><th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+    </tr></thead>
+    <tbody>
+    {% for application in page_obj %}
+      <tr>
+        <td>
+          <a class="list-title" href="{% url 'applications:applicant_detail' application.id %}">{{ application.applicant.full_name }}</a>
+          <div class="list-sub">{{ application.applicant.user.email }}</div>
+        </td>
+        <td class="col-text"><a href="{% url 'applications:job_applicants' application.job.id %}">{{ application.job.title }}</a></td>
+        <td class="col-date">{{ application.submitted_at|date:"j M Y" }}</td>
+        <td class="col-status">{% status_badge application.status application.get_status_display %}</td>
+        <td class="col-actions"><a class="btn btn-sm btn-outline-accent" href="{% url 'applications:applicant_detail' application.id %}">Review</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="list-empty">
+        {% if has_any %}No application matches these filters. <a href="{% url 'applications:received' %}">Clear the filters</a>
+        {% else %}No one has applied to your vacancies yet.{% endif %}
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

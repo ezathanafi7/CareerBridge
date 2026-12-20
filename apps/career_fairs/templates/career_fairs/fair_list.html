@@ -2,11 +2,25 @@
 {% block title %}Career fairs{% endblock %}
 {% block content %}
 {% include "includes/page_header.html" with title="Upcoming career fairs" subtitle="Meet employers, attend talks and workshops, and get your resume checked." %}
+
+<form method="get" class="card card-body mb-4" role="search">
+  <div class="row g-2">
+    <div class="col-lg-6">{% include "includes/field.html" with field=form.q wrapper_class="mb-0" %}</div>
+    <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.mode wrapper_class="mb-0" %}</div>
+    <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.sort wrapper_class="mb-0" %}</div>
+  </div>
+  {% url 'career_fairs:list' as clear_url %}{% include "includes/filter_buttons.html" with clear_url=clear_url %}
+</form>
+
+<div class="d-flex justify-content-between align-items-baseline mb-2">
+  <h2 class="h5 mb-0">{% if form.is_bound %}Search results{% else %}All upcoming fairs{% endif %}</h2>
+  <span class="small text-muted" aria-live="polite">{{ fairs|length }} found</span>
+</div>
 <div class="row g-3">
   {% for fair in fairs %}
-    <div class="col-md-6 col-lg-4">{% include "career_fairs/_fair_card.html" %}</div>
+    <div class="col-md-6 col-lg-4 col-xxl-3">{% include "career_fairs/_fair_card.html" %}</div>
   {% empty %}
-    <div class="col-12"><div class="alert alert-info">No career fairs are scheduled at the moment.</div></div>
+    <div class="col-12"><div class="alert alert-info">{% if form.is_bound %}No upcoming career fair matches your search.{% else %}No career fairs are scheduled at the moment.{% endif %}</div></div>
   {% endfor %}
 </div>
 {% endblock %}

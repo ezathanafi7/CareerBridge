@@ -1,52 +1,70 @@
 {% extends "base.html" %}
-{% load cb_tags %}
+{% load static %}
 {% block title %}Admin dashboard{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="Admin dashboard" subtitle="CareerBridge at a glance." %}
-<div class="row g-3 mb-4">
-  <div class="col-6 col-lg-3"><a class="card stat-card card-hover h-100 text-decoration-none text-reset" href="{% url 'administration:users' %}?role=job_seeker"><div class="card-body"><div class="stat-value">{{ totals.job_seekers }}</div><div class="text-muted">Job seekers</div></div></a></div>
-  <div class="col-6 col-lg-3"><a class="card stat-card card-hover h-100 text-decoration-none text-reset" href="{% url 'administration:users' %}?role=employer"><div class="card-body"><div class="stat-value">{{ totals.employers }}</div><div class="text-muted">Employers</div></div></a></div>
-  <div class="col-6 col-lg-3"><a class="card stat-card card-hover h-100 text-decoration-none text-reset" href="{% url 'administration:postings' %}?status=published"><div class="card-body"><div class="stat-value">{{ totals.open_postings }}</div><div class="text-muted">Open job postings</div></div></a></div>
-  <div class="col-6 col-lg-3"><div class="card stat-card h-100"><div class="card-body"><div class="stat-value">{{ totals.applications }}</div><div class="text-muted">Applications</div></div></div></div>
-</div>
+{% include "includes/range_header.html" with title="Admin dashboard" subtitle="CareerBridge at a glance." %}
+{% include "includes/breakdown_tiles.html" with tiles=tiles %}
 
 <div class="row g-4">
-  <div class="col-lg-7">
-    <div class="card h-100">
-      <div class="card-header bg-white d-flex justify-content-between"><h2 class="h6 mb-0">Career fairs</h2><a class="small" href="{% url 'career_fairs:manage_fairs' %}">Manage fairs</a></div>
-      <div class="table-responsive"><table class="table align-middle mb-0">
-        <thead class="table-light"><tr><th scope="col">Fair</th><th scope="col">Date</th><th scope="col" class="text-center">Registered</th><th scope="col" class="text-center">Employers</th></tr></thead>
-        <tbody>
-        {% for fair in fairs %}
-          <tr><td><a href="{% url 'career_fairs:manage_fair' fair.id %}">{{ fair.name }}</a> {% status_badge fair.status_css fair.display_status %}</td>
-            <td>{{ fair.date|date:"j M Y" }}</td><td class="text-center">{{ fair.num_registered }}</td><td class="text-center">{{ fair.num_employers }}</td></tr>
-        {% empty %}
-          <tr><td colspan="4" class="p-4 text-muted">No published fairs yet.</td></tr>
-        {% endfor %}
-        </tbody>
-      </table></div>
-    </div>
+  {# One chart at a time: arrows on each side slide between them, the dots show which one is open #}
+  <div class="col-xl-8">
+    <section class="card chart-card" aria-roledescription="carousel" aria-label="Charts">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+        <h2 class="h6 mb-0" id="chart-title" aria-live="polite" aria-atomic="true">New sign-ups</h2>
+        <span class="small text-muted" id="chart-unit">per month</span>
+      </div>
+      <div class="chart-stage">
+        <button type="button" class="chart-arrow chart-arrow-prev" id="chart-prev" aria-label="Previous chart">&lsaquo;</button>
+        <div class="chart-viewport">
+          <div class="chart-track" id="chart-track">
+            <div class="chart-slide" data-title="New sign-ups">
+              <div class="chart-canvas"><canvas role="img" aria-label="New sign-ups" data-kind="line" data-series="job_seekers,employers" data-names="Job seekers|Employers" data-colours="#1b6f7f,#6cc9d6"></canvas><p class="chart-empty" hidden>Nothing in this period yet</p></div>
+              <div class="chart-legend"><span><span class="swatch" style="background:#1b6f7f"></span>Job seekers</span><span><span class="swatch" style="background:#6cc9d6"></span>Employers</span></div>
+            </div>
+            <div class="chart-slide" data-title="Applications">
+              <div class="chart-canvas"><canvas role="img" aria-label="Applications" data-kind="bar" data-series="applications" data-names="Applications" data-colours="#1b6f7f"></canvas><p class="chart-empty" hidden>Nothing in this period yet</p></div>
+              <div class="chart-legend"></div>
+            </div>
+            <div class="chart-slide" data-title="Career fair registrations">
+              <div class="chart-canvas"><canvas role="img" aria-label="Career fair registrations" data-kind="bar" data-series="fair_seekers,fair_employers" data-names="Job seeker registrations|Employer requests" data-colours="#1b6f7f,#6cc9d6"></canvas><p class="chart-empty" hidden>Nothing in this period yet</p></div>
+              <div class="chart-legend"><span><span class="swatch" style="background:#1b6f7f"></span>Job seeker registrations</span><span><span class="swatch" style="background:#6cc9d6"></span>Employer requests</span></div>
+            </div>
+            <div class="chart-slide" data-title="AI history">
+              <div class="chart-canvas"><canvas role="img" aria-label="AI history" data-kind="stacked" data-series="analyses,verified,plans" data-names="Resume analyses|Verified resumes|Fair plans" data-colours="#0e3d46,#1b6f7f,#6cc9d6"></canvas><p class="chart-empty" hidden>Nothing in this period yet</p></div>
+              <div class="chart-legend"><span><span class="swatch" style="background:#0e3d46"></span>Resume analyses</span><span><span class="swatch" style="background:#1b6f7f"></span>Verified resumes</span><span><span class="swatch" style="background:#6cc9d6"></span>Fair plans</span></div>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="chart-arrow chart-arrow-next" id="chart-next" aria-label="Next chart">&rsaquo;</button>
+      </div>
+      <div class="chart-dots" id="chart-dots"></div>
+    </section>
   </div>
-  <div class="col-lg-5">
-    <div class="card mb-4"><div class="card-body">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h6 mb-0">AI service</h2>
+
+  {# Shortcuts, and whether the AI service is working #}
+  <div class="col-xl-4 align-self-start">
+    <div class="card">
+      <div class="card-header bg-white py-3"><h2 class="h6 mb-0">Quick actions</h2></div>
+      <div class="list-group list-group-flush dash-tools">
+        <a class="list-group-item list-group-item-action" href="{% url 'administration:users' %}"><i class="bi bi-people" aria-hidden="true"></i>Manage users</a>
+        <a class="list-group-item list-group-item-action" href="{% url 'administration:postings' %}"><i class="bi bi-briefcase" aria-hidden="true"></i>Moderate job postings</a>
+        <a class="list-group-item list-group-item-action" href="{% url 'career_fairs:create_fair' %}"><i class="bi bi-calendar-plus" aria-hidden="true"></i>Create a career fair</a>
+        <a class="list-group-item list-group-item-action" href="{% url 'administration:ai_settings' %}"><i class="bi bi-sliders" aria-hidden="true"></i>Configure AI settings</a>
+      </div>
+      <div class="dash-filler justify-content-between">
+        <span>AI service</span>
         {% if ai_status == "available" %}<span class="badge text-bg-success">Available</span>
         {% elif ai_status == "unavailable" %}<span class="badge text-bg-danger">Unavailable</span>
         {% else %}<span class="badge text-bg-secondary">No requests yet</span>{% endif %}
       </div>
-      <p class="small text-muted">Based on the most recent AI request.</p>
-      <dl class="row mb-0">
-        <dt class="col-8 fw-normal">Resume analyses</dt><dd class="col-4 text-end fw-semibold">{{ ai_counts.analyses }}</dd>
-        <dt class="col-8 fw-normal">Verified resumes</dt><dd class="col-4 text-end fw-semibold">{{ ai_counts.verified_resumes }}</dd>
-        <dt class="col-8 fw-normal">Career fair plans</dt><dd class="col-4 text-end fw-semibold mb-0">{{ ai_counts.fair_plans }}</dd>
-      </dl>
-    </div></div>
-    <div class="card"><div class="list-group list-group-flush">
-      <a class="list-group-item list-group-item-action" href="{% url 'administration:users' %}">Manage users</a>
-      <a class="list-group-item list-group-item-action" href="{% url 'administration:postings' %}">Moderate job postings</a>
-      <a class="list-group-item list-group-item-action" href="{% url 'administration:ai_settings' %}">Configure AI settings</a>
-    </div></div>
+    </div>
   </div>
 </div>
+
+{{ chart_data|json_script:"dashboard-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="{% static 'js/dashboard_charts.js' %}?v=1"></script>
 {% endblock %}

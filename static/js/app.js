@@ -9,6 +9,32 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   });
 
+  // <button data-copy="#some-id">: copies that element's text and shows "Copied" for a moment.
+  document.querySelectorAll("[data-copy]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      var source = document.querySelector(button.dataset.copy);
+      if (!source) return;
+      var text = source.textContent.trim();
+      var label = button.querySelector(".copy-label") || button;
+      var original = label.textContent;
+      var done = function () {
+        label.textContent = "Copied";
+        setTimeout(function () { label.textContent = original; }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {  // older browsers, or a page not served over HTTPS
+        var box = document.createElement("textarea");
+        box.value = text;
+        document.body.appendChild(box);
+        box.select();
+        document.execCommand("copy");
+        box.remove();
+        done();
+      }
+    });
+  });
+
   // Registration: show "Company name" only when "Employer" is chosen.
   var companyField = document.getElementById("company-name-field");
   if (companyField) {

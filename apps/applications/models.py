@@ -21,6 +21,8 @@ class Application(models.Model):
     status = models.CharField(max_length=20, choices=ApplicationStatus.choices, default=ApplicationStatus.PENDING)
     submitted_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    # When the job seeker last opened this application; newer employer messages show a "New message" tag
+    seen_by_applicant_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-submitted_at"]
@@ -43,6 +45,11 @@ class ApplicationStatusHistory(models.Model):
     new_status = models.CharField(max_length=20, choices=ApplicationStatus.choices)
     changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     changed_at = models.DateTimeField(auto_now_add=True)
+    # Optional details the employer sends with the change, e.g. an interview when shortlisting
+    interview_date = models.DateField(null=True, blank=True)
+    interview_time = models.TimeField(null=True, blank=True)
+    interview_location = models.CharField(max_length=255, blank=True)
+    message = models.TextField(max_length=500, blank=True)
 
     class Meta:
         ordering = ["changed_at", "id"]
@@ -50,3 +57,12 @@ class ApplicationStatusHistory(models.Model):
 
     def __str__(self):
         return f"{self.application}: {self.old_status or 'new'} -> {self.new_status}"
+
+    @property
+    def has_interview(self):
+        return bool(self.interview_date or self.interview_location)
+
+    @property
+    def has_note(self):
+        """True when the employer sent interview details or a message with this change."""
+        return self.has_interview or bool(self.message)

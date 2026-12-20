@@ -2,29 +2,45 @@
 {% load cb_tags %}
 {% block title %}My registrations{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="My career fair registrations" %}
+{% include "includes/page_header.html" with title="My career fair registrations" subtitle="The fairs you registered for, with when you registered." %}
+
+{% url 'career_fairs:my_registrations' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
+
 <div class="card"><div class="table-responsive">
-  <table class="table align-middle mb-0">
-    <thead class="table-light"><tr><th scope="col">Fair</th><th scope="col">Date</th><th scope="col">Status</th><th scope="col">Registered</th><th scope="col" class="text-end"><span class="visually-hidden">Actions</span></th></tr></thead>
+  <table class="table align-middle list-table">
+    <thead class="table-light"><tr>
+      <th scope="col">Career fair</th><th scope="col" class="col-date">Fair date</th><th scope="col" class="col-date">Registered on</th>
+      <th scope="col" class="col-status">Status</th><th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+    </tr></thead>
     <tbody>
     {% for registration in registrations %}
       {% with fair=registration.fair %}
       <tr>
-        <td><a href="{% url 'career_fairs:detail' fair.id %}">{{ fair.name }}</a></td>
-        <td>{{ fair.date|date:"j M Y" }}</td>
-        <td>{% status_badge fair.status_css fair.display_status %}</td>
-        <td>{{ registration.registered_at|date:"j M Y" }}</td>
-        <td class="text-end text-nowrap">
-          {% if fair.status == "published" and not fair.has_ended %}<a class="btn btn-sm btn-accent" href="{% url 'ai_tools:fair_prep' registration.id %}">Prepare with AI</a>{% endif %}
+        <td>
+          <a class="list-title" href="{% url 'career_fairs:detail' fair.id %}">{{ fair.name }}</a>
+          <div class="list-sub">{{ fair.mode }}{% if fair.venue %} &middot; {{ fair.venue }}{% endif %}</div>
+        </td>
+        {% include "career_fairs/_fair_date_cell.html" with fair=fair days_left=registration.days_left %}
+        <td class="col-date">{{ registration.registered_at|date:"j M Y" }}</td>
+        <td class="col-status">{% status_badge fair.status_css fair.display_status %}</td>
+        <td class="col-actions">
+          {% if fair.status == "published" and not fair.has_ended %}
+            <a class="btn btn-sm btn-outline-accent" href="{% url 'ai_tools:fair_prep' registration.id %}">Prepare with AI</a>
+          {% else %}
+            <a class="btn btn-sm btn-outline-secondary" href="{% url 'career_fairs:detail' fair.id %}">View fair</a>
+          {% endif %}
           {% if fair.is_before_fair_date and fair.status != "cancelled" %}
-            <form method="post" action="{% url 'career_fairs:cancel_registration' registration.id %}" class="d-inline" data-confirm="Cancel your registration for this fair?">
+            <form method="post" action="{% url 'career_fairs:cancel_registration' registration.id %}" data-confirm="Cancel your registration for this fair?">
               {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancel</button></form>
           {% endif %}
         </td>
       </tr>
       {% endwith %}
     {% empty %}
-      <tr><td colspan="5" class="p-4 text-muted">You have not registered for any fair. <a href="{% url 'career_fairs:list' %}">See upcoming fairs</a>.</td></tr>
+      <tr><td colspan="5" class="list-empty">
+        {% if has_any %}No fair matches these filters. <a href="{% url 'career_fairs:my_registrations' %}">Clear the filters</a>
+        {% else %}You have not registered for a fair yet. <a href="{% url 'career_fairs:list' %}">See upcoming fairs</a>.{% endif %}
+      </td></tr>
     {% endfor %}
     </tbody>
   </table>

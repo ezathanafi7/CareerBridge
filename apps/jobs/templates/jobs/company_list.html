@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Companies{% endblock %}
+{% block content %}
+{% include "includes/page_header.html" with title="Companies" subtitle="Find out more about the employers hiring on CareerBridge." %}
+
+<form method="get" class="card card-body mb-4" role="search">
+  <div class="row g-2">
+    <div class="col-lg-6">{% include "includes/field.html" with field=form.q wrapper_class="mb-0" %}</div>
+    <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.industry wrapper_class="mb-0" %}</div>
+    <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.sort wrapper_class="mb-0" %}</div>
+  </div>
+  {% url 'jobs:companies' as clear_url %}{% include "includes/filter_buttons.html" with clear_url=clear_url %}
+</form>
+
+<p class="text-muted small" aria-live="polite">{{ page_obj.paginator.count }} compan{{ page_obj.paginator.count|pluralize:"y,ies" }} found</p>
+<div class="row g-3">
+  {% for company in page_obj %}
+    <div class="col-md-6 col-lg-4 col-xxl-3">
+      <div class="card card-hover h-100"><div class="card-body d-flex gap-3">
+        {% include "jobs/_company_logo.html" with size=56 %}
+        <div class="min-w-0">
+          <h2 class="h6 mb-1"><a class="stretched-link text-decoration-none" href="{% url 'jobs:company' company.id %}">{{ company.company_name }}</a></h2>
+          <div class="small text-muted">{{ company.get_industry_display }} &middot; {{ company.location }}</div>
+          <div class="small mt-2">{{ company.num_open_jobs }} open vacanc{{ company.num_open_jobs|pluralize:"y,ies" }}</div>
+        </div>
+      </div></div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="alert alert-info">No company matches your search.</div></div>
+  {% endfor %}
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

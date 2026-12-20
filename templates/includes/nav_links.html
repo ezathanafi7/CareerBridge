@@ -1,4 +1,4 @@
-{% with name=request.resolver_match.namespace %}
+{% with name=request.resolver_match.namespace page=request.resolver_match.url_name %}
 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
   {% if not user.is_authenticated %}
     <li class="nav-item"><a class="nav-link {% if name == 'jobs' %}active{% endif %}" href="{% url 'jobs:list' %}">Jobs</a></li>
@@ -6,8 +6,13 @@
 
   {% elif user.is_job_seeker %}
     <li class="nav-item"><a class="nav-link {% if name == 'core' %}active{% endif %}" href="{% url 'core:dashboard' %}">Dashboard</a></li>
-    <li class="nav-item"><a class="nav-link {% if name == 'jobs' %}active{% endif %}" href="{% url 'jobs:list' %}">Jobs</a></li>
-    <li class="nav-item"><a class="nav-link {% if name == 'applications' %}active{% endif %}" href="{% url 'applications:my_applications' %}">My Applications</a></li>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle {% if name == 'jobs' and page != 'companies' and page != 'company' or name == 'applications' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Jobs</a>
+      <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="{% url 'jobs:list' %}">Find jobs</a></li>
+        <li><a class="dropdown-item" href="{% url 'applications:my_applications' %}">My applications</a></li>
+      </ul>
+    </li>
     <li class="nav-item dropdown">
       <a class="nav-link dropdown-toggle {% if name == 'career_fairs' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Career Fairs</a>
       <ul class="dropdown-menu">
@@ -15,6 +20,7 @@
         <li><a class="dropdown-item" href="{% url 'career_fairs:my_registrations' %}">My registrations</a></li>
       </ul>
     </li>
+    <li class="nav-item"><a class="nav-link {% if page == 'companies' or page == 'company' %}active{% endif %}" href="{% url 'jobs:companies' %}">Companies</a></li>
     <li class="nav-item dropdown">
       <a class="nav-link dropdown-toggle {% if name == 'ai_tools' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">AI Tools</a>
       <ul class="dropdown-menu">
@@ -27,8 +33,20 @@
 
   {% elif user.is_employer %}
     <li class="nav-item"><a class="nav-link {% if name == 'core' %}active{% endif %}" href="{% url 'core:dashboard' %}">Dashboard</a></li>
-    <li class="nav-item"><a class="nav-link {% if name == 'jobs' or name == 'applications' %}active{% endif %}" href="{% url 'jobs:my_postings' %}">Job Postings</a></li>
-    <li class="nav-item"><a class="nav-link {% if name == 'career_fairs' %}active{% endif %}" href="{% url 'career_fairs:employer_fairs' %}">Career Fairs</a></li>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle {% if name == 'jobs' or name == 'applications' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Job Postings</a>
+      <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="{% url 'jobs:my_postings' %}">My job postings</a></li>
+        <li><a class="dropdown-item" href="{% url 'applications:received' %}">Applications received</a></li>
+      </ul>
+    </li>
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle {% if name == 'career_fairs' %}active{% endif %}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Career Fairs</a>
+      <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="{% url 'career_fairs:employer_open' %}">Career fairs</a></li>
+        <li><a class="dropdown-item" href="{% url 'career_fairs:employer_fairs' %}">My participation</a></li>
+      </ul>
+    </li>
 
   {% elif user.is_portal_admin %}
     <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'administration:dashboard' %}">Dashboard</a></li>

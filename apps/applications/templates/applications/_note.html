@@ -1,0 +1,10 @@
+{% comment %}
+Interview details and message an employer sent with a status change.
+Usage: {% include "applications/_note.html" with entry=entry %}
+{% endcomment %}
+<dl class="note-box">
+  {% if entry.interview_date %}<dt>Date and time</dt>
+    <dd>{{ entry.interview_date|date:"l, j F Y" }}{% if entry.interview_time %} at {{ entry.interview_time|time:"g:i A" }}{% endif %}</dd>{% endif %}
+  {% if entry.interview_location %}<dt>Location</dt><dd>{{ entry.interview_location }}</dd>{% endif %}
+  {% if entry.message %}<dt>Note</dt><dd class="text-prewrap">{{ entry.message }}</dd>{% endif %}
+</dl>

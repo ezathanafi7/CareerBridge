@@ -6,16 +6,23 @@
 <form method="post" class="card card-body" novalidate>
   {% csrf_token %}
   {% include "includes/form_errors.html" %}
-  {% include "includes/field.html" with field=form.name %}
-  {% include "includes/field.html" with field=form.description %}
-  <div class="row">
-    <div class="col-md-4">{% include "includes/field.html" with field=form.date %}</div>
-    <div class="col-md-4">{% include "includes/field.html" with field=form.start_time %}</div>
-    <div class="col-md-4">{% include "includes/field.html" with field=form.end_time %}</div>
-    <div class="col-md-6">{% include "includes/field.html" with field=form.venue %}</div>
-    <div class="col-md-6">{% include "includes/field.html" with field=form.virtual_link %}</div>
-    <div class="col-md-6">{% include "includes/field.html" with field=form.registration_deadline %}</div>
-    <div class="col-md-6">{% include "includes/field.html" with field=form.capacity %}</div>
+  {# Two columns on large screens: name and description on the left, when and where on the right #}
+  <div class="row g-4">
+    <div class="col-lg-6">
+      {% include "includes/field.html" with field=form.name %}
+      {% include "includes/field.html" with field=form.description %}
+    </div>
+    <div class="col-lg-6">
+      <div class="row">
+        <div class="col-sm-4">{% include "includes/field.html" with field=form.date %}</div>
+        <div class="col-sm-4">{% include "includes/field.html" with field=form.start_time %}</div>
+        <div class="col-sm-4">{% include "includes/field.html" with field=form.end_time %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.venue %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.virtual_link %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.registration_deadline %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.capacity %}</div>
+      </div>
+    </div>
   </div>
   <div class="d-flex gap-2">
     <button type="submit" class="btn btn-accent">Save fair</button>

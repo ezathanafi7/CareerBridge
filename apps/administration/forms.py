@@ -3,7 +3,8 @@ from django import forms
 
 from apps.accounts.models import Role
 from apps.ai_tools.models import AISettings
-from apps.core.forms import StyledFormMixin
+from apps.applications.models import ApplicationStatus
+from apps.core.forms import DATE_SORT_CHOICES, StyledFormMixin
 from apps.jobs.models import JobStatus
 
 
@@ -12,15 +13,24 @@ class UserFilterForm(StyledFormMixin, forms.Form):
 
     q = forms.CharField(required=False, max_length=100, label="Search",
                         widget=forms.TextInput(attrs={"placeholder": "Name or email"}))
-    role = forms.ChoiceField(required=False, choices=[("", "All roles"), *Role.choices])
-    status = forms.ChoiceField(required=False, choices=[("", "Any status"), ("active", "Active"),
+    role = forms.ChoiceField(required=False, label="Role", choices=[("", "All roles"), *Role.choices])
+    status = forms.ChoiceField(required=False, label="Status", choices=[("", "All statuses"), ("active", "Active"),
                                                         ("deactivated", "Deactivated")])
+    sort = forms.ChoiceField(required=False, label="Sort by", choices=[*DATE_SORT_CHOICES, ("name", "Name (A-Z)")])
 
 
 class PostingFilterForm(StyledFormMixin, forms.Form):
     q = forms.CharField(required=False, max_length=100, label="Search",
                         widget=forms.TextInput(attrs={"placeholder": "Title or company"}))
-    status = forms.ChoiceField(required=False, choices=[("", "All"), *JobStatus.choices, ("hidden", "Hidden")])
+    status = forms.ChoiceField(required=False, label="Status", choices=[("", "All statuses"), *JobStatus.choices, ("hidden", "Hidden")])
+    sort = forms.ChoiceField(required=False, label="Sort by", choices=DATE_SORT_CHOICES)
+
+
+class ApplicationFilterForm(StyledFormMixin, forms.Form):
+    q = forms.CharField(required=False, max_length=100, label="Search",
+                        widget=forms.TextInput(attrs={"placeholder": "Applicant, vacancy or company"}))
+    status = forms.ChoiceField(required=False, label="Status", choices=[("", "All statuses"), *ApplicationStatus.choices])
+    sort = forms.ChoiceField(required=False, label="Sort by", choices=DATE_SORT_CHOICES)
 
 
 class HidePostingForm(StyledFormMixin, forms.Form):

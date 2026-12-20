@@ -6,19 +6,26 @@
 <form method="post" class="card card-body" novalidate>
   {% csrf_token %}
   {% include "includes/form_errors.html" %}
-  {% include "includes/field.html" with field=form.title %}
-  {% include "includes/field.html" with field=form.description %}
-  {% include "includes/field.html" with field=form.requirements %}
-  {% include "includes/field.html" with field=form.skills_required %}
-  <div class="row">
-    <div class="col-md-4">{% include "includes/field.html" with field=form.field_of_study %}</div>
-    <div class="col-md-4">{% include "includes/field.html" with field=form.job_type %}</div>
-    <div class="col-md-4">{% include "includes/field.html" with field=form.location %}</div>
-    <div class="col-md-4">{% include "includes/field.html" with field=form.salary_min %}</div>
-    <div class="col-md-4">{% include "includes/field.html" with field=form.salary_max %}</div>
-    <div class="col-md-4">{% include "includes/field.html" with field=form.closing_date %}</div>
+  {# Two columns on large screens: what the job is on the left, the details on the right #}
+  <div class="row g-4">
+    <div class="col-lg-7">
+      {% include "includes/field.html" with field=form.title %}
+      {% include "includes/field.html" with field=form.description %}
+      {% include "includes/field.html" with field=form.requirements %}
+      {% include "includes/field.html" with field=form.skills_required %}
+    </div>
+    <div class="col-lg-5">
+      <div class="row">
+        <div class="col-12">{% include "includes/field.html" with field=form.field_of_study %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.job_type %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.location %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.salary_min %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.salary_max %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.closing_date %}</div>
+        <div class="col-sm-6">{% include "includes/field.html" with field=form.status %}</div>
+      </div>
+    </div>
   </div>
-  {% include "includes/field.html" with field=form.status %}
   <div class="d-flex gap-2">
     <button type="submit" class="btn btn-accent">Save vacancy</button>
     <a class="btn btn-outline-secondary" href="{% url 'jobs:my_postings' %}">Cancel</a>

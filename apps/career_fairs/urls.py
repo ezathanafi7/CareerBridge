@@ -12,6 +12,7 @@ urlpatterns = [
     path("my-registrations/", jobseeker.my_registrations, name="my_registrations"),
     path("my-registrations/<int:id>/cancel/", jobseeker.cancel_registration, name="cancel_registration"),
     # Employers (F12)
+    path("for-employers/", employer.employer_open_fairs, name="employer_open"),
     path("participation/", employer.employer_fairs, name="employer_fairs"),
     path("<int:id>/join/", employer.join_fair, name="join"),
     path("participation/<int:id>/edit/", employer.edit_participation, name="edit_participation"),

@@ -1,13 +1,14 @@
 """Views for Module 2 - Job Recruitment: search and view jobs, apply, and manage job postings."""
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from apps.accounts.services import get_company, get_jobseeker_profile, save_resume
 from apps.ai_tools.models import AISettings
+from apps.ai_tools.services.recommendations import has_enough_information, remembered
 from apps.applications.forms import ApplyForm
 from apps.applications.models import Application
 from apps.applications.services import AlreadyApplied, submit_application
@@ -15,7 +16,7 @@ from apps.core.decorators import employer_required, jobseeker_required
 from apps.core.pagination import paginate
 from apps.core.skills import skill_overlap
 
-from .forms import JobPostingForm, JobSearchForm
+from .forms import JobPostingForm, JobSearchForm, PostingFilterForm
 from .models import JobPosting, JobStatus
 from .services import can_view_job, search_jobs
 
@@ -27,7 +28,26 @@ def job_list(request):
     form.is_valid()  # invalid filters are simply ignored: cleaned_data keeps only the valid ones
     jobs = search_jobs(form.cleaned_data if form.is_bound else {})
     page_obj = paginate(request, jobs, per_page=12)
-    return render(request, "jobs/job_list.html", {"form": form, "page_obj": page_obj})
+    return render(request, "jobs/job_list.html", {
+        "form": form, "page_obj": page_obj, "teaser": recommendation_teaser(request, form, page_obj),
+    })
+
+
+def recommendation_teaser(request, form, page_obj):
+    """The Recommended for you section on Find jobs (F17 preview): job seekers only, first page, not while searching.
+
+    Returns None (no section) or a dict for jobs/_recommended_teaser.html.
+    """
+    user = request.user
+    if not (user.is_authenticated and user.is_job_seeker) or form.is_searching() or page_obj.number != 1:
+        return None
+    if not AISettings.load().recommendation_enabled:
+        return None
+    profile = get_jobseeker_profile(user)
+    if not has_enough_information(profile):
+        return {"needs_profile": True}
+    results, _ = remembered(request.session, profile)
+    return {"results": results}
 
 
 def job_detail(request, id):
@@ -82,10 +102,23 @@ def apply(request, id):
 
 @employer_required
 def my_postings(request):
-    """The employer's own vacancies with status and number of applications (REQ_F045, REQ_F050)."""
+    """The employer's own vacancies with status and number of applications (REQ_F045, REQ_F050).
+    The filter form narrows them by keyword (title or location) and status, sorted Most recent / Least recent."""
     company = get_company(request.user)
-    jobs = company.job_postings.annotate(num_applications=Count("applications")).order_by("-created_at")
-    return render(request, "jobs/my_postings.html", {"company": company, "jobs": jobs})
+    jobs = company.job_postings.annotate(num_applications=Count("applications"))
+    has_any = jobs.exists()
+    form = PostingFilterForm(request.GET)
+    data = form.cleaned_data if form.is_valid() else {}
+    keyword = data.get("q", "").strip()
+    if keyword:
+        jobs = jobs.filter(Q(title__icontains=keyword) | Q(location__icontains=keyword))
+    if data.get("status"):
+        jobs = jobs.filter(status=data["status"])
+    # The id breaks ties when two vacancies were saved at the same moment
+    jobs = jobs.order_by(*(("created_at", "id") if data.get("sort") == "oldest" else ("-created_at", "-id")))
+    return render(request, "jobs/my_postings.html", {
+        "company": company, "form": form, "has_any": has_any, "page_obj": paginate(request, jobs, 20),
+    })
 
 
 @employer_required

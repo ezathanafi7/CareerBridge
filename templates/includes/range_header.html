@@ -1,0 +1,14 @@
+{% comment %}Page title with the "Viewing ..." note, and the time range buttons (All first, chosen by default).
+Usage: {% include "includes/range_header.html" with title="..." subtitle="..." %}{% endcomment %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div class="min-w-0">
+    <h1 class="mb-1">{{ title }}</h1>
+    <p class="text-muted mb-0">{{ subtitle }} <span class="range-viewing" id="range-viewing" aria-live="polite" aria-atomic="true">Viewing all time</span></p>
+  </div>
+  <div class="range-seg" role="group" aria-label="Time range">
+    <button type="button" data-range="all" aria-pressed="true">All</button>
+    <button type="button" data-range="year" aria-pressed="false">1 year</button>
+    <button type="button" data-range="month" aria-pressed="false">1 month</button>
+    <button type="button" data-range="week" aria-pressed="false">1 week</button>
+  </div>
+</div>

@@ -1,6 +1,6 @@
 {% comment %}One form field with label, help text and errors. Usage: {% include "includes/field.html" with field=form.email %}{% endcomment %}
 {% with type=field.widget_type %}
-<div class="mb-3 {{ wrapper_class }}">
+<div class="{{ wrapper_class|default:'mb-3' }}">
   {% if type == "checkbox" %}
     <div class="form-check">
       {{ field }}

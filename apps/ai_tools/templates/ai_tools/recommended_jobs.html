@@ -21,7 +21,7 @@
         <div class="col-md-6"><div class="card h-100"><div class="card-body d-flex flex-column">
           <div class="d-flex justify-content-between gap-2">
             <div><h2 class="h6 mb-0"><a href="{% url 'jobs:detail' r.job.id %}">{{ r.job.title }}</a></h2>
-              <div class="small text-muted">{{ r.job.employer.company_name }} &middot; {{ r.job.location }}</div></div>
+              <div class="small text-muted"><a class="link-secondary" href="{% url 'jobs:company' r.job.employer_id %}">{{ r.job.employer.company_name }}</a> &middot; {{ r.job.location }}</div></div>
             <span class="badge text-bg-{{ r.score|score_colour }} align-self-start fs-6">{{ r.score }}%</span>
           </div>
           <p class="small mt-2 mb-3">{{ r.reason }}</p>

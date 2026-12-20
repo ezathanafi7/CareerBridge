@@ -1,5 +1,5 @@
 """Tests for Module 6 - Administration (F19 - F22)."""
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from apps.accounts.models import User
@@ -19,8 +19,16 @@ class AdminTests(TestCase):
         make_job(employer)
         make_job(employer, is_hidden=True)
         make_jobseeker()
-        totals = self.client.get(reverse("administration:dashboard")).context["totals"]
-        self.assertEqual(totals, {"job_seekers": 1, "employers": 1, "open_postings": 1, "applications": 0})
+        response = self.client.get(reverse("administration:dashboard"))
+        tiles = {tile["key"]: tile for tile in response.context["tiles"]}
+        self.assertEqual([part["count"] for part in tiles["users"]["parts"]], [1, 1])   # job seekers, employers
+        self.assertEqual(tiles["postings"]["parts"][0]["count"], 1)                       # open (the hidden one is not)
+        self.assertEqual(tiles["applications"]["total"], 0)
+        self.assertEqual([tile["key"] for tile in response.context["tiles"]], ["users", "applications", "postings", "fairs"])
+        week = response.context["chart_data"]["ranges"]["week"]
+        self.assertEqual((len(week["labels"]), week["unit"], week["added"]["users"]), (7, "per day", 2))
+        self.assertEqual(list(response.context["chart_data"]["ranges"]), ["all", "year", "month", "week"])
+        self.assertContains(response, 'id="dashboard-data"')
         self.client.force_login(employer)
         self.assertEqual(self.client.get(reverse("administration:dashboard")).status_code, 403)
 
@@ -37,6 +45,41 @@ class AdminTests(TestCase):
         self.client.post(reverse("administration:reactivate_user", args=[seeker.id]))
         seeker.refresh_from_db()
         self.assertTrue(seeker.is_active)
+
+    def test_status_filters(self):
+        seeker = make_jobseeker()
+        seeker.is_active = False
+        seeker.save()
+        users = self.client.get(reverse("administration:users"), {"status": "deactivated"}).context["page_obj"]
+        self.assertEqual(list(users), [seeker])
+        employer = make_employer()
+        make_job(employer, is_hidden=True)
+        make_job(employer, title="Open one")
+        postings = self.client.get(reverse("administration:postings"), {"status": "hidden"}).context["page_obj"]
+        self.assertEqual(len(postings), 1)
+        postings = self.client.get(reverse("administration:postings"), {"status": "published", "q": "open"})
+        self.assertEqual([j.title for j in postings.context["page_obj"]], ["Open one"])
+
+    def test_application_list_filters(self):
+        seeker = make_jobseeker()
+        employer = make_employer()
+        resume = seeker.jobseeker_profile.profile_resume
+        submit_application(make_job(employer, title="Data Analyst"), seeker.jobseeker_profile, resume)
+        submit_application(make_job(employer), seeker.jobseeker_profile, resume)
+        url = reverse("administration:applications")
+        self.assertEqual(len(self.client.get(url).context["page_obj"]), 2)
+        found = self.client.get(url, {"q": "analyst", "status": "pending"}).context["page_obj"]
+        self.assertEqual([a.job.title for a in found], ["Data Analyst"])
+        self.assertEqual(len(self.client.get(url, {"status": "accepted"}).context["page_obj"]), 0)
+        oldest_first = self.client.get(url, {"sort": "oldest"}).context["page_obj"]
+        self.assertEqual(oldest_first[0].job.title, "Data Analyst")
+
+    def test_user_sort_by_name(self):
+        make_jobseeker(email="zed@example.com")
+        User.objects.filter(email="zed@example.com").update(full_name="Zainal")
+        make_employer()
+        names = [u.full_name for u in self.client.get(reverse("administration:users"), {"sort": "name"}).context["page_obj"]]
+        self.assertEqual(names, sorted(names))
 
     def test_detail_hides_password(self):
         seeker = make_jobseeker()
@@ -80,3 +123,15 @@ class AdminTests(TestCase):
         self.assertEqual(changes, {("Verified resume threshold (%)", "70", "60"),
                                    ("Career fair preparation", "Enabled", "Disabled")})
         self.assertTrue(all(c.changed_by == self.admin for c in AISettingChange.objects.all()))
+
+
+class DashboardAllRangeTests(SimpleTestCase):
+    """"All" picks days, weeks or months from how old the first record is, so a new system's chart is not one dot."""
+
+    def test_split_follows_age_of_first_record(self):
+        from datetime import date, timedelta
+        from apps.core.charts import buckets as _buckets
+        today = date(2026, 12, 20)
+        for days_ago, unit, periods in ((0, "per day", 7), (13, "per day", 14), (40, "per week", 6), (400, "per month", 14)):
+            starts, labels, found_unit, _ = _buckets("all", today, today - timedelta(days=days_ago))
+            self.assertEqual((found_unit, len(labels)), (unit, periods))

@@ -13,12 +13,32 @@
 }
 
 body { background: var(--cb-page); color: var(--cb-ink); }
+/* Wider pages on large screens: the content fills more of the screen and keeps a margin on each side */
+@media (min-width: 1400px) { .container { max-width: min(1440px, calc(100% - 8rem)); } }
 
 .skip-link { position: absolute; left: 1rem; top: .5rem; z-index: 2000; background: #fff; padding: .5rem 1rem; }
+
+/* Bigger text on large screens: everything sized in rem (text, titles, spacing) grows by 10% */
+@media (min-width: 1400px) { html { font-size: 110%; } }
+
+/* Titles: page title > section title > box title, each clearly bigger and bolder than the next */
+#main h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.01em; }
+@media (min-width: 992px) { #main h1 { font-size: 2rem; } }
+#main h2.h5 { font-size: 1.375rem; font-weight: 700; margin-bottom: .75rem; }
+#main .card-header :is(h2, h3) { font-size: 1.1rem; font-weight: 700; }
 
 /* Navigation and footer */
 .cb-nav { background: var(--cb-nav); }
 .cb-nav .nav-link.active { color: var(--cb-accent-light) !important; }
+.cb-nav .dropdown-menu { --bs-dropdown-item-padding-y: .5rem; --bs-dropdown-item-padding-x: 1.1rem; }
+/* Large screens: a thicker bar, bigger logo and links, and a teal line under the page you are on */
+@media (min-width: 992px) {
+  .cb-nav { --bs-navbar-padding-y: 0; }
+  .cb-nav .navbar-brand img { height: 44px; width: auto; }
+  .cb-nav .navbar-nav .nav-link { font-size: 1.05rem; padding: 1.4rem .9rem; }
+  .cb-nav .navbar-nav .nav-link.active { font-weight: 600; box-shadow: inset 0 -3px 0 var(--cb-accent-light); }
+  .cb-nav .navbar-brand { margin-right: 1.5rem; }
+}
 .cb-footer { background: var(--cb-nav); color: #cfcfcf; }
 
 /* Accent button and text */
@@ -34,15 +54,295 @@ body { background: var(--cb-page); color: var(--cb-ink); }
 /* Focus outlines that are easy to see */
 .btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
   border-color: var(--cb-accent); box-shadow: 0 0 0 .2rem rgba(27, 111, 127, .3); }
+/* Form labels are bold, so they stand out from the text typed into the box */
+.form-label { font-weight: 600; }
+.form-control::placeholder { color: #a3a19a; opacity: 1; }
 .form-check-input:checked { background-color: var(--cb-accent); border-color: var(--cb-accent); }
+/* "More options" link under a filter form: bold teal text, arrow points down when closed and up when open */
+.more-toggle { color: var(--cb-accent-dark); font-weight: 600; border: 0; padding: .375rem .25rem; }
+.more-toggle:hover, .more-toggle:focus-visible { color: var(--cb-accent-dark); text-decoration: underline; }
+.more-toggle .when-open, .more-toggle:not(.collapsed) .when-closed { display: none; }
+.more-toggle:not(.collapsed) .when-open { display: inline; }
 .page-link { color: var(--cb-accent); }
 .page-item.active .page-link { background: var(--cb-accent); border-color: var(--cb-accent); }
 
 /* Cards */
-.card { border: 1px solid #e4e2db; border-radius: .75rem; }
+.card { --bs-card-border-color: #c9c6bd; --bs-card-border-radius: .75rem; --bs-card-inner-border-radius: calc(.75rem - 1px); }
 .card-hover { transition: box-shadow .15s ease; }
-.card-hover:hover { box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08); }
+.card-hover:hover, .card-hover:focus-visible { box-shadow: 0 .5rem 1.25rem rgba(0, 0, 0, .18); }
+/* Tables inside cards follow the card's rounded corners, and the last row has no extra line */
+.card > .table-responsive:first-child { border-top-left-radius: var(--bs-card-inner-border-radius); border-top-right-radius: var(--bs-card-inner-border-radius); }
+.card > .table-responsive:last-child { border-bottom-left-radius: var(--bs-card-inner-border-radius); border-bottom-right-radius: var(--bs-card-inner-border-radius); }
+.card > .table-responsive > .table > :last-child > tr:last-child > * { border-bottom-width: 0; }
+/* A link inside a card that is clickable as a whole (e.g. the company name on a job card) */
+.above-stretch { position: relative; z-index: 2; }
+.company-initial { display: inline-flex; align-items: center; justify-content: center; background: #e3f3f5;
+  color: var(--cb-accent-dark); font-weight: 700; font-size: 1.25rem; }
+/* Round initial for a person without a photo (employer dashboard: latest applicants) */
+.person-initial { width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0; display: inline-flex; align-items: center;
+  justify-content: center; background: #e3f3f5; color: var(--cb-accent-dark); font-weight: 700; }
+/* Empty list: a dashed box with a short explanation */
+.empty-box { border: 1px dashed #b3b1aa; border-radius: .75rem; background: #fff; padding: 1.5rem; text-align: center; color: #6c6a64; }
 .stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--cb-accent); line-height: 1.1; }
+
+/* Clickable dashboard cards: arrow on the right (the shadow on hover comes from .card-hover) */
+.stat-link { position: relative; }
+.stat-link .stat-arrow { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%);
+  font-size: 1.75rem; line-height: 1; color: #b3b1aa; transition: color .15s ease; }
+.stat-link:hover .stat-arrow, .stat-link:focus-visible .stat-arrow { color: var(--cb-accent); }
+
+/* Status tabs (My Applications): the selected tab is underlined and bold */
+.status-tabs { flex-wrap: nowrap; overflow-x: auto; }
+.status-tabs .nav-link { color: #6c6a64; border-bottom: 3px solid transparent; padding: .6rem 1rem; white-space: nowrap; }
+.status-tabs .nav-link:hover { color: var(--cb-ink); border-bottom-color: #cfcdc6; }
+.status-tabs .nav-link.active { color: var(--cb-ink); font-weight: 600; border-bottom-color: var(--cb-accent); }
+.text-bg-accent { background-color: var(--cb-accent) !important; color: #fff !important; }
+
+/* Status chips (My applications): one rounded button per status, the selected one is filled */
+.status-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.status-chip { border: 1px solid #c9c6bd; background: #fff; border-radius: 999px; padding: .3rem .9rem;
+  color: #3d3c38; text-decoration: none; font-size: .9rem; }
+.status-chip:hover { border-color: var(--cb-accent); color: var(--cb-accent-dark); }
+.status-chip.active { background: var(--cb-accent); border-color: var(--cb-accent); color: #fff; }
+.status-chip .chip-count { font-weight: 600; margin-left: .35rem; }
+
+/* Application progress: Applied, Shortlisted, then Accepted or Rejected */
+.app-steps { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-top: .5rem; font-size: .8rem; color: #8a887f; }
+.app-step::before { content: ""; display: inline-block; width: .6rem; height: .6rem; border-radius: 50%;
+  background: #d6d3cb; margin-right: .3rem; vertical-align: -.05rem; }
+.app-step.done { color: #3d3c38; }
+.app-step.done::before { background: var(--cb-accent); }
+.app-step.accepted { color: #198754; font-weight: 600; }
+.app-step.accepted::before { background: #198754; }
+.app-step.rejected { color: #dc3545; font-weight: 600; }
+.app-step.rejected::before { background: #dc3545; }
+.app-step-line { width: 2.5rem; height: 2px; background: #d6d3cb; }
+.app-steps.mt-0 { font-size: .85rem; flex-wrap: nowrap; }
+.app-steps.mt-0 .app-step { white-space: nowrap; }
+/* My applications: one row per application. The job is on the left; the status sits on the right, beside View.
+   On phones the status and View sit under the job, lined up with its text */
+.app-row { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+@media (min-width: 768px) { .app-row { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem auto; } }
+@media (max-width: 767.98px) { .app-row > .app-status { margin-left: calc(44px + 1rem); } .app-row > .app-row-button { margin-left: auto; } }
+.app-step-line.done { background: var(--cb-accent); }
+
+/* Date block (My registrations): month on a teal strip, day underneath; grey for past or cancelled fairs */
+.date-block { width: 3.4rem; flex-shrink: 0; text-align: center; border: 1px solid #c9c6bd; border-radius: .5rem; overflow: hidden; background: #fff; }
+.date-block-month { background: var(--cb-accent); color: #fff; font-size: .7rem; font-weight: 600; padding: .1rem 0; }
+.date-block-day { font-size: 1.35rem; font-weight: 600; padding: .1rem 0 .2rem; }
+.date-block.muted .date-block-month { background: #9a988f; }
+.countdown { color: var(--cb-accent-dark); font-weight: 600; }
+/* Card footer under a date-block card: text lines up with the details above (past the date block), buttons on the right */
+.card-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem;
+  padding: .6rem 1rem .6rem 5.4rem; border-top: 1px solid #f1efea; background: #fbfaf7; min-height: 3rem;
+  border-bottom-left-radius: var(--bs-card-inner-border-radius); border-bottom-right-radius: var(--bs-card-inner-border-radius); }
+.booth-tag { background: #e3f3f5; color: var(--cb-accent-dark); font-weight: 700; border-radius: .4rem; padding: .1rem .55rem; margin-left: .2rem; }
+/* My participation (employer): one row per fair. Wide screens: booth, status and actions in fixed-width columns on the
+   right, so they line up in every row. Smaller screens: they move under the fair details, lined up with its text */
+.part-row { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.25rem; }
+.part-row > :first-child { flex: 1 1 100%; }
+.part-actions { display: flex; gap: .5rem; }
+.part-actions .btn { white-space: nowrap; }
+.part-actions:empty { display: none; }
+@media (max-width: 991.98px) { .part-row > .part-booth { margin-left: 4.4rem; } .part-actions { margin-left: auto; } }
+@media (min-width: 992px) {
+  .part-row { display: grid; grid-template-columns: minmax(0, 1fr) 11rem 6.5rem 13.5rem; }
+  .part-actions { justify-content: flex-end; }
+  .part-actions:empty { display: flex; }
+}
+
+/* Recommended for you (Find jobs): the next matches show faded and blurred under a "View all" button */
+.rec-peek { position: relative; display: block; height: 3.5rem; overflow: hidden; margin-top: .75rem; text-decoration: none; }
+.rec-peek-cards { filter: blur(2px); opacity: .55; pointer-events: none; }
+.rec-peek::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(247, 246, 242, 0) 0%, var(--cb-page) 85%); }
+.rec-peek-button { position: absolute; left: 50%; bottom: .25rem; transform: translateX(-50%); z-index: 1; background: #fff;
+  border: 1px solid var(--cb-accent); color: var(--cb-accent-dark); font-weight: 600; font-size: .875rem;
+  border-radius: 999px; padding: .3rem 1rem; white-space: nowrap; text-decoration: none; }
+.rec-peek:hover .rec-peek-button, .rec-peek:focus-visible .rec-peek-button, a.rec-peek-button:hover { background: var(--cb-accent); color: #fff; }
+.rec-peek-button.position-static { transform: none; }
+
+/* Job seeker dashboard: application pipeline, one tile per status with a coloured bar when it has applications */
+.pipeline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #e4e2db;
+  border: 1px solid #c9c6bd; border-radius: .75rem; overflow: hidden; }
+.pipeline-item:first-child { grid-column: span 2; }  /* phones: "All" across the top, the four statuses in a 2 x 2 grid */
+@media (min-width: 768px) { .pipeline { grid-template-columns: repeat(5, minmax(0, 1fr)); } .pipeline-item:first-child { grid-column: auto; } }
+.pipeline-item { position: relative; background: #fff; padding: 1.1rem 1.25rem; color: inherit; text-decoration: none; transition: background .15s ease; }
+.pipeline-item:hover, .pipeline-item:focus-visible { background: #f3faf9; color: inherit; }
+.pipeline-count { font-size: 1.75rem; font-weight: 600; line-height: 1; }
+.pipeline-label { color: #6c6a64; margin-top: .3rem; }
+.pipeline-bar { height: 4px; border-radius: 2px; background: #eceae4; margin-top: .85rem; }
+.pipeline-arrow { position: absolute; right: 1rem; top: 1rem; font-size: 1.3rem; line-height: 1; color: #b3b1aa; transition: color .15s ease; }
+.pipeline-item:hover .pipeline-arrow, .pipeline-item:focus-visible .pipeline-arrow { color: var(--cb-accent); }
+.tone-accent { background: var(--cb-accent); }
+.tone-warning { background: #ffc107; }
+.tone-info { background: #0dcaf0; }
+.tone-success { background: #198754; }
+.tone-danger { background: #dc3545; }
+
+/* Dashboard boxes: roomy rows, bold "View all ›" links, and a one-line hint under short lists */
+.dash-row { display: flex; align-items: center; gap: .85rem; padding: .9rem 1.25rem; border-bottom: 1px solid #f1efea; }
+.dash-row:last-child { border-bottom: 0; }
+.dash-link { color: var(--cb-accent-dark); font-weight: 600; font-size: .875rem; text-decoration: none; white-space: nowrap; }
+.dash-link:hover { text-decoration: underline; }
+.dash-filler { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .5rem;
+  padding: .9rem 1.25rem; color: #6c6a64; font-size: .9rem; text-align: center; background: #fbfaf7; }
+/* Dashboard lists (applications, career fairs): room for the latest 3 rows, every row the same height,
+   so both boxes line up; the hint fills any empty rows */
+.dash-list { display: flex; flex-direction: column; flex: 1; }
+.dash-list > .dash-row { min-height: 5.6rem; }
+.dash-list > .dash-filler { flex: 1; align-content: center; }
+.row > .col-xl { min-width: 0; }
+.min-w-0 { min-width: 0; }        /* lets long text shrink (and be cut with …) inside a flex row */   /* long one-line text must not make one box wider than the other */
+.dash-list > .dash-row .text-truncate { max-width: 100%; }
+@media (min-width: 768px) { .dash-list { min-height: calc(3 * 5.6rem); } }
+@media (min-width: 1200px) { .dash-side { width: 19rem; } }
+/* Admin dashboard: time range buttons ("All" first) and the "Viewing ..." note */
+.range-seg { display: inline-flex; background: #fff; border: 1px solid #c9c6bd; border-radius: 999px; padding: 3px; }
+.range-seg button { border: 0; background: transparent; color: #3d3c38; font-size: .9rem; padding: .3rem .95rem; border-radius: 999px; white-space: nowrap; }
+.range-seg button:hover { color: var(--cb-accent-dark); }
+.range-seg button[aria-pressed="true"] { background: var(--cb-accent); color: #fff; }
+.range-seg button:focus-visible, .chart-arrow:focus-visible, .chart-dot:focus-visible { outline: 2px solid var(--cb-accent); outline-offset: 2px; }
+.range-viewing { display: inline-block; margin-left: .35rem; color: var(--cb-accent-dark); background: #e3f3f5; border-radius: 999px;
+  padding: .05rem .6rem; font-size: .85rem; font-weight: 600; }
+
+/* Admin dashboard: breakdown tiles (total, a split bar, and a legend naming every part) */
+.breakdown { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (min-width: 992px) { .breakdown { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Three tiles (Employer): two per row on smaller screens with the third across the full width, three in a row on wide screens */
+.breakdown-3 > :last-child { grid-column: span 2; }
+@media (min-width: 992px) { .breakdown-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .breakdown-3 > :last-child { grid-column: auto; } }
+.breakdown-tile { position: relative; display: block; background: #fff; border: 1px solid #c9c6bd; border-radius: .75rem;
+  padding: 1rem 1.15rem; color: inherit; text-decoration: none; transition: background .15s ease; }
+.breakdown-tile:hover, .breakdown-tile:focus-visible { background: #f3faf9; color: inherit; }
+.breakdown-tile:hover .pipeline-arrow { color: var(--cb-accent); }
+.breakdown-title { color: #6c6a64; padding-right: 1.25rem; }   /* room for the arrow */
+/* Tiles share their rows, so when one title wraps onto two lines every total, bar and legend still lines up */
+@supports (grid-template-rows: subgrid) {
+  .breakdown-tile { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+}
+.breakdown-total { font-size: 1.75rem; font-weight: 600; line-height: 1.15; }
+.breakdown-added { color: var(--cb-accent-dark); font-weight: 600; font-size: .85rem; min-height: 1.25rem; }
+.breakdown-bar { display: flex; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; background: #eceae4; margin: .5rem 0 .55rem; }
+.breakdown-legend { display: flex; flex-wrap: wrap; align-content: flex-start; gap: .15rem .85rem; font-size: .82rem; color: #6c6a64; }
+.swatch { display: inline-block; width: .6rem; height: .6rem; border-radius: 2px; margin-right: .3rem; vertical-align: .02rem; }
+
+/* Admin dashboard: one chart at a time, with arrows on each side, dots underneath and a slide between charts */
+.chart-stage { position: relative; padding: 0 3rem; }
+.chart-viewport { overflow: hidden; }
+.chart-track { display: flex; transition: transform .45s ease; }   /* its width (one screen per chart) is set by dashboard_charts.js */
+.chart-slide { flex: none; padding: .75rem .25rem 0; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.25rem; font-size: .85rem; color: #6c6a64; padding-top: .6rem; }
+.chart-canvas { position: relative; height: 18rem; }
+.chart-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; margin: 0;
+  color: #6c6a64; font-size: .9rem; pointer-events: none; }
+.chart-empty[hidden] { display: none; }
+/* Employer dashboard: the chart card grows to the height of Quick actions beside it */
+.chart-fill { display: flex; flex-direction: column; }
+.chart-fill .chart-stage { flex: 1 1 auto; display: flex; }
+.chart-fill .chart-viewport { flex: 1 1 auto; display: flex; min-width: 0; }
+.chart-fill .chart-track { flex: none; }
+.chart-fill .chart-slide { display: flex; flex-direction: column; }
+.chart-fill .chart-canvas { flex: 1 1 auto; height: auto; min-height: 13rem; }
+.chart-fill .chart-canvas canvas { position: absolute; inset: 0; }
+.chart-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 1; width: 2.25rem; height: 2.25rem;
+  border: 1px solid #c9c6bd; border-radius: 50%; background: #fff; color: var(--cb-accent-dark); font-size: 1.35rem; line-height: 1;
+  display: flex; align-items: center; justify-content: center; padding: 0 0 .15rem; }
+.chart-arrow:hover { background: #f3faf9; border-color: var(--cb-accent); }
+.chart-arrow-prev { left: .5rem; } .chart-arrow-next { right: .5rem; }
+.chart-dots { display: flex; justify-content: center; gap: .5rem; padding: .75rem 0 1rem; }
+.chart-dot { width: .6rem; height: .6rem; border-radius: 999px; border: 0; padding: 0; background: #d6d3cb; transition: width .2s ease, background .2s ease; }
+.chart-dot[aria-current="true"] { width: 1.6rem; background: var(--cb-accent); }
+@media (max-width: 575.98px) {
+  .chart-stage { padding: 0 2.25rem; }
+  .chart-arrow { width: 1.9rem; height: 1.9rem; }
+  .chart-arrow-prev { left: .2rem; } .chart-arrow-next { right: .2rem; }
+  .chart-canvas { height: 14rem; }
+}
+@media (prefers-reduced-motion: reduce) { .chart-track, .chart-dot { transition: none; } }
+
+/* Admin dashboard: AI service and quick actions stacked on the right (side by side on tablets) */
+.dash-side-stack { display: grid; gap: 1.5rem; }
+@media (min-width: 768px) and (max-width: 1199.98px) { .dash-side-stack { grid-template-columns: 1fr 1fr; align-items: start; } }
+.dash-list > .dash-filler:last-child { border-bottom-left-radius: var(--bs-card-inner-border-radius); border-bottom-right-radius: var(--bs-card-inner-border-radius); }
+.card > .dash-filler:last-child { border-bottom-left-radius: var(--bs-card-inner-border-radius); border-bottom-right-radius: var(--bs-card-inner-border-radius); }
+.dash-tools .list-group-item { padding: .85rem 1.25rem; display: flex; align-items: center; gap: .65rem; }
+.dash-tools .list-group-item i { color: var(--cb-accent-dark); font-size: 1.1rem; }
+
+/* "New message" tag next to an application with an employer message the job seeker has not opened yet */
+.new-tag { display: inline-block; background: var(--cb-accent); color: #fff; font-size: .72rem; font-weight: 600;
+  border-radius: 999px; padding: .12rem .55rem; margin-left: .4rem; vertical-align: .1rem; white-space: nowrap; }
+
+/* Application page (job seeker): interview card with a label column and the details beside it */
+.interview-card { background: #f3faf9; border: 1px solid var(--cb-accent); border-radius: .75rem; padding: 1.25rem 1.5rem; }
+.interview-card-title { font-size: 1.1rem; font-weight: 700; color: var(--cb-accent-dark); margin-bottom: 1rem; }
+.detail-list { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .85rem 1.25rem; margin: 0; }
+.detail-list dt { font-weight: 400; color: #6c6a64; }
+.detail-list dd { margin: 0; }
+.copy-box { background: #fff; border: 1px solid #c9c6bd; border-radius: .5rem; padding: .5rem .75rem; max-width: 40rem; }
+@media (max-width: 575.98px) {
+  .interview-card { padding: 1rem 1.1rem; }
+  .detail-list { grid-template-columns: 1fr; gap: .2rem; }
+  .detail-list dd { margin-bottom: .75rem; }
+}
+
+/* Application page: big progress steps, each with the date it was reached */
+.progress-steps { display: flex; align-items: flex-start; padding: 1.5rem 1.5rem 1.25rem; }
+.progress-step { display: flex; flex-direction: column; align-items: center; text-align: center; width: 7rem; flex-shrink: 0; }
+.progress-step .circle { position: relative; z-index: 1; width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 2px solid #d6d3cb;
+  background: #fff; color: #fff; display: flex; align-items: center; justify-content: center; font-size: .9rem; margin-bottom: .45rem; }
+.progress-step.done .circle { background: var(--cb-accent); border-color: var(--cb-accent); }
+.progress-step.accepted .circle { background: #198754; border-color: #198754; }
+.progress-step.rejected .circle { background: #dc3545; border-color: #dc3545; }
+.progress-step .step-label { font-weight: 600; }
+.progress-step:not(.done):not(.accepted):not(.rejected) .step-label { color: #8a887f; font-weight: 400; }
+.progress-step.accepted .step-label { color: #198754; }
+.progress-step.rejected .step-label { color: #dc3545; }
+.progress-step .step-when { font-size: .8rem; color: #6c6a64; }
+.progress-line { flex: 1; height: 3px; background: #d6d3cb; margin: calc(.875rem - 1.5px) -2.6rem 0; }
+.progress-line.done { background: var(--cb-accent); }
+.progress-line.rejected { background: #dc3545; }
+@media (max-width: 575.98px) {
+  .progress-steps { padding: 1.25rem .75rem 1rem; }
+  .progress-step { width: 5.5rem; font-size: .85rem; }
+  .progress-line { margin-left: -1.9rem; margin-right: -1.9rem; }
+}
+
+/* Status history as a timeline: a dot per change on a vertical line */
+.timeline { list-style: none; margin: 0; padding: 1.25rem 1.5rem .25rem 3rem; position: relative; }
+.timeline::before { content: ""; position: absolute; left: 1.75rem; top: 1.6rem; bottom: 1.75rem; width: 2px; background: #e4e2db; }
+.timeline li { position: relative; padding-bottom: 1.4rem; }
+.timeline li::before { content: ""; position: absolute; left: calc(-1.25rem - .4rem + 1px); top: .4rem; width: .8rem; height: .8rem;
+  border-radius: 50%; background: var(--cb-accent); box-shadow: 0 0 0 3px #fff; }
+.timeline li.is-accepted::before { background: #198754; }
+.timeline li.is-rejected::before { background: #dc3545; }
+.timeline-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
+
+/* Interview details and message inside a history entry (job seeker and employer) */
+.note-box { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .35rem 1rem; margin: .6rem 0 0;
+  background: #f3faf9; border-left: 3px solid var(--cb-accent); border-radius: 0 .5rem .5rem 0; padding: .65rem .9rem; font-size: .9rem; }
+.note-box dt { font-weight: 400; color: #6c6a64; }
+.note-box dd { margin: 0; }
+@media (max-width: 575.98px) { .note-box { grid-template-columns: 1fr; gap: 0; } .note-box dd { margin-bottom: .4rem; } }
+.col-lg-4 .note-box { grid-template-columns: 1fr; gap: 0; }
+.col-lg-4 .note-box dd { margin-bottom: .35rem; }
+
+/* Employer: interview fields grouped under the status */
+.interview-fields { border: 1px dashed #b3b1aa; border-radius: .6rem; background: #fbfaf7; padding: .75rem .85rem .9rem; margin-bottom: 1rem; }
+.interview-fields legend { font-size: 1rem; margin-bottom: .5rem; }
+.interview-fields legend + * { clear: left; }
+
+/* Admin dashboard: four totals instead of five */
+@media (min-width: 768px) { .pipeline.pipeline-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pipeline.pipeline-4 .pipeline-item:first-child { grid-column: auto; }
+
+/* Choices shown as tiles (fair plan goals) or in a box (linked vacancies) so they use the width well */
+.choice-grid fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .6rem; }
+.choice-grid legend { grid-column: 1 / -1; float: none; }
+.choice-grid .form-check { border: 1px solid #c9c6bd; border-radius: .6rem; background: #fff; margin: 0;
+  padding: .75rem 1rem .75rem 2.5rem; }
+.choice-grid .form-check:has(.form-check-input:checked) { border-color: var(--cb-accent); background: #f3faf9; }
+.choice-box fieldset { border: 1px solid #e4e2db; border-radius: .6rem; padding: .9rem 1rem; background: #fbfaf7; }
+.choice-box legend { float: none; }
 
 /* Hero on the home page */
 .hero { background: linear-gradient(135deg, var(--cb-nav) 0%, #23434a 100%); color: #fff; border-radius: 1rem; }
@@ -66,3 +366,25 @@ body { background: var(--cb-page); color: var(--cb-ink); }
 
 /* Long text that people typed keeps its line breaks */
 .text-prewrap { white-space: pre-line; }
+
+/* ---- Every list page: one table style --------------------------------------------------------------
+   Columns always run: the item (bold name, details underneath), other details, date, Status, then the actions on the right.
+   Every column type has a fixed width, and only the item column stretches, so the gaps between columns are the same on
+   every page and nothing floats in the middle of empty space. */
+.list-table { margin-bottom: 0; }
+.list-table > :not(caption) > * > * { padding: .85rem .75rem; }
+.list-table > :not(caption) > * > :first-child { padding-left: 1.25rem; }
+.list-table > :not(caption) > * > :last-child { padding-right: 1.25rem; }
+.list-table > thead th { white-space: nowrap; }
+.list-table td a:not(.btn) { text-decoration: none; }
+.list-table .list-title { font-weight: 600; }
+.list-table .list-sub { font-size: .875em; color: #6c6a64; }
+.list-table th:first-child { min-width: 16rem; }                   /* the item: takes the rest of the width */
+.list-table .col-text { width: 15rem; min-width: 12rem; overflow-wrap: anywhere; }   /* company, vacancy, employer, role */
+.list-table .col-num { width: 9rem; text-align: center; }          /* counts and booth */
+.list-table .col-date { width: 10.5rem; white-space: nowrap; }
+.list-table .col-status { width: 8.5rem; white-space: nowrap; }
+.list-table .col-actions { width: 1%; white-space: nowrap; text-align: right; }
+.list-table .col-actions > * + * { margin-left: .25rem; }
+.list-table .col-actions form { display: inline-block; }
+.list-empty { padding: 1.5rem 1.25rem !important; color: #6c6a64; }

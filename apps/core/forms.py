@@ -30,6 +30,10 @@ class StyledFormMixin:
                 widget.attrs["aria-invalid"] = "true"
 
 
+# Sort choices shared by every list that is sorted by date added (Users, Job postings, Applications)
+DATE_SORT_CHOICES = [("recent", "Most recent"), ("oldest", "Least recent")]
+
+
 def clean_skills_field(text, required=True):
     """Validate a comma-separated skills field and return it tidied: 'Python, Django, SQL'."""
     from .skills import MAX_SKILL_LENGTH, MAX_SKILLS, clean_skills_text

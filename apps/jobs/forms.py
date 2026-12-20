@@ -2,8 +2,9 @@
 from django import forms
 from django.utils import timezone
 
+from apps.accounts.models import Industry
 from apps.core.choices import FieldOfStudy
-from apps.core.forms import StyledFormMixin, clean_skills_field
+from apps.core.forms import DATE_SORT_CHOICES, StyledFormMixin, clean_skills_field
 
 from .models import JobPosting, JobStatus, JobType
 
@@ -52,5 +53,40 @@ class JobSearchForm(StyledFormMixin, forms.Form):
     job_type = forms.ChoiceField(required=False, choices=[("", "Any type"), *JobType.choices], label="Job type")
     field_of_study = forms.ChoiceField(required=False, choices=[("", "Any field"), *FieldOfStudy.choices],
                                        label="Field of study")
+    salary = forms.ChoiceField(required=False, label="Salary range", choices=[
+        ("", "Any salary"), ("below_2000", "Below RM 2,000"), ("2000_2999", "RM 2,000 - 2,999"),
+        ("3000_4999", "RM 3,000 - 4,999"), ("5000_up", "RM 5,000 and above")])
     sort = forms.ChoiceField(required=False, label="Sort by", choices=[
-        ("newest", "Newest first"), ("closing", "Closing soonest"), ("salary", "Highest salary")])
+        ("recent", "Most recent"), ("oldest", "Least recent"),
+        ("salary_high", "Highest salary"), ("salary_low", "Lowest salary")])
+
+    def is_searching(self):
+        """True when a keyword, location or any filter or sort is in use."""
+        data = self.data if self.is_bound else {}
+        return bool(data.get("q") or data.get("location")) or self.has_more_options()
+
+    def has_more_options(self):
+        """True when a filter under More options is in use, so the page opens that panel."""
+        data = self.data if self.is_bound else {}
+        changed_sort = data.get("sort", "recent") not in ("", "recent")
+        return changed_sort or any(data.get(name) for name in ("job_type", "field_of_study", "salary"))
+
+
+class CompanySearchForm(StyledFormMixin, forms.Form):
+    """Search bar on the Companies page."""
+
+    q = forms.CharField(required=False, max_length=100, label="Search",
+                        widget=forms.TextInput(attrs={"placeholder": "Company name or location"}))
+    industry = forms.ChoiceField(required=False, choices=[("", "All industries"), *Industry.choices])
+    sort = forms.ChoiceField(required=False, label="Sort by",
+                             choices=[("name", "Name (A-Z)"), ("vacancies", "Most vacancies")])
+
+
+class PostingFilterForm(StyledFormMixin, forms.Form):
+    """Filter form on My job postings (employer): keyword, status and sort."""
+
+    q = forms.CharField(required=False, max_length=100, label="Search",
+                        widget=forms.TextInput(attrs={"placeholder": "Job title or location"}))
+    status = forms.ChoiceField(required=False, label="Status", choices=[
+        ("", "All statuses"), (JobStatus.PUBLISHED, "Published"), (JobStatus.DRAFT, "Draft"), (JobStatus.CLOSED, "Closed")])
+    sort = forms.ChoiceField(required=False, label="Sort by", choices=DATE_SORT_CHOICES)

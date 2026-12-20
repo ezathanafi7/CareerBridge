@@ -1,0 +1,9 @@
+{% load cb_tags %}
+<div class="card card-hover h-100"><div class="card-body">
+  <div class="d-flex justify-content-between gap-2">
+    <h3 class="h6 mb-0 text-truncate"><a class="stretched-link text-decoration-none" href="{% url 'jobs:detail' r.job.id %}">{{ r.job.title }}</a></h3>
+    <span class="badge text-bg-{{ r.score|score_colour }} align-self-start">{{ r.score }}%</span>
+  </div>
+  <div class="small text-muted">{{ r.job.employer.company_name }} &middot; {{ r.job.location }}</div>
+  <div class="small mt-1 text-truncate">{{ r.reason }}</div>
+</div></div>

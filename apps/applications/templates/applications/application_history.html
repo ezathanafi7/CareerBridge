@@ -1,32 +1,121 @@
 {% extends "base.html" %}
 {% load cb_tags %}
-{% block title %}Application history{% endblock %}
+{% block title %}{{ job.title }}{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb"><ol class="breadcrumb">
   <li class="breadcrumb-item"><a href="{% url 'applications:my_applications' %}">My applications</a></li>
-  <li class="breadcrumb-item active" aria-current="page">{{ application.job.title }}</li>
+  <li class="breadcrumb-item active" aria-current="page">{{ job.title }}</li>
 </ol></nav>
-<div class="card mb-4"><div class="card-body d-flex flex-wrap justify-content-between gap-3">
-  <div>
-    <h1 class="h4 mb-1">{{ application.job.title }}</h1>
-    <div class="text-muted">{{ application.job.employer.company_name }} &middot; applied {{ application.submitted_at|date:"j M Y, H:i" }}</div>
-  </div>
-  <div class="text-end"><div class="small text-muted">Current status</div>{% status_badge application.status application.get_status_display %}</div>
-</div></div>
 
-<h2 class="h5">Status history</h2>
-<ol class="list-group list-group-numbered">
-  {% for entry in history %}
-    <li class="list-group-item d-flex justify-content-between align-items-start gap-2">
-      <div class="ms-2 me-auto">
-        {% if entry.old_status %}
-          Changed from {% status_badge entry.old_status entry.get_old_status_display %} to {% status_badge entry.new_status entry.get_new_status_display %}
-        {% else %}
-          Application submitted {% status_badge entry.new_status entry.get_new_status_display %}
-        {% endif %}
+{# Header: the job, the company and the current status #}
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+  <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0">
+    {% include "jobs/_company_logo.html" with company=job.employer size=56 %}
+    <div class="min-w-0">
+      <h1 class="mb-1">{{ job.title }}</h1>
+      <div class="text-muted">
+        <a class="link-secondary" href="{% url 'jobs:company' job.employer_id %}">{{ job.employer.company_name }}</a>
+        &middot; Applied {{ application.submitted_at|date:"j M Y, H:i" }}
       </div>
-      <span class="small text-muted text-nowrap">{{ entry.changed_at|date:"j M Y, H:i" }}</span>
-    </li>
-  {% endfor %}
-</ol>
+    </div>
+  </div>
+  <div class="text-sm-end">
+    <div class="small text-muted mb-1">Current status</div>
+    {% status_badge application.status application.get_status_display %}
+  </div>
+</div>
+
+{# The newest interview details or message from the employer, on top so it is the first thing seen #}
+{% if latest_note %}
+  <section class="interview-card mb-4" aria-labelledby="latest-note-title">
+    <h2 id="latest-note-title" class="interview-card-title">
+      {% if latest_note.has_interview %}Interview with {{ job.employer.company_name }}{% else %}Latest message from {{ job.employer.company_name }}{% endif %}
+    </h2>
+    <dl class="detail-list">
+      {% if latest_note.interview_date %}
+        <dt>Date and time</dt>
+        <dd class="fw-semibold">{{ latest_note.interview_date|date:"l, j F Y" }}{% if latest_note.interview_time %} at {{ latest_note.interview_time|time:"g:i A" }}{% endif %}</dd>
+      {% endif %}
+      {% if latest_note.interview_location %}
+        <dt>Location</dt>
+        <dd>
+          <div class="copy-box" id="interview-location">{{ latest_note.interview_location }}</div>
+          <button type="button" class="btn btn-sm btn-accent mt-2" data-copy="#interview-location">
+            <i class="bi bi-copy" aria-hidden="true"></i> <span class="copy-label">Copy location</span>
+          </button>
+        </dd>
+      {% endif %}
+      {% if latest_note.message %}<dt>Note</dt><dd class="text-prewrap">{{ latest_note.message }}</dd>{% endif %}
+    </dl>
+    <div class="small text-muted mt-3">Sent {{ latest_note.changed_at|date:"j M Y, H:i" }}</div>
+  </section>
+{% endif %}
+
+{# Progress: Applied, Shortlisted, then the employer's decision, with the date each was reached #}
+{% with status=application.status %}
+<div class="card mb-4">
+  <div class="progress-steps" aria-label="Progress: {{ application.get_status_display }}">
+    <div class="progress-step done">
+      <span class="circle"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+      <span class="step-label">Applied</span><span class="step-when">{{ application.submitted_at|date:"j M Y" }}</span>
+    </div>
+    <span class="progress-line{% if status == 'shortlisted' or status == 'accepted' %} done{% endif %}"></span>
+    <div class="progress-step{% if status == 'shortlisted' or status == 'accepted' %} done{% endif %}">
+      <span class="circle">{% if status == 'shortlisted' or status == 'accepted' %}<i class="bi bi-check-lg" aria-hidden="true"></i>{% endif %}</span>
+      <span class="step-label">Shortlisted</span><span class="step-when">{% if shortlisted_at and status != "pending" %}{{ shortlisted_at|date:"j M Y" }}{% else %}&nbsp;{% endif %}</span>
+    </div>
+    <span class="progress-line{% if status == 'accepted' %} done{% elif status == 'rejected' %} rejected{% endif %}"></span>
+    {% if status == 'accepted' %}
+      <div class="progress-step accepted"><span class="circle"><i class="bi bi-check-lg" aria-hidden="true"></i></span>
+        <span class="step-label">Accepted</span><span class="step-when">{{ decided_at|date:"j M Y" }}</span></div>
+    {% elif status == 'rejected' %}
+      <div class="progress-step rejected"><span class="circle"><i class="bi bi-x-lg" aria-hidden="true"></i></span>
+        <span class="step-label">Rejected</span><span class="step-when">{{ decided_at|date:"j M Y" }}</span></div>
+    {% else %}
+      <div class="progress-step"><span class="circle"></span>
+        <span class="step-label">Decision</span><span class="step-when">Waiting</span></div>
+    {% endif %}
+  </div>
+</div>
+{% endwith %}
+
+<div class="row g-4 align-items-start">
+  {# Every change, oldest first, with what the employer sent #}
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header bg-white py-3"><h2 class="h6 mb-0">Status history</h2></div>
+      <ol class="timeline">
+        {% for entry in history %}
+          <li class="{% if entry.new_status == 'accepted' %}is-accepted{% elif entry.new_status == 'rejected' %}is-rejected{% endif %}">
+            <div class="timeline-head">
+              <span>
+                {% if not entry.old_status %}Application submitted {% status_badge entry.new_status entry.get_new_status_display %}
+                {% elif entry.old_status == entry.new_status %}New details from {{ job.employer.company_name }}
+                {% else %}Moved to {% status_badge entry.new_status entry.get_new_status_display %}{% endif %}
+              </span>
+              <span class="small text-muted text-nowrap">{{ entry.changed_at|date:"j M Y, H:i" }}</span>
+            </div>
+            {% if entry.old_status %}<div class="small text-muted">by {{ job.employer.company_name }}</div>{% endif %}
+            {% if entry.has_note %}{% include "applications/_note.html" with entry=entry %}{% endif %}
+          </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  {# The vacancy, and the resume that was sent #}
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header bg-white py-3"><h2 class="h6 mb-0">This vacancy</h2></div>
+      <div class="dash-row"><span class="flex-grow-1 text-muted">Job type</span><span>{{ job.get_job_type_display }}</span></div>
+      <div class="dash-row"><span class="flex-grow-1 text-muted">Location</span><span class="text-end">{{ job.location }}</span></div>
+      <div class="dash-row"><span class="flex-grow-1 text-muted">Resume sent</span>
+        <a class="text-end text-break" href="{% url 'accounts:resume' application.resume_id %}" target="_blank" rel="noopener">{{ application.resume.original_name }}</a></div>
+      <div class="dash-row flex-wrap">
+        <a class="btn btn-sm btn-accent" href="{% url 'jobs:detail' job.id %}">View vacancy</a>
+        <a class="btn btn-sm btn-outline-accent" href="{% url 'jobs:company' job.employer_id %}">Company profile</a>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
