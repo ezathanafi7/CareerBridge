@@ -1,14 +1,19 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}Employers: {{ fair.name }}{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="page-band-crumbs"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fairs' %}">Career fairs</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fair' fair.id %}">{{ fair.name }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Employers</li>
+    </ol></nav>
+    {% include "includes/page_header.html" with icon="bi-buildings" title="Employer join requests" subtitle=fair.name %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-<nav aria-label="breadcrumb"><ol class="breadcrumb">
-  <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fairs' %}">Career fairs</a></li>
-  <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fair' fair.id %}">{{ fair.name }}</a></li>
-  <li class="breadcrumb-item active" aria-current="page">Employers</li>
-</ol></nav>
-{% include "includes/page_header.html" with title="Employer join requests" subtitle=fair.name %}
-
 {% for row in rows %}
   {% with p=row.participation form=row.form %}
   <div class="card mb-3"><div class="card-body">

@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}My job postings{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% url 'jobs:create' as create_url %}{% include "includes/page_header.html" with icon="bi-briefcase" title="My job postings" subtitle="Your vacancies, their status and the applications each one received." action_url=create_url action_label="Post a vacancy" action_icon="bi-plus-lg" %}
+    <div class="page-band-filters">{% url 'jobs:my_postings' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}</div>
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-  <h1 class="h3 mb-0">My job postings</h1>
-  <a class="btn btn-accent" href="{% url 'jobs:create' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Post a vacancy</a>
-</div>
-
-{% url 'jobs:my_postings' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
 
 <div class="card"><div class="table-responsive">
   <table class="table align-middle list-table">

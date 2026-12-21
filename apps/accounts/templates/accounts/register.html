@@ -1,29 +1,26 @@
-{% extends "base.html" %}
+{% extends "accounts/auth/layout.html" %}
 {% block title %}Create account{% endblock %}
-{% block content %}
-<div class="auth-wrap auth-wrap-wide">
-  <div class="card auth-card">
-    <div class="card-body">
-      <h1 class="h3 mb-1">Create your CareerBridge account</h1>
-      <p class="text-muted mb-4">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a>.</p>
+{% block aside %}{% include "accounts/auth/aside_register.html" %}{% endblock %}
+{% block inner_class %}auth-panel-wide{% endblock %}
+{% block aside_class %}auth-aside-top{% endblock %}
+{% block auth %}
+<h1 class="auth-title">Create your account</h1>
+<p class="auth-subtitle">Already registered? <a href="{% url 'accounts:login' %}">Sign in</a></p>
 
-      {% include "includes/social_buttons.html" with divider="or register with your email" %}
-      {% if social_providers %}<p class="small text-muted mt-n2 mb-4">With Google or Microsoft you choose Job Seeker or Employer on the next screen.</p>{% endif %}
+{% include "accounts/auth/social_buttons.html" with divider="or register with your email" %}
+{% if social_providers %}<p class="auth-fineprint mt-n2 mb-3">With Google you choose Job Seeker or Employer on the next screen.</p>{% endif %}
 
-      <form method="post" novalidate data-once>
-        {% csrf_token %}
-        {% include "includes/form_errors.html" %}
-        {% include "includes/role_choice.html" with field=form.role %}
-        {% include "includes/field.html" with field=form.full_name %}
-        <div id="company-name-field">{% include "includes/field.html" with field=form.company_name %}</div>
-        {% include "includes/field.html" with field=form.email %}
-        {% include "includes/field.html" with field=form.password1 %}
-        {% include "includes/field.html" with field=form.password2 %}
-        <p class="small text-muted">By creating an account you agree to the <a href="{% url 'core:terms' %}">Terms of Use</a>
-          and confirm you have read the <a href="{% url 'core:privacy' %}">Privacy Notice</a>.</p>
-        <button type="submit" class="btn btn-accent w-100" data-loading-text="Creating account…">Create account</button>
-      </form>
-    </div>
-  </div>
-</div>
+<form method="post" novalidate data-once>
+  {% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  {% include "accounts/auth/role_choice.html" with field=form.role %}
+  {% include "includes/field.html" with field=form.full_name %}
+  <div id="company-name-field">{% include "includes/field.html" with field=form.company_name %}</div>
+  {% include "includes/field.html" with field=form.email %}
+  {% include "includes/field.html" with field=form.password1 %}
+  {% include "includes/field.html" with field=form.password2 %}
+  <p class="auth-fineprint mt-0 mb-3">By creating an account you agree to the <a href="{% url 'core:terms' %}">Terms of Use</a>
+    and confirm you have read the <a href="{% url 'core:privacy' %}">Privacy Notice</a>.</p>
+  <button type="submit" class="btn btn-accent btn-auth w-100" data-loading-text="Creating account…">Create account</button>
+</form>
 {% endblock %}

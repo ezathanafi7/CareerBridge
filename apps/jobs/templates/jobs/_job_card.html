@@ -1,25 +1,32 @@
-{% comment %}One vacancy in a list. Title, company, location, work type, salary (only if the employer gave one), closing date,
-and Save for job seekers. The whole card opens the vacancy; links keep the current search for "Back to results".{% endcomment %}
+{% load cb_tags %}{% comment %}One vacancy in a list: logo, title, company, facts as pills (location, job type, salary only if the employer
+gave one), "New" / "Closing soon" labels, when it was posted and when it closes, and a bookmark (Save) for job seekers.
+The whole card opens the vacancy; links keep the current search for "Back to results".{% endcomment %}
+{% with left=job.closing_date|days_until posted=job.published_at|ago %}
 <article class="card card-hover h-100 job-card">
   <div class="card-body d-flex flex-column">
-    <div class="d-flex gap-3 align-items-start mb-2">
-      {% include "jobs/_company_logo.html" with company=job.employer size=44 %}
+    <div class="d-flex gap-3 align-items-start">
+      {% include "jobs/_company_logo.html" with company=job.employer size=48 %}
       <div class="min-w-0 flex-grow-1">
-        <h3 class="h6 mb-0 job-card-title"><a class="stretched-link text-decoration-none" href="{% url 'jobs:detail' job.id %}{% if back %}?back={{ back|urlencode }}{% endif %}">{{ job.title }}</a></h3>
-        <a class="small link-secondary above-stretch" href="{% url 'jobs:company' job.employer_id %}">{{ job.employer.company_name }}</a>
+        <div class="job-card-labels">
+          {% if posted == "Today" or posted == "Yesterday" or posted == "2 days ago" or posted == "3 days ago" %}<span class="label-new">New</span>{% endif %}
+          {% if job.is_open and left is not None and left <= 7 %}<span class="label-closing">Closing soon</span>{% endif %}
+        </div>
+        <h3 class="job-card-title"><a class="stretched-link" href="{% url 'jobs:detail' job.id %}{% if back %}?back={{ back|urlencode }}{% endif %}">{{ job.title }}</a></h3>
+        <a class="job-card-company above-stretch" href="{% url 'jobs:company' job.employer_id %}">{{ job.employer.company_name }}</a>
       </div>
-      {% if job.id in saved_ids %}{% include "jobs/_save_button.html" with saved=True extra_class="above-stretch" %}{% else %}{% include "jobs/_save_button.html" with saved=False extra_class="above-stretch" %}{% endif %}
+      {% if job.id in saved_ids %}{% include "jobs/_save_button.html" with saved=True extra_class="above-stretch" icon_only=True %}{% else %}{% include "jobs/_save_button.html" with saved=False extra_class="above-stretch" icon_only=True %}{% endif %}
     </div>
-    <ul class="job-facts">
+    <ul class="job-pills">
       <li><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ job.location }}</li>
       <li><i class="bi bi-briefcase" aria-hidden="true"></i> {{ job.get_job_type_display }}</li>
       {% if job.salary_min or job.salary_max %}
-        <li><i class="bi bi-cash" aria-hidden="true"></i> {% if job.salary_min and job.salary_max %}RM {{ job.salary_min }} – {{ job.salary_max }}{% elif job.salary_min %}From RM {{ job.salary_min }}{% else %}Up to RM {{ job.salary_max }}{% endif %} a month</li>
+        <li class="pill-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i> {% if job.salary_min and job.salary_max %}RM {{ job.salary_min }} – {{ job.salary_max }}{% elif job.salary_min %}From RM {{ job.salary_min }}{% else %}Up to RM {{ job.salary_max }}{% endif %} a month</li>
       {% endif %}
     </ul>
-    <div class="mt-auto small d-flex justify-content-between gap-2 pt-2">
-      <span class="text-muted">Posted {{ job.published_at|date:"j M Y" }}</span>
-      <span class="{% if not job.is_open %}text-danger fw-semibold{% endif %}">{% if job.is_open %}Closes {{ job.closing_date|date:"j M Y" }}{% else %}Closed{% endif %}</span>
+    <div class="job-card-foot">
+      <span><i class="bi bi-clock" aria-hidden="true"></i> {% if posted %}Posted {{ posted|lower }}{% else %}Not published{% endif %}</span>
+      <span class="{% if not job.is_open %}text-danger fw-semibold{% elif left is not None and left <= 7 %}text-closing fw-semibold{% endif %}">{% if job.is_open %}Closes {{ job.closing_date|date:"j M Y" }}{% else %}Closed{% endif %}</span>
     </div>
   </div>
 </article>
+{% endwith %}

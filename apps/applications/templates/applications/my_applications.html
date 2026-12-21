@@ -1,11 +1,15 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}My applications{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-kanban" title="My applications" subtitle="The status changes when the employer reviews your application." %}
+    <div class="page-band-filters">{% url 'applications:my_applications' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}</div>
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="My applications" subtitle="The status changes when the employer reviews your application." %}
-
-{% url 'applications:my_applications' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
-
 <div class="card"><div class="table-responsive">
   <table class="table align-middle list-table">
     <thead class="table-light"><tr>

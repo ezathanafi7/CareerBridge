@@ -1,0 +1,38 @@
+{% comment %}"Continue with Google / Microsoft" buttons. Each available provider is its own small POST form (with a CSRF
+token), so the provider sign-in can't be started by another website. A provider without keys in .env (or without the
+django-allauth package) is shown as a disabled button with a short explanation, never as a working-looking link.
+Usage: {% include "accounts/auth/social_buttons.html" with next=request.GET.next %}{% endcomment %}
+{% if social_options %}
+  <div class="social-buttons">
+    {% for provider in social_options %}
+      {% if provider.available %}
+        <form method="post" action="{{ provider.login_url }}">
+          {% csrf_token %}
+          <input type="hidden" name="process" value="login">
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          <button type="submit" class="btn btn-provider w-100" data-loading-text="Opening {{ provider.name }}…">
+            {% include "accounts/auth/provider_logo.html" with id=provider.id %}
+            <span>Continue with {{ provider.name }}</span>
+          </button>
+        </form>
+      {% else %}
+        <button type="button" class="btn btn-provider w-100" disabled aria-describedby="social-unavailable">
+          {% include "accounts/auth/provider_logo.html" with id=provider.id %}
+          <span>Continue with {{ provider.name }}</span>
+        </button>
+      {% endif %}
+    {% endfor %}
+  </div>
+  {% if social_unavailable %}
+    <p class="social-note" id="social-unavailable">
+      <i class="bi bi-info-circle" aria-hidden="true"></i>
+      <span>{% if social_setup_hint %}
+        {% if not social_installed %}Google sign-in needs the django-allauth package: run
+          <code>python -m pip install -r requirements.txt</code>, then add the Google keys to <code>.env</code>.
+        {% else %}Off on this computer: add <code>GOOGLE_CLIENT_ID</code> and <code>GOOGLE_CLIENT_SECRET</code> to
+          <code>.env</code> (see SETUP_GUIDE.md), then restart the server.{% endif %}
+      {% else %}Sign-in with {{ social_unavailable }} isn't available yet. Please use your email and password.{% endif %}</span>
+    </p>
+  {% endif %}
+  <div class="auth-divider" role="separator"><span>{{ divider|default:"or use your email" }}</span></div>
+{% endif %}

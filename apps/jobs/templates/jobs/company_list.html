@@ -1,16 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Companies{% endblock %}
-{% block content %}
-{% include "includes/page_header.html" with title="Companies" subtitle="Find out more about the employers hiring on CareerBridge." %}
-
-<form method="get" class="card card-body mb-4" role="search">
-  <div class="row g-2">
-    <div class="col-lg-6">{% include "includes/field.html" with field=form.q wrapper_class="mb-0" %}</div>
-    <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.industry wrapper_class="mb-0" %}</div>
-    <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.sort wrapper_class="mb-0" %}</div>
+{% block hero %}
+<section class="page-hero">
+  <div class="container">
+    <div class="page-hero-head"><span class="page-hero-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
+      <div><h1>Companies</h1>
+        <p>Find out more about the employers hiring on CareerBridge.</p></div></div>
+    <form method="get" class="hero-search-card" role="search">
+      <div class="row g-2">
+        <div class="col-lg-6">{% include "includes/field.html" with field=form.q wrapper_class="mb-0" %}</div>
+        <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.industry wrapper_class="mb-0" %}</div>
+        <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.sort wrapper_class="mb-0" %}</div>
+      </div>
+      {% url 'jobs:companies' as clear_url %}{% include "includes/filter_buttons.html" with clear_url=clear_url %}
+    </form>
   </div>
-  {% url 'jobs:companies' as clear_url %}{% include "includes/filter_buttons.html" with clear_url=clear_url %}
-</form>
+</section>
+{% endblock %}
+{% block content %}
 
 <p class="text-muted small" aria-live="polite">{{ page_obj.paginator.count }} compan{{ page_obj.paginator.count|pluralize:"y,ies" }} found</p>
 <div class="row g-3">

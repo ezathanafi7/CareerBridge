@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}Analysis history{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% url 'ai_tools:analyse' as analyse_url %}{% include "includes/page_header.html" with icon="bi-clock-history" title="My resume analyses" subtitle="Every analysis you ran, with its score and any Verified Resumes." action_url=analyse_url action_label="New analysis" action_icon="bi-plus-lg" %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-  <h1 class="h3 mb-0">My resume analyses</h1>
-  <a class="btn btn-accent" href="{% url 'ai_tools:analyse' %}">New analysis</a>
-</div>
 <div class="card"><div class="table-responsive">
   <table class="table align-middle mb-0">
     <thead class="table-light"><tr><th scope="col">Date</th><th scope="col">Target vacancy</th><th scope="col">Score</th><th scope="col">Verified resumes</th><th scope="col"></th></tr></thead>

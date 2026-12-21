@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Analyse my resume{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-file-earmark-bar-graph" title="Analyse and evaluate my resume" subtitle="Get an advisory ATS score for your resume against a vacancy, with tips to improve it." %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="Analyse and evaluate my resume" subtitle="Get an advisory ATS score for your resume against a vacancy, with tips to improve it." %}
 <div class="row g-4">
   <div class="col-lg-7">
     <form method="post" enctype="multipart/form-data" class="card card-body" novalidate data-once>

@@ -1,40 +1,43 @@
 {% extends "base.html" %}
 {% block title %}Find jobs and career fairs{% endblock %}
-{% block content %}
+{% block hero %}
 <section class="home-hero" aria-labelledby="home-title">
-  <div class="row g-4 align-items-center">
-    <div class="col-lg-7">
-      <h1 id="home-title" class="home-title">Find your next role and meet employers at career fairs.</h1>
-      <p class="home-lead">Search vacancies and internships, apply with your resume, follow every application, and get
-        practical feedback on how well your resume matches a vacancy.</p>
-      <form class="home-search" method="get" action="{% url 'jobs:list' %}" role="search" aria-label="Search vacancies">
-        <div class="home-search-field">
-          <label for="home-q" class="form-label">What</label>
-          <input id="home-q" name="q" type="search" class="form-control form-control-lg" placeholder="Job title or skill" maxlength="100">
+  <div class="container">
+    <div class="row g-4 g-xl-5 align-items-center">
+      <div class="col-lg-8 col-xl-7">
+        <span class="hero-eyebrow"><i class="bi bi-stars" aria-hidden="true"></i> Jobs, internships and career fairs</span>
+        <h1 id="home-title" class="home-title">Find your next role and meet employers at career fairs.</h1>
+        <p class="home-lead">Search vacancies and internships, apply with your resume, follow every application, and get
+          practical feedback on how well your resume matches a vacancy.</p>
+        <form class="home-search" method="get" action="{% url 'jobs:list' %}" role="search" aria-label="Search vacancies">
+          <div class="home-search-field">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <label for="home-q" class="visually-hidden">Job title, skill or company</label>
+            <input id="home-q" name="q" type="search" class="form-control" placeholder="Job title, skill or company" maxlength="100">
+          </div>
+          <div class="home-search-field">
+            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+            <label for="home-location" class="visually-hidden">Location</label>
+            <input id="home-location" name="location" type="search" class="form-control" placeholder="Location, e.g. Kuala Lumpur" maxlength="100">
+          </div>
+          <button type="submit" class="btn btn-accent">Search jobs</button>
+        </form>
+        <div class="hero-quick" aria-label="Popular searches">
+          <span>Popular:</span>
+          {% for type in job_types %}<a href="{% url 'jobs:list' %}?job_type={{ type.value }}">{{ type.label }}</a>{% endfor %}
         </div>
-        <div class="home-search-field">
-          <label for="home-location" class="form-label">Where</label>
-          <input id="home-location" name="location" type="search" class="form-control form-control-lg" placeholder="e.g. Kuala Lumpur" maxlength="100">
-        </div>
-        <button type="submit" class="btn btn-accent btn-lg">Search jobs</button>
-      </form>
-      <p class="small mt-3 mb-0">Hiring? <a class="home-employer-link" href="{% url 'core:for_employers' %}">Post vacancies and join career fairs as an employer</a>.</p>
-    </div>
-    <div class="col-lg-5">
-      <ul class="home-points">
-        <li><i class="bi bi-search" aria-hidden="true"></i><div><strong>Search and save vacancies</strong><span>Filter by location, job type, field of study and salary.</span></div></li>
-        <li><i class="bi bi-list-check" aria-hidden="true"></i><div><strong>Track every application</strong><span>See its status, interview details and employer messages.</span></div></li>
-        <li><i class="bi bi-calendar-event" aria-hidden="true"></i><div><strong>Meet employers at career fairs</strong><span>Register with your profile and plan your visit.</span></div></li>
-      </ul>
+      </div>
     </div>
   </div>
 </section>
+{% endblock %}
 
+{% block content %}
 {% if latest_jobs %}
-<section class="mb-5" aria-labelledby="latest-title">
-  <div class="d-flex justify-content-between align-items-baseline mb-3">
-    <h2 class="h4 mb-0" id="latest-title">Recent vacancies</h2>
-    <a class="dash-link" href="{% url 'jobs:list' %}">See all vacancies ›</a>
+<section class="home-section" aria-labelledby="latest-title">
+  <div class="section-head">
+    <div><h2 id="latest-title">Recent vacancies</h2><p>The newest openings from employers on CareerBridge.</p></div>
+    <a class="section-link" href="{% url 'jobs:list' %}">See all vacancies <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
   </div>
   <div class="row g-3">
     {% for job in latest_jobs %}<div class="col-md-6 col-lg-4">{% include "jobs/_job_card.html" %}</div>{% endfor %}
@@ -43,10 +46,10 @@
 {% endif %}
 
 {% if fairs %}
-<section class="mb-5" aria-labelledby="fairs-title">
-  <div class="d-flex justify-content-between align-items-baseline mb-3">
-    <h2 class="h4 mb-0" id="fairs-title">Upcoming career fairs</h2>
-    <a class="dash-link" href="{% url 'career_fairs:list' %}">See all fairs ›</a>
+<section class="home-section" aria-labelledby="fairs-title">
+  <div class="section-head">
+    <div><h2 id="fairs-title">Upcoming career fairs</h2><p>Meet employers in person or online.</p></div>
+    <a class="section-link" href="{% url 'career_fairs:list' %}">See all fairs <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
   </div>
   <div class="row g-3">
     {% for fair in fairs %}<div class="col-md-6 col-lg-4">{% include "career_fairs/_fair_card.html" %}</div>{% endfor %}
@@ -55,14 +58,31 @@
 {% endif %}
 
 {% if not latest_jobs and not fairs %}
-  <div class="empty-box mb-5">There are no open vacancies or upcoming fairs right now. Create an account to be ready
+  <div class="empty-box home-section">There are no open vacancies or upcoming fairs right now. Create an account to be ready
     when employers post them, or <a href="{% url 'jobs:companies' %}">explore the companies</a> already here.</div>
 {% endif %}
 
-<section class="feature-band" aria-labelledby="ai-title">
+<section class="home-section" aria-labelledby="how-title">
+  <div class="section-head">
+    <div><h2 id="how-title">How CareerBridge works</h2><p>From your first search to the employer's decision.</p></div>
+  </div>
+  <ol class="how-steps">
+    <li><span class="how-icon"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+      <strong>Create your profile</strong><span>Add your education, skills and a PDF resume once.</span></li>
+    <li><span class="how-icon"><i class="bi bi-file-earmark-check" aria-hidden="true"></i></span>
+      <strong>Check your resume</strong><span>See your match score, missing keywords and how to improve before you apply.</span></li>
+    <li><span class="how-icon"><i class="bi bi-send" aria-hidden="true"></i></span>
+      <strong>Apply and track</strong><span>Follow each application from Pending to the employer's decision.</span></li>
+    <li><span class="how-icon"><i class="bi bi-people" aria-hidden="true"></i></span>
+      <strong>Meet employers</strong><span>Register for career fairs and prepare with an AI plan.</span></li>
+  </ol>
+</section>
+
+<section class="feature-band home-section" aria-labelledby="ai-title">
   <div class="row g-4 align-items-center">
     <div class="col-lg-6">
-      <h2 class="h4" id="ai-title">Feedback on your resume before you apply</h2>
+      <span class="feature-band-tag"><i class="bi bi-stars" aria-hidden="true"></i> Resume feedback</span>
+      <h2 class="h4 mt-2" id="ai-title">Feedback on your resume before you apply</h2>
       <p>Choose a vacancy and CareerBridge compares your resume with it: a match score, the keywords you already have,
         the ones that are missing, and specific improvements. If your score is low, it can suggest a clearer version
         that only uses what is already in your resume.</p>
@@ -77,6 +97,17 @@
       </ol>
       <a class="btn btn-accent" href="{% url 'accounts:register' %}">Create a free account</a>
     </div>
+  </div>
+</section>
+
+<section class="employer-band" aria-labelledby="employer-title">
+  <div>
+    <h2 id="employer-title">Hiring students and fresh graduates?</h2>
+    <p>Post vacancies, review applicants in one place and take part in career fairs.</p>
+  </div>
+  <div class="employer-band-actions">
+    <a class="btn btn-light" href="{% url 'accounts:register' %}?role=employer">Create an employer account</a>
+    <a class="btn btn-outline-light" href="{% url 'core:for_employers' %}">How it works for employers</a>
   </div>
 </section>
 {% endblock %}

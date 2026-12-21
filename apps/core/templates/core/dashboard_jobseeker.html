@@ -2,49 +2,43 @@
 {% load cb_tags %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="Welcome, "|add:user.full_name subtitle="Your job search at a glance." %}
-
-<div class="row g-4 mb-4">
-  <div class="col-lg-8">
-    <section class="card h-100 next-steps" aria-labelledby="next-title">
-      <div class="card-header bg-white py-3"><h2 class="h6 mb-0" id="next-title">Your next step</h2></div>
-      {% if next_steps %}
-        <ul class="list-group list-group-flush">
-          {% for icon, text, url, action in next_steps %}
-            <li class="list-group-item next-step{% if forloop.first %} is-first{% endif %}">
-              <i class="bi {{ icon }}" aria-hidden="true"></i>
-              <span class="flex-grow-1">{{ text }}</span>
-              <a class="btn btn-sm {% if forloop.first %}btn-accent{% else %}btn-outline-accent{% endif %}" href="{{ url }}">{{ action }}</a>
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <div class="card-body"><p class="mb-2">You're all caught up. New vacancies are posted regularly.</p>
-          <a class="btn btn-sm btn-accent" href="{% url 'jobs:list' %}">Browse vacancies</a>
-          {% if saved_count %}<a class="btn btn-sm btn-outline-accent ms-1" href="{% url 'jobs:saved' %}">Saved jobs ({{ saved_count }})</a>{% endif %}</div>
-      {% endif %}
-    </section>
+{% comment %}Welcome banner. While the profile is missing one of four set-up items, the right side shows them with ticks
+and links; once all four are done it shows the quick actions instead.{% endcomment %}
+<section class="welcome-banner" aria-labelledby="welcome-title">
+  <div class="welcome-text">
+<p class="welcome-date">{% now "l, j F Y" %}</p>
+{% if checklist.complete %}
+  <h1 id="welcome-title">Welcome back, {{ user.full_name.split.0 }}</h1>
+  <p class="welcome-lead">Your job search at a glance.</p>
+{% else %}
+  <h1 id="welcome-title">Welcome, {{ user.full_name.split.0 }}</h1>
+  <p class="welcome-lead">Finish your profile to apply faster and get job recommendations.</p>
+{% endif %}
   </div>
-  <div class="col-lg-4">
-    <section class="card h-100" aria-labelledby="profile-title">
-      <div class="card-header bg-white py-3 d-flex justify-content-between align-items-baseline">
-        <h2 class="h6 mb-0" id="profile-title">Profile {{ checklist.percent }}% complete</h2>
-        <a class="dash-link" href="{% url 'accounts:profile' %}">Edit ›</a>
-      </div>
-      <div class="card-body">
-        <div class="progress mb-3" role="progressbar" aria-label="Profile completion" aria-valuenow="{{ checklist.percent }}" aria-valuemin="0" aria-valuemax="100" style="height:.5rem">
-          <div class="progress-bar bg-accent" style="width: {{ checklist.percent }}%"></div>
-        </div>
-        <ul class="checklist">
-          {% for label, done in checklist.items %}
-            <li class="{% if done %}is-done{% endif %}"><i class="bi {% if done %}bi-check-circle-fill{% else %}bi-circle{% endif %}" aria-hidden="true"></i> {{ label }}<span class="visually-hidden">: {% if done %}done{% else %}not done yet{% endif %}</span></li>
-          {% endfor %}
-        </ul>
-        <p class="small text-muted mb-0">Each item counts equally ({{ checklist.done }} of {{ checklist.total }} done).</p>
-      </div>
-    </section>
-  </div>
+  {% if checklist.complete %}
+<div class="welcome-actions">
+  <a class="btn btn-light" href="{% url 'jobs:list' %}"><i class="bi bi-search" aria-hidden="true"></i> Find jobs</a>
+  <a class="btn btn-outline-light" href="{% url 'jobs:saved' %}"><i class="bi bi-bookmark" aria-hidden="true"></i> Saved jobs{% if saved_count %} ({{ saved_count }}){% endif %}</a>
+  <a class="btn btn-outline-light" href="{% url 'ai_tools:analyse' %}"><i class="bi bi-file-earmark-check" aria-hidden="true"></i> Check my resume</a>
 </div>
+  {% else %}
+<div class="setup-panel" aria-labelledby="setup-title">
+  <div class="setup-head">
+    <h2 id="setup-title">Set up your profile</h2>
+    <span>{{ checklist.done }} of {{ checklist.total }} done</span>
+  </div>
+  <div class="setup-bar" role="progressbar" aria-label="Profile set-up" aria-valuenow="{{ checklist.done }}" aria-valuemin="0" aria-valuemax="{{ checklist.total }}">
+    <div style="width: {{ checklist.percent }}%"></div>
+  </div>
+  <ul class="setup-list">
+    {% for label, done, url, action in checklist.items %}
+      <li>{% if done %}<i class="bi bi-check-circle-fill is-done" aria-hidden="true"></i> {{ label }}<span class="visually-hidden">: done</span>
+          {% else %}<i class="bi bi-circle" aria-hidden="true"></i> <a href="{{ url }}">{{ action }}</a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</div>
+  {% endif %}
+</section>
 
 {# Application pipeline: one tile per status, each opens My applications filtered to it #}
 <nav class="pipeline mb-4" aria-label="My applications by status">
@@ -108,7 +102,8 @@
           <div class="flex-grow-1 min-w-0">
             <a class="fw-semibold text-decoration-none" href="{% url 'career_fairs:detail' fair.id %}">{{ fair.name }}</a>
             <div class="small text-muted text-truncate">{{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }} &middot; {{ fair.mode }}{% if fair.venue %}, {{ fair.venue }}{% endif %}</div>
-            <div class="small countdown">{% if registration.days_left == 0 %}Today{% elif registration.days_left == 1 %}Tomorrow{% else %}In {{ registration.days_left }} days{% endif %}</div>
+            <div class="small countdown">{% if registration.days_left == 0 %}Today{% elif registration.days_left == 1 %}Tomorrow{% else %}In {{ registration.days_left }} days{% endif %}
+              {% if registration.days_left <= 14 %}&middot; <a class="dash-link" href="{% url 'ai_tools:fair_prep' registration.id %}">Prepare with AI</a>{% endif %}</div>
           </div>
         </div>
         {% endwith %}
@@ -128,9 +123,9 @@
       <div class="card-header bg-white py-3"><h2 class="h6 mb-0">AI tools</h2></div>
       <div class="list-group list-group-flush dash-tools">
         {% if ai.analysis_enabled %}<a class="list-group-item list-group-item-action" href="{% url 'ai_tools:analyse' %}"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>Analyse my resume against a job</a>{% endif %}
+        <a class="list-group-item list-group-item-action" href="{% url 'ai_tools:analysis_history' %}"><i class="bi bi-clock-history" aria-hidden="true"></i>Analysis history</a>
         {% if ai.recommendation_enabled %}<a class="list-group-item list-group-item-action" href="{% url 'ai_tools:recommended_jobs' %}"><i class="bi bi-stars" aria-hidden="true"></i>Recommended jobs for me</a>{% endif %}
         {% if ai.fair_prep_enabled %}<a class="list-group-item list-group-item-action" href="{% url 'ai_tools:fair_prep_list' %}"><i class="bi bi-map" aria-hidden="true"></i>Prepare for a career fair</a>{% endif %}
-        <a class="list-group-item list-group-item-action" href="{% url 'ai_tools:analysis_history' %}"><i class="bi bi-clock-history" aria-hidden="true"></i>Analysis history</a>
       </div>
     </div>
   </div>

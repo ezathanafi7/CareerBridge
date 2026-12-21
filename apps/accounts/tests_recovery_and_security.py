@@ -167,7 +167,19 @@ class AccountSecurityTests(TestCase):
         self.client.post(reverse("accounts:login"), {"email": "aina@example.com", "password": PASSWORD})
         self.assertIn("auth_time", self.client.session)
 
-    def test_sign_in_page_hides_provider_buttons_without_keys(self):
+    def test_sign_in_page_shows_unavailable_provider_buttons_without_keys(self):
+        """Without keys the buttons are shown disabled with an explanation, never as working forms."""
+        for name in ("accounts:login", "accounts:register"):
+            response = self.client.get(reverse(name))
+            self.assertContains(response, "Continue with Google")
+            self.assertContains(response, "Continue with Microsoft")
+            self.assertContains(response, 'disabled aria-describedby="social-unavailable"', count=2)
+            self.assertContains(response, "available yet. Please use your email and password.")
+            self.assertNotContains(response, 'name="process"')
+
+    def test_pages_without_footer_still_link_to_help_and_policies(self):
         response = self.client.get(reverse("accounts:login"))
-        self.assertNotContains(response, "Continue with Google")
-        self.assertNotContains(response, "Continue with Microsoft")
+        self.assertNotContains(response, 'class="cb-footer')
+        for name in ("core:help", "core:privacy", "core:terms", "core:contact"):
+            self.assertContains(response, f'href="{reverse(name)}"')
+        self.assertContains(self.client.get(reverse("core:home")), 'class="cb-footer')

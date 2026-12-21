@@ -1,10 +1,15 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}{% if job %}Edit vacancy{% else %}Post a vacancy{% endif %}{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% if job %}{% include "includes/page_header.html" with icon="bi-briefcase" title="Edit vacancy" subtitle=job.title %}
+    {% else %}{% include "includes/page_header.html" with icon="bi-briefcase" title="Post a vacancy" subtitle="Save it as a draft, or publish it so job seekers can see it." %}{% endif %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% if job %}{% include "includes/page_header.html" with title="Edit vacancy" subtitle=job.title %}
-{% else %}{% include "includes/page_header.html" with title="Post a vacancy" subtitle="Save it as a draft, or publish it so job seekers can see it." %}{% endif %}
-
 {% if preview %}
   <section class="card preview-card mb-4" aria-labelledby="preview-title">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">

@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Agenda session{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-clock" title=session|yesno:"Edit session,Add a session" subtitle=fair.name %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title=session|yesno:"Edit session,Add a session" subtitle=fair.name %}
 <p class="small text-muted">The fair runs from {{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }}. Sessions must be within this time.</p>
 <form method="post" class="card card-body" novalidate>
   {% csrf_token %}

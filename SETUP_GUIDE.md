@@ -70,7 +70,7 @@ terminal where `runserver` is running. Copy the link into the browser. Nothing i
 
 ## 5. Sign in with Google (optional)
 
-The button appears only when both Google values are in `.env`.
+Until both Google values are in `.env`, the button is shown greyed out with a short note.
 
 1. Open the Google Cloud console's **Google Auth Platform > Clients** page (https://console.cloud.google.com/auth/clients).
    Create a project if asked, and complete **Branding** (app name *CareerBridge*, support email, developer email).
@@ -90,6 +90,10 @@ The button appears only when both Google values are in `.env`.
 6. Restart `runserver`. Changes in the Google console can take a few minutes to apply.
 
 ## 6. Sign in with Microsoft (optional)
+
+Before you start: Microsoft needs a directory (tenant) to hold the app registration. A personal Outlook/Hotmail
+account gets one by creating a free Azure account (https://azure.microsoft.com/free). A UniKL student account may not
+be allowed to register apps; if *New registration* is greyed out, use a personal account instead.
 
 1. Open the Microsoft Entra admin centre (https://entra.microsoft.com) > **App registrations** > **New registration**.
    Name *CareerBridge*.

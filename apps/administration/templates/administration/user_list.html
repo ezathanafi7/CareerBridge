@@ -1,9 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Users{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-people" title="Users" subtitle="Every job seeker, employer and admin account. Open one to view, deactivate or delete it." %}
+    <div class="page-band-filters">{% url 'administration:users' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}</div>
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="Users" %}
-{% url 'administration:users' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
-
 <div class="card"><div class="table-responsive">
   <table class="table align-middle list-table">
     <thead class="table-light"><tr>

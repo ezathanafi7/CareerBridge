@@ -2,7 +2,7 @@
 {% load cb_tags static %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-{% include "includes/range_header.html" with title=company.company_name subtitle="Your vacancies, applicants and career fairs." %}
+{% include "includes/range_header.html" with title="Welcome back, "|add:user.full_name.split.0 subtitle=company.company_name|add:" · your vacancies, applicants and career fairs." %}
 
 {% if not company.is_complete %}
   <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">

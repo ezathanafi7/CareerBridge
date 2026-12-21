@@ -16,7 +16,7 @@ from .forms import (ChangePasswordForm, CompanyForm, ConfirmPasswordForm, JobSee
                     NewPasswordForm, PasswordResetRequestForm, RegisterForm)
 from .security import (configured_providers, is_recently_authenticated, linked_accounts, mark_recently_authenticated,
                        recent_auth_required, sign_in_methods)
-from .models import Resume, User, UserManager
+from .models import Resume, Role, User, UserManager
 from .services import can_view_resume, create_profile_for, get_company, get_jobseeker_profile, save_resume
 
 
@@ -25,7 +25,10 @@ def register(request):
     """F01 Register Account."""
     if request.user.is_authenticated:
         return redirect("core:dashboard")
-    form = RegisterForm(request.POST or None)
+    # ?role=employer (from "Create an employer account" links) only pre-selects the choice; the user can still change it
+    preset = request.GET.get("role")
+    initial = {"role": preset} if preset in (Role.JOB_SEEKER, Role.EMPLOYER) else None
+    form = RegisterForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():  # the user and their profile are saved together, or not at all
             user = form.save()

@@ -11,7 +11,7 @@
   <thead><tr><th scope="col">Name</th><th scope="col">Purpose</th><th scope="col">How long</th></tr></thead>
   <tbody>
     <tr><td><code>sessionid</code></td><td>Keeps you signed in, and remembers short-lived things such as your latest
-      job recommendations and a Google or Microsoft sign-in that is in progress.</td>
+      job recommendations and a Google sign-in that is in progress.</td>
       <td>Until you close the browser, or after 2 hours without activity.</td></tr>
     <tr><td><code>csrftoken</code></td><td>Protects forms against cross-site request forgery: other websites can't
       submit forms on CareerBridge in your name.</td><td>Up to one year (Django's default).</td></tr>
@@ -24,5 +24,5 @@
   your browser, you won't be able to sign in.</p>
 <h2>Other websites</h2>
 <p>Pages load Bootstrap, Bootstrap Icons and Chart.js from the cdnjs content delivery network, which receives your IP
-  address like any website you visit. If you sign in with Google or Microsoft, their own cookies apply on their pages.</p>
+  address like any website you visit. If you sign in with Google, its own cookies apply on its pages.</p>
 {% endblock %}

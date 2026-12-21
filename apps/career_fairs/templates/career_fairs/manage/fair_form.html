@@ -1,8 +1,14 @@
 {% extends "base.html" %}
 {% block title %}{% if fair %}Edit fair{% else %}Create a fair{% endif %}{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% if fair %}{% include "includes/page_header.html" with icon="bi-calendar-plus" title="Edit career fair" subtitle=fair.name %}
+    {% else %}{% include "includes/page_header.html" with icon="bi-calendar-plus" title="Create a career fair" subtitle="It is saved as a draft. Publish it when it is ready." %}{% endif %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% if fair %}{% include "includes/page_header.html" with title="Edit career fair" subtitle=fair.name %}
-{% else %}{% include "includes/page_header.html" with title="Create a career fair" subtitle="It is saved as a draft. Publish it when it is ready." %}{% endif %}
 <form method="post" class="card card-body" novalidate>
   {% csrf_token %}
   {% include "includes/form_errors.html" %}

@@ -5,6 +5,7 @@
     {% for choice in field %}
       <label class="role-option" for="{{ choice.id_for_label }}">
         {{ choice.tag }}
+        <i class="bi {% if choice.data.value == "employer" %}bi-buildings{% else %}bi-person-badge{% endif %} role-icon" aria-hidden="true"></i>
         <span class="role-name">{{ choice.choice_label }}</span>
         <span class="role-help">{% if choice.data.value == "employer" %}Post vacancies, review applicants and join career fairs.{% else %}Find vacancies, apply, track applications and register for career fairs.{% endif %}</span>
       </label>

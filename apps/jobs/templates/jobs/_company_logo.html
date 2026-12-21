@@ -1,6 +1,7 @@
-{% comment %}Company logo, or its first letter when there is no logo. Usage: {% include "jobs/_company_logo.html" with company=... size=48 %}{% endcomment %}
+{% load cb_tags %}{% comment %}Company logo, or its first letter on a coloured tile when there is no logo (the colour comes from the
+company name, so it stays the same everywhere). Usage: {% include "jobs/_company_logo.html" with company=... size=48 %}{% endcomment %}
 {% if company.logo %}
-  <img src="{{ company.logo.url }}" alt="" width="{{ size }}" height="{{ size }}" class="rounded border object-fit-contain bg-white flex-shrink-0">
+  <img src="{{ company.logo.url }}" alt="" width="{{ size }}" height="{{ size }}" class="company-logo flex-shrink-0">
 {% else %}
-  <span class="company-initial rounded border flex-shrink-0" style="width:{{ size }}px;height:{{ size }}px" aria-hidden="true">{{ company.company_name|first|upper }}</span>
+  <span class="company-initial tone-{{ company.company_name|tone }} flex-shrink-0" style="width:{{ size }}px;height:{{ size }}px;font-size:calc({{ size }}px * .42)" aria-hidden="true">{{ company.company_name|first|upper }}</span>
 {% endif %}

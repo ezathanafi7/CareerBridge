@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Admin dashboard{% endblock %}
 {% block content %}
-{% include "includes/range_header.html" with title="Admin dashboard" subtitle="CareerBridge at a glance." %}
+{% include "includes/range_header.html" with title="Welcome back, "|add:user.full_name subtitle="Admin dashboard · CareerBridge at a glance." %}
 {% include "includes/breakdown_tiles.html" with tiles=tiles %}
 
 <div class="row g-4">

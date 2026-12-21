@@ -1,8 +1,14 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}Career fair preparation{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-map" title="Prepare for a career fair with AI" subtitle="Get a plan of which booths to visit and which sessions to attend, for fairs you registered for." %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="Prepare for a career fair with AI" subtitle="Get a plan of which booths to visit and which sessions to attend, for fairs you registered for." %}
 <div class="row g-3">
   {% for row in rows %}
     {% with fair=row.registration.fair %}

@@ -1,0 +1,10 @@
+{% extends "accounts/auth/layout.html" %}
+{% block title %}Sign-in cancelled{% endblock %}
+{% block shell_class %}auth-shell-single{% endblock %}
+{% block aside_wrap %}{% endblock %}
+{% block auth %}
+<span class="auth-status-icon is-warning"><i class="bi bi-x-lg" aria-hidden="true"></i></span>
+<h1 class="auth-title">Sign-in cancelled</h1>
+<p>You cancelled signing in with Google, so nothing was changed and no account was created.</p>
+<a class="btn btn-accent btn-auth w-100" href="{% url 'accounts:login' %}">Back to sign in</a>
+{% endblock %}

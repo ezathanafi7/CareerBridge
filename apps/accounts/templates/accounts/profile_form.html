@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}My profile{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-person-vcard" title="My profile" subtitle="Employers see this profile when you apply. The AI tools use your skills and resume." %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="My profile" subtitle="Employers see this profile when you apply. The AI tools use your skills and resume." %}
 <form method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
   {% include "includes/form_errors.html" %}

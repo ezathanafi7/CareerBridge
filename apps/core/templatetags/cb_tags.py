@@ -74,3 +74,42 @@ def split_skills(text):
     from apps.core.skills import clean_skills_text
 
     return clean_skills_text(text or "")
+
+
+# ---- Display helpers for the job and company cards (presentation only: they don't change any data) ----------
+
+@register.filter
+def ago(value):
+    """A date or datetime as "Today", "Yesterday", "3 days ago", "2 weeks ago" or "5 months ago" (Malaysia time)."""
+    from django.utils import timezone
+
+    if not value:
+        return ""
+    day = timezone.localtime(value).date() if hasattr(value, "hour") else value
+    days = (timezone.localdate() - day).days
+    if days <= 0:
+        return "Today"
+    if days == 1:
+        return "Yesterday"
+    if days < 7:
+        return f"{days} days ago"
+    if days < 30:
+        weeks = days // 7
+        return f"{weeks} week{'s' if weeks > 1 else ''} ago"
+    months = days // 30
+    return f"{months} month{'s' if months > 1 else ''} ago"
+
+
+@register.filter
+def days_until(value):
+    """Whole days from today to a date (0 = today, negative = past)."""
+    from django.utils import timezone
+
+    return (value - timezone.localdate()).days if value else None
+
+
+@register.filter
+def tone(name):
+    """A colour group 1-6 picked from a name, so each company's letter tile keeps the same colour everywhere."""
+    text = str(name or "?").strip().upper()
+    return (sum(ord(ch) for ch in text[:12]) % 6) + 1

@@ -11,14 +11,23 @@
 
 <div class="row g-4">
   <div class="col-lg-8">
-    <div class="card"><div class="card-body p-4">
-      <div class="d-flex gap-3 align-items-start mb-3">
-        {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt="" width="64" height="64" class="rounded border object-fit-contain bg-white">{% endif %}
-        <div>
-          <h1 class="h3 mb-1">{{ job.title }}</h1>
-          <div class="text-muted"><a class="link-secondary" href="{% url 'jobs:company' job.employer_id %}">{{ job.employer.company_name }}</a> &middot; {{ job.location }}</div>
+    <div class="card job-detail-card">
+      <div class="job-detail-cover" aria-hidden="true"></div>
+      <div class="card-body p-4 pt-0">
+      <div class="job-detail-head">
+        {% include "jobs/_company_logo.html" with company=job.employer size=76 %}
+        <div class="min-w-0">
+          <h1 class="job-detail-title">{{ job.title }}</h1>
+          <div class="job-detail-company"><a href="{% url 'jobs:company' job.employer_id %}">{{ job.employer.company_name }}</a>
+            <span aria-hidden="true">&middot;</span> {{ job.location }}</div>
         </div>
       </div>
+      <ul class="job-pills mb-4">
+        <li><i class="bi bi-briefcase" aria-hidden="true"></i> {{ job.get_job_type_display }}</li>
+        <li><i class="bi bi-mortarboard" aria-hidden="true"></i> {{ job.get_field_of_study_display }}</li>
+        {% if job.salary_min or job.salary_max %}<li class="pill-salary"><i class="bi bi-cash-stack" aria-hidden="true"></i> {% if job.salary_min and job.salary_max %}RM {{ job.salary_min }} – {{ job.salary_max }}{% elif job.salary_min %}From RM {{ job.salary_min }}{% else %}Up to RM {{ job.salary_max }}{% endif %} a month</li>{% endif %}
+        {% if job.is_open and days_left <= 7 %}<li class="pill-closing"><i class="bi bi-alarm" aria-hidden="true"></i> Closing soon</li>{% endif %}
+      </ul>
       <dl class="key-facts mb-4">
         <div><dt>Closing date</dt><dd class="{% if job.is_open and days_left <= 7 %}text-danger fw-semibold{% endif %}">{{ job.closing_date|date:"j M Y" }}{% if job.is_open %} <span class="small">({% if days_left == 0 %}closes today{% elif days_left == 1 %}1 day left{% else %}{{ days_left }} days left{% endif %})</span>{% endif %}</dd></div>
         <div><dt>Job type</dt><dd>{{ job.get_job_type_display }}</dd></div>
@@ -36,6 +45,7 @@
   </div>
 
   <div class="col-lg-4">
+   <div class="job-side">
     {% if user.is_authenticated and user.is_job_seeker %}
       <div class="card mb-3"><div class="card-body">
         {% if application %}
@@ -79,6 +89,7 @@
       <a href="{% url 'jobs:company' job.employer_id %}">View company profile</a>
     </div></div>
     <p class="small mt-3"><a class="link-secondary" href="{% url 'core:report' %}?link={{ request.path|urlencode }}"><i class="bi bi-flag" aria-hidden="true"></i> Report this vacancy</a></p>
+   </div>
   </div>
 </div>
 {% endblock %}

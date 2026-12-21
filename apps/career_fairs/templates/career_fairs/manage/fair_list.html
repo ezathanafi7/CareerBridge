@@ -1,12 +1,15 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}Manage career fairs{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% url 'career_fairs:create_fair' as create_url %}{% include "includes/page_header.html" with icon="bi-calendar-event" title="Career fairs" subtitle="Create fairs, publish them and manage employers, sessions and registrations." action_url=create_url action_label="Create a fair" action_icon="bi-plus-lg" %}
+    <div class="page-band-filters">{% url 'career_fairs:manage_fairs' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}</div>
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
-  <h1 class="h3 mb-0">Career fairs</h1>
-  <a class="btn btn-accent" href="{% url 'career_fairs:create_fair' %}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Create a fair</a>
-</div>
-{% url 'career_fairs:manage_fairs' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
 
 <div class="card"><div class="table-responsive">
   <table class="table align-middle list-table">

@@ -17,8 +17,10 @@ from django.utils.http import urlencode
 AUTH_TIME_KEY = "auth_time"
 
 PROVIDERS = [  # shown in this order on the sign-in pages and Account security
-    {"id": "google", "name": "Google", "setting": "GOOGLE_CLIENT_ID"},
-    {"id": "microsoft", "name": "Microsoft", "setting": "MICROSOFT_CLIENT_ID"},
+    # show_when_off: show a greyed-out button while the keys are missing. CareerBridge uses Google; Microsoft stays
+    # supported in the code but its button only appears once MICROSOFT_CLIENT_ID and its secret are in .env.
+    {"id": "google", "name": "Google", "setting": "GOOGLE_CLIENT_ID", "show_when_off": True},
+    {"id": "microsoft", "name": "Microsoft", "setting": "MICROSOFT_CLIENT_ID", "show_when_off": False},
 ]
 
 
@@ -63,6 +65,15 @@ def configured_providers():
             continue
         available.append({**provider, "login_url": login_url})
     return available
+
+
+def provider_options():
+    """The providers for the sign-in buttons, each marked available (installed and keyed) or not, so a missing key
+    shows a greyed-out button instead of nothing. Providers with show_when_off=False are left out until configured."""
+    configured = {provider["id"]: provider for provider in configured_providers()}
+    return [{**provider, "available": provider["id"] in configured,
+             "login_url": configured.get(provider["id"], {}).get("login_url", "")}
+            for provider in PROVIDERS if provider["id"] in configured or provider["show_when_off"]]
 
 
 def linked_accounts(user):

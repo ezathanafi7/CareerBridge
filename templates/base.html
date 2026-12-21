@@ -7,7 +7,7 @@
   <link rel="icon" type="image/png" href="{% static 'images/favicon.png' %}">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=34">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=49">
 </head>
 <body class="d-flex flex-column min-vh-100">
 <a class="visually-hidden-focusable skip-link" href="#main">Skip to main content</a>
@@ -27,7 +27,8 @@
   </div>
 </nav>
 
-<main id="main" class="flex-grow-1 py-4">
+<main id="main" class="flex-grow-1 {% block main_class %}page-main{% endblock %}">
+  {% block hero %}{% endblock %}
   <div class="container">
     {% if messages %}
       <div aria-live="polite" class="messages">
@@ -43,7 +44,7 @@
   </div>
 </main>
 
-{% static 'images/logo_nav.png' as logo_url %}{% include "includes/footer.html" with logo_url=logo_url %}
+{% block footer %}{% static 'images/logo_nav.png' as logo_url %}{% include "includes/footer.html" with logo_url=logo_url %}{% endblock %}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
 <script src="{% static 'js/app.js' %}?v=3"></script>

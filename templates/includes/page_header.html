@@ -1,5 +1,16 @@
-{% comment %}Usage: {% include "includes/page_header.html" with title="..." subtitle="..." %}{% endcomment %}
-<div class="mb-4">
-  <h1 class="h3 mb-1">{{ title }}</h1>
-  {% if subtitle %}<p class="text-muted mb-0">{{ subtitle }}</p>{% endif %}
+{% comment %}Page title, used inside the dark page band at the top of a page (the band is in the page's {% block hero %}):
+  {% block hero %}<section class="page-band"><div class="container">
+    {% include "includes/page_header.html" with title="..." subtitle="..." icon="bi-briefcase" action_url=... action_label="..." action_icon="bi-plus-lg" %}
+    (optional filter bar, wrapped in <div class="page-band-filters">)
+  </div></section>{% endblock %}
+Outside a band it still shows as a plain dark-on-light title.{% endcomment %}
+<div class="page-band-head">
+  <div class="page-band-title">
+    {% if icon %}<span class="page-hero-icon"><i class="bi {{ icon }}" aria-hidden="true"></i></span>{% endif %}
+    <div class="min-w-0">
+      <h1>{{ title }}</h1>
+      {% if subtitle %}<p>{{ subtitle }}</p>{% endif %}
+    </div>
+  </div>
+  {% if action_url %}<a class="btn page-band-action" href="{{ action_url }}">{% if action_icon %}<i class="bi {{ action_icon }}" aria-hidden="true"></i> {% endif %}{{ action_label }}</a>{% endif %}
 </div>

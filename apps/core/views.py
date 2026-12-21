@@ -22,7 +22,7 @@ from apps.core.charts import chart_ranges, local_dates, tile
 from apps.core.forms import SupportForm
 from apps.core.models import SupportRequest, SupportTopic
 from apps.core.ratelimit import rate_limit
-from apps.jobs.models import JobPosting
+from apps.jobs.models import JobPosting, JobType
 
 
 def home(request):
@@ -31,6 +31,7 @@ def home(request):
     return render(request, "core/home.html", {
         "latest_jobs": list(JobPosting.objects.visible().select_related("employer").order_by("-published_at")[:6]),
         "fairs": list(upcoming_fairs()[:3]),
+        "job_types": [{"value": value, "label": label} for value, label in JobType.choices],  # "Popular" search links
     })
 
 
@@ -46,42 +47,21 @@ def dashboard(request):
 
 
 def profile_checklist(profile):
-    """The six things that make a job seeker profile complete, and whether each is done.
+    """The four things a new job seeker sets up, whether each is done, and where to add it.
 
-    Profile completion = done items / 6. Education level, field of study and skills are also what the AI tools and
-    recommendations need; a resume is needed to apply quickly and to analyse it."""
+    Education level, field of study and skills are what the job recommendations and AI tools need (the same three that
+    JobSeekerProfile.is_complete checks); a resume is needed to apply quickly and to analyse it. City and experience
+    summary are optional and don't count. When all four are done the dashboard stops showing the setup panel."""
+    profile_url = reverse("accounts:profile")
     items = [
-        ("Education level", bool(profile.education_level)),
-        ("Field of study", bool(profile.field_of_study)),
-        ("Skills", bool(profile.get_skills_set())),
-        ("Resume (PDF)", profile.profile_resume is not None),
-        ("Location", bool(profile.location)),
-        ("Experience summary", bool(profile.experience_summary.strip())),
+        ("Education level", bool(profile.education_level), f"{profile_url}#id_education_level", "Add education level"),
+        ("Field of study", bool(profile.field_of_study), f"{profile_url}#id_field_of_study", "Add field of study"),
+        ("Skills", bool(profile.get_skills_set()), f"{profile_url}#id_skills", "Add skills"),
+        ("Resume (PDF)", profile.profile_resume is not None, f"{profile_url}#id_resume", "Upload resume (PDF)"),
     ]
-    done = sum(1 for _, ok in items if ok)
-    return {"items": items, "done": done, "total": len(items), "percent": round(100 * done / len(items))}
-
-
-def next_steps(profile, applications, registrations, checklist):
-    """At most three suggested next actions, most useful first, from the job seeker's real data."""
-    steps = []
-    unread = with_new_message_flag(applications).filter(has_new_message=True).select_related("job").first()
-    if unread:
-        steps.append(("bi-envelope-exclamation", f"Read the update on your application for {unread.job.title}",
-                      reverse("applications:history", args=[unread.id]), "Open application"))
-    if profile.profile_resume is None:
-        steps.append(("bi-file-earmark-arrow-up", "Upload your first resume (PDF, up to 5 MB)",
-                      reverse("accounts:profile"), "Upload resume"))
-    elif not profile.get_skills_set() or not profile.field_of_study:
-        steps.append(("bi-person-lines-fill", "Add your skills and field of study so we can recommend vacancies",
-                      reverse("accounts:profile"), "Complete profile"))
-    soon = next((r for r in registrations if r.days_left <= 14), None)
-    if soon:
-        steps.append(("bi-calendar-check", f"Prepare for {soon.fair.name} ({'today' if soon.days_left == 0 else f'in {soon.days_left} days'})",
-                      reverse("ai_tools:fair_prep", args=[soon.id]), "Prepare"))
-    if not applications.exists() and profile.profile_resume is not None:
-        steps.append(("bi-search", "Find a vacancy and send your first application", reverse("jobs:list"), "Find jobs"))
-    return steps[:3]
+    done = sum(1 for item in items if item[1])
+    return {"items": items, "done": done, "total": len(items), "percent": round(100 * done / len(items)),
+            "complete": done == len(items)}
 
 
 def jobseeker_dashboard(request):
@@ -92,11 +72,9 @@ def jobseeker_dashboard(request):
                          .filter(fair__status=FairStatus.PUBLISHED, fair__date__gte=today).order_by("fair__date")[:3])
     for registration in registrations:
         registration.days_left = (registration.fair.date - today).days  # for "Today", "Tomorrow", "In 5 days"
-    checklist = profile_checklist(profile)
     return render(request, "core/dashboard_jobseeker.html", {
         "profile": profile,
-        "checklist": checklist,
-        "next_steps": next_steps(profile, applications, registrations, checklist),
+        "checklist": profile_checklist(profile),
         "saved_count": profile.saved_jobs.count(),
         "status_counts": status_summary(applications),
         "recent_applications": with_new_message_flag(applications.select_related("job__employer"))
@@ -180,7 +158,7 @@ def info_page(template, **extra):
     def view(request):
         return render(request, f"core/pages/{template}.html", {"policy_updated": POLICY_UPDATED, **extra})
 
-    view.__name__ = template.replace("-", "_")
+    view.__name__ = template
     return view
 
 
@@ -190,8 +168,8 @@ accessibility = info_page("accessibility")
 privacy = info_page("privacy")
 terms = info_page("terms")
 cookies = info_page("cookies")
-ai_processing = info_page("ai-processing")
-for_employers = info_page("for-employers")
+ai_processing = info_page("ai_processing")
+for_employers = info_page("for_employers")
 
 
 @rate_limit("support", limit=5, period_seconds=60 * 60)

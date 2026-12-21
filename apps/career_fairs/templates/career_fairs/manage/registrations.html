@@ -1,15 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Registrations: {{ fair.name }}{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="page-band-crumbs"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fairs' %}">Career fairs</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fair' fair.id %}">{{ fair.name }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Registrations</li>
+    </ol></nav>
+    {% if total %}{% url 'career_fairs:export_registrations' fair.id as export_url %}{% endif %}
+    {% with total_text=total|stringformat:"d" %}{% include "includes/page_header.html" with icon="bi-person-check" title="Registered job seekers" subtitle="Total: "|add:total_text action_url=export_url action_label="Export CSV" action_icon="bi-download" %}{% endwith %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-<nav aria-label="breadcrumb"><ol class="breadcrumb">
-  <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fairs' %}">Career fairs</a></li>
-  <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fair' fair.id %}">{{ fair.name }}</a></li>
-  <li class="breadcrumb-item active" aria-current="page">Registrations</li>
-</ol></nav>
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div><h1 class="h4 mb-0">Registered job seekers</h1><div class="text-muted">Total: {{ total }}</div></div>
-  {% if total %}<a class="btn btn-outline-accent" href="{% url 'career_fairs:export_registrations' fair.id %}"><i class="bi bi-download" aria-hidden="true"></i> Export CSV</a>{% endif %}
-</div>
 <div class="card"><div class="table-responsive">
   <table class="table align-middle mb-0">
     <thead class="table-light"><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Institution</th><th scope="col">Field of study</th><th scope="col">Registered</th></tr></thead>

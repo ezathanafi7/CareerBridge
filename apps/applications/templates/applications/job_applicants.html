@@ -1,15 +1,19 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}Applicants: {{ job.title }}{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="page-band-crumbs"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'jobs:my_postings' %}">My job postings</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ job.title }}</li>
+    </ol></nav>
+    {% include "includes/page_header.html" with icon="bi-people" title="Applicants for "|add:job.title subtitle="Everyone who applied for this vacancy." %}
+    <div class="page-band-filters">{% url 'applications:job_applicants' job.id as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}</div>
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-<nav aria-label="breadcrumb"><ol class="breadcrumb">
-  <li class="breadcrumb-item"><a href="{% url 'jobs:my_postings' %}">My job postings</a></li>
-  <li class="breadcrumb-item active" aria-current="page">{{ job.title }}</li>
-</ol></nav>
-{% include "includes/page_header.html" with title="Applicants for "|add:job.title subtitle="Everyone who applied for this vacancy." %}
-
-{% url 'applications:job_applicants' job.id as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
-
 <div class="card"><div class="table-responsive">
   <table class="table align-middle list-table">
     <thead class="table-light"><tr>

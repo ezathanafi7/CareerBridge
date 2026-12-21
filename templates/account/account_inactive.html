@@ -1,14 +1,3 @@
-{% extends "base.html" %}
-{% block title %}Account deactivated{% endblock %}
-{% block content %}
-<div class="auth-wrap">
-  <div class="card auth-card">
-    <div class="card-body">
-      <h1 class="h3 mb-2">This account has been deactivated</h1>
-      <p>You can't sign in to this account with any method. If you think this is a mistake, please
-        <a href="{% url 'core:contact' %}">contact support</a>.</p>
-      <a class="btn btn-outline-accent w-100" href="{% url 'core:home' %}">Go to the home page</a>
-    </div>
-  </div>
-</div>
-{% endblock %}
+{% extends "accounts/account_inactive.html" %}
+{% comment %}django-allauth looks for this exact file name, so it stays here. The page itself is
+apps/accounts/templates/accounts/account_inactive.html.{% endcomment %}

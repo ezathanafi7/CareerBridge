@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}AI settings{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-sliders" title="AI settings" subtitle="Changes apply to new AI requests straight away." %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="AI settings" subtitle="Changes apply to new AI requests straight away." %}
 <div class="row g-4">
   <div class="col-lg-6">
     <form method="post" class="card card-body" novalidate>

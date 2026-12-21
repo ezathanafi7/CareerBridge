@@ -1,14 +1,20 @@
-{% load cb_tags %}
-<div class="card card-hover h-100">
-  <div class="card-body d-flex flex-column">
-    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-      <h3 class="h6 mb-0"><a class="stretched-link text-decoration-none" href="{% url 'career_fairs:detail' fair.id %}">{{ fair.name }}</a></h3>
-      {% status_badge fair.status_css fair.display_status %}
+{% load cb_tags %}{% comment %}One career fair in a list: a calendar-style date, name, status, time (Malaysia time), mode and venue.{% endcomment %}
+<article class="card card-hover h-100 fair-card">
+  <div class="card-body d-flex gap-3">
+    <div class="fair-date" aria-hidden="true">
+      <span class="fair-date-month">{{ fair.date|date:"M" }}</span>
+      <span class="fair-date-day">{{ fair.date|date:"j" }}</span>
+      <span class="fair-date-weekday">{{ fair.date|date:"D" }}</span>
     </div>
-    <div class="small text-muted mb-2">
-      <i class="bi bi-calendar-event" aria-hidden="true"></i> {{ fair.date|date:"D, j M Y" }}, {{ fair.start_time|time:"H:i" }}–{{ fair.end_time|time:"H:i" }} MYT<br>
-      <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ fair.mode }}{% if fair.venue %}: {{ fair.venue }}{% endif %}
+    <div class="min-w-0 flex-grow-1 d-flex flex-column">
+      <div class="mb-1">{% status_badge fair.status_css fair.display_status %}</div>
+      <h3 class="fair-card-title"><a class="stretched-link" href="{% url 'career_fairs:detail' fair.id %}">{{ fair.name }}</a></h3>
+      <ul class="fair-meta">
+        <li><i class="bi bi-calendar-event" aria-hidden="true"></i> {{ fair.date|date:"D, j M Y" }}</li>
+        <li><i class="bi bi-clock" aria-hidden="true"></i> {{ fair.start_time|time:"H:i" }}–{{ fair.end_time|time:"H:i" }} MYT</li>
+        <li><i class="bi {% if fair.mode == 'Virtual' %}bi-camera-video{% else %}bi-geo-alt{% endif %}" aria-hidden="true"></i> {{ fair.mode }}{% if fair.venue %}: {{ fair.venue }}{% endif %}</li>
+      </ul>
+      <p class="fair-card-text">{{ fair.description|truncatewords:18 }}</p>
     </div>
-    <p class="small mb-0">{{ fair.description|truncatewords:22 }}</p>
   </div>
-</div>
+</article>

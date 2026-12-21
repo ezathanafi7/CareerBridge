@@ -5,14 +5,14 @@ so nobody sees an action their role can't use. Every link is a named URL.{% endc
     <h2 class="visually-hidden" id="footer-title">Site information</h2>
     <div class="footer-grid">
       <section class="footer-about">
-        <img src="{{ logo_url }}" alt="CareerBridge" height="34" class="mb-3">
+        <img src="{{ logo_url }}" alt="CareerBridge" height="26">
         <p>Discover vacancies, meet employers at career fairs and get practical feedback on your resume. CareerBridge
           brings your job search and applications together in one place.</p>
       </section>
 
       <nav aria-labelledby="footer-seekers">
         <h3 class="footer-heading" id="footer-seekers">For Job Seekers</h3>
-        <ul>
+        <ul class="footer-links">
           <li><a href="{% url 'jobs:list' %}">Find Jobs</a></li>
           <li><a href="{% url 'jobs:companies' %}">Explore Companies</a></li>
           <li><a href="{% url 'career_fairs:list' %}">Career Fairs</a></li>
@@ -28,7 +28,7 @@ so nobody sees an action their role can't use. Every link is a named URL.{% endc
 
       <nav aria-labelledby="footer-employers">
         <h3 class="footer-heading" id="footer-employers">For Employers</h3>
-        <ul>
+        <ul class="footer-links">
           <li><a href="{% url 'core:for_employers' %}">Employer Overview</a></li>
           {% if user.is_employer %}
             <li><a href="{% url 'jobs:create' %}">Post a Job</a></li>
@@ -37,14 +37,14 @@ so nobody sees an action their role can't use. Every link is a named URL.{% endc
             <li><a href="{% url 'career_fairs:employer_open' %}">Join a Career Fair</a></li>
           {% elif not user.is_authenticated %}
             <li><a href="{% url 'accounts:login' %}?next={% url 'jobs:create' %}">Post a Job</a></li>
-            <li><a href="{% url 'accounts:register' %}">Create an employer account</a></li>
+            <li><a href="{% url 'accounts:register' %}?role=employer">Create an employer account</a></li>
           {% endif %}
         </ul>
       </nav>
 
       <nav aria-labelledby="footer-help">
         <h3 class="footer-heading" id="footer-help">Help and Information</h3>
-        <ul>
+        <ul class="footer-links">
           <li><a href="{% url 'core:about' %}">About CareerBridge</a></li>
           <li><a href="{% url 'core:help' %}">Help Centre</a></li>
           <li><a href="{% url 'core:contact' %}">Contact and Support</a></li>

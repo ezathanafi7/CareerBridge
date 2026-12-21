@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Account security{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-shield-lock" title="Account security" subtitle="How you sign in to CareerBridge, and your password." %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="Account security" subtitle="How you sign in to CareerBridge, and your password." %}
 <div class="row g-4">
   <div class="col-lg-7">
     <section class="card" aria-labelledby="methods-title">
@@ -17,7 +23,7 @@
         </li>
         {% for provider in providers %}
           <li class="list-group-item method-row">
-            <span class="method-icon">{% include "includes/provider_logo.html" with id=provider.id %}</span>
+            <span class="method-icon">{% include "accounts/auth/provider_logo.html" with id=provider.id %}</span>
             <div class="min-w-0">
               <div class="fw-semibold">{{ provider.name }}</div>
               <div class="small text-muted text-truncate">{% if provider.account %}Linked{% if provider.email %}: {{ provider.email }}{% endif %}{% else %}Not linked{% endif %}</div>
@@ -40,9 +46,9 @@
       </ul>
       <div class="card-body small text-muted border-top">
         {% if not social_installed %}
-          Google and Microsoft sign-in are not installed on this server.
+          Google sign-in is not installed on this server.
         {% elif not providers %}
-          Google and Microsoft sign-in are not set up on this server yet, so only email and password can be used.
+          Google sign-in is not set up on this server yet, so only email and password can be used.
         {% else %}
           Linking lets you sign in with that account as well as your current method. You can't remove your last sign-in method.
           {% if methods <= 1 %}<span id="last-method-note"> This is currently your only sign-in method.</span>{% endif %}

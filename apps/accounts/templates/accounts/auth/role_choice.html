@@ -1,0 +1,15 @@
+{% comment %}Job Seeker or Employer as two large choices with a short explanation. Nothing is chosen in advance.{% endcomment %}
+<fieldset class="mb-3" {% if field.errors %}aria-describedby="{{ field.auto_id }}_error"{% endif %}>
+  <legend class="form-label fs-6 mb-2">{{ field.label }} <span class="text-danger" aria-hidden="true">*</span></legend>
+  <div class="role-choice">
+    {% for choice in field %}
+      <label class="role-option" for="{{ choice.id_for_label }}">
+        {{ choice.tag }}
+        <i class="bi {% if choice.data.value == "employer" %}bi-buildings{% else %}bi-person-badge{% endif %} role-icon" aria-hidden="true"></i>
+        <span class="role-name">{{ choice.choice_label }}</span>
+        <span class="role-help">{% if choice.data.value == "employer" %}Post vacancies, review applicants and join career fairs.{% else %}Find vacancies, apply, track applications and register for career fairs.{% endif %}</span>
+      </label>
+    {% endfor %}
+  </div>
+  {% for error in field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}_error">{{ error }}</div>{% endfor %}
+</fieldset>

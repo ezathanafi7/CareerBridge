@@ -1,11 +1,15 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}Career fairs{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-calendar-event" title="Career fairs" subtitle="Fairs open for employers. Ask to join and tell job seekers what you offer." %}
+    <div class="page-band-filters">{% url 'career_fairs:employer_open' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}</div>
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="Career fairs" subtitle="Fairs open for employers. Ask to join and tell job seekers what you offer." %}
-
-{% url 'career_fairs:employer_open' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
-
 {# Three fairs per row on wide screens #}
 <div class="row g-3">
   {% for fair in fairs %}

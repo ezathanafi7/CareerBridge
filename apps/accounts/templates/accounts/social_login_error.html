@@ -1,0 +1,15 @@
+{% extends "accounts/auth/layout.html" %}
+{% block title %}Sign-in didn't work{% endblock %}
+{% block shell_class %}auth-shell-single{% endblock %}
+{% block aside_wrap %}{% endblock %}
+{% block auth %}
+<span class="auth-status-icon is-warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+<h1 class="auth-title">Sign-in didn't work</h1>
+<p>We couldn't complete the sign-in with {{ provider.name|default:"your provider" }}. This can happen when the sign-in
+  page was open for too long, was opened in another tab, or the provider is temporarily unavailable.</p>
+<ul class="auth-checklist">
+  <li>Try again from the sign-in page.</li>
+  <li>If it keeps failing, sign in with your email and password, or use “Forgot password?”.</li>
+</ul>
+<a class="btn btn-accent btn-auth w-100" href="{% url 'accounts:login' %}">Back to sign in</a>
+{% endblock %}

@@ -1,12 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Plan: {{ fair.name }}{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    <nav aria-label="breadcrumb" class="page-band-crumbs"><ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'ai_tools:fair_prep_list' %}">Career fair preparation</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ fair.name }}</li>
+    </ol></nav>
+    {% include "includes/page_header.html" with icon="bi-map" title="My plan for "|add:fair.name subtitle=fair.date|date:"l, j F Y" %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-<nav aria-label="breadcrumb"><ol class="breadcrumb">
-  <li class="breadcrumb-item"><a href="{% url 'ai_tools:fair_prep_list' %}">Career fair preparation</a></li>
-  <li class="breadcrumb-item active" aria-current="page">{{ fair.name }}</li>
-</ol></nav>
-{% include "includes/page_header.html" with title="My plan for "|add:fair.name subtitle=fair.date|date:"l, j F Y" %}
-
 {% if eligible %}
 <form method="post" class="card card-body mb-4">
   {% csrf_token %}

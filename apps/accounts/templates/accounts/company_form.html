@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Company profile{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-building" title="Company profile" subtitle="Job seekers see these details on your vacancies and at career fairs." %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="Company profile" subtitle="Job seekers see these details on your vacancies and at career fairs." %}
 <form method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
   {% include "includes/form_errors.html" %}

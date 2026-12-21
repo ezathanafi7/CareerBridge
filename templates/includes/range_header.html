@@ -1,14 +1,20 @@
-{% comment %}Page title with the "Viewing ..." note, and the time range buttons (All first, chosen by default).
+{% comment %}Dashboard banner (employer and admin), in the same style as the job seeker's welcome banner: today's date,
+the greeting, the "Viewing ..." note and the time range buttons (All first,
+chosen by default; dashboard_charts.js reads data-range and #range-viewing).
 Usage: {% include "includes/range_header.html" with title="..." subtitle="..." %}{% endcomment %}
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-  <div class="min-w-0">
-    <h1 class="mb-1">{{ title }}</h1>
-    <p class="text-muted mb-0">{{ subtitle }} <span class="range-viewing" id="range-viewing" aria-live="polite" aria-atomic="true">Viewing all time</span></p>
+<section class="welcome-banner dash-banner" aria-labelledby="dash-title">
+  <div class="welcome-text">
+    <p class="welcome-date">{% now "l, j F Y" %}</p>
+    <h1 id="dash-title">{{ title }}</h1>
+    <p class="welcome-lead">{{ subtitle }} <span class="range-viewing" id="range-viewing" aria-live="polite" aria-atomic="true">Viewing all time</span></p>
   </div>
-  <div class="range-seg" role="group" aria-label="Time range">
-    <button type="button" data-range="all" aria-pressed="true">All</button>
-    <button type="button" data-range="year" aria-pressed="false">1 year</button>
-    <button type="button" data-range="month" aria-pressed="false">1 month</button>
-    <button type="button" data-range="week" aria-pressed="false">1 week</button>
+  <div class="dash-banner-side">
+    {% if actions_template %}<div class="welcome-actions">{% include actions_template %}</div>{% endif %}
+    <div class="range-seg" role="group" aria-label="Time range">
+      <button type="button" data-range="all" aria-pressed="true">All</button>
+      <button type="button" data-range="year" aria-pressed="false">1 year</button>
+      <button type="button" data-range="month" aria-pressed="false">1 month</button>
+      <button type="button" data-range="week" aria-pressed="false">1 week</button>
+    </div>
   </div>
-</div>
+</section>

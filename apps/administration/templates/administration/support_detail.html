@@ -1,8 +1,14 @@
 {% extends "base.html" %}
 {% block title %}Support message{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    <a class="page-band-back" href="{% url 'administration:support' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Support messages</a>
+    {% include "includes/page_header.html" with icon="bi-envelope" title=item.get_topic_display subtitle="Support message from "|add:item.name %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-<p><a href="{% url 'administration:support' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Support messages</a></p>
-{% include "includes/page_header.html" with title=item.get_topic_display %}
 <div class="row g-4">
   <div class="col-lg-8">
     <div class="card"><div class="card-body">

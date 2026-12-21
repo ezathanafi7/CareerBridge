@@ -1,7 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Apply: {{ job.title }}{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-send" title="Apply for "|add:job.title subtitle=job.employer.company_name %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="Apply for "|add:job.title subtitle=job.employer.company_name %}
 <div class="row g-4">
   <div class="col-lg-7">
     <form method="post" enctype="multipart/form-data" class="card card-body" novalidate>

@@ -50,7 +50,7 @@ rules on your laptop, and each result says it came from the offline provider.
 **Forgot password on a laptop:** the reset email is printed in the terminal where `runserver` is running.
 Copy the link from there.
 
-**Google and Microsoft sign-in** are optional: the buttons appear only when their keys are in `.env`.
+**Google sign-in** is shown as a greyed-out button until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are in `.env`. Microsoft sign-in is also supported but its button only appears once its keys are added.
 Step-by-step setup is in `SETUP_GUIDE.md`.
 
 ---
@@ -69,7 +69,7 @@ Every app has the same layout, so you always know where to look:
 | `urls.py` | Web addresses of the app's pages |
 | `templates/<app>/` | HTML pages of the app |
 | `admin.py` | Django admin screens (developers only, at `/django-admin/`) |
-| `tests.py` | Automated tests |
+| `tests.py`, `test_*.py` | Automated tests (`python manage.py test` runs them all) |
 
 ```
 job-portal/
@@ -91,9 +91,26 @@ job-portal/
 │   ├── career_fairs/       Module 4  Career Fair Management      /career-fairs/
 │   ├── ai_tools/           Module 5  AI Resume and Career Tools  /ai/
 │   └── administration/     Module 6  Administration              /administration/
-├── templates/              Shared layout: base.html, navigation, form includes, error pages
+├── templates/              Shared layout only: base.html, error pages, includes/ (navigation, footer, form parts)
+│   ├── account/            ┐ file names required by django-allauth; each file is one line pointing to the
+│   └── socialaccount/      ┘ real page in apps/accounts/templates/accounts/
 └── static/                 CSS, JavaScript and the CareerBridge logo
 ```
+
+### How a request flows (MVT)
+
+Every page follows the same path: **URL → View → Model → Template**. Example, a job seeker saving a vacancy:
+
+```
+POST /jobs/12/save/
+config/urls.py      "jobs/"           -> apps/jobs/urls.py
+apps/jobs/urls.py   "<int:id>/save/"  -> views.toggle_saved              (URL)
+apps/jobs/views.py  toggle_saved()    checks the role, saves or removes  (View)
+apps/jobs/models.py SavedJob          the saved_job table                (Model)
+apps/jobs/templates/jobs/_save_button.html  the button the user sees     (Template)
+```
+
+Template file names starting with `_` (for example `_job_card.html`) are small parts included in other pages.
 
 ### Where each feature lives
 
@@ -119,11 +136,13 @@ job-portal/
 | F20 Manage Users | administration | `views.py` (user_list, user_detail, set_active, delete_user) |
 | F21 Moderate Job Postings | administration | `views.py` (posting_list, posting_detail, restore) |
 | F22 Configure AI Settings | administration | `views.py` (ai_settings), `services.py` (save_ai_settings) |
-| F01/F02 extensions: Google and Microsoft sign-in | accounts | `social.py` (rules and "One more step" form), `config/urls.py` (`/auth/`) |
-| F02 extensions: forgot password, Account security | accounts | `views.py` (password_reset..., account_security, confirm_identity, unlink_provider), `security.py` |
-| Saved jobs (beyond F01-F22) | jobs | `models.py` (SavedJob), `views.py` (toggle_saved, saved_jobs) |
-| Help, support and policy pages (beyond F01-F22) | core | `views.py` (info pages, contact), `models.py` (SupportRequest), `templates/core/pages/` |
-| Support messages for the Admin | administration | `views.py` (support_list, support_detail) |
+| F01/F02 extensions: Google sign-in (Microsoft optional) | accounts | `social.py` (rules and "One more step" form), `config/urls.py` (`/auth/`), templates `accounts/social_*.html` |
+| F02 extensions: forgot password, Account security | accounts | `views.py` (password_reset..., account_security, confirm_identity, unlink_provider), `security.py`, templates `accounts/password_reset_*.html`, `accounts/security.html` |
+| Look of the sign-in, register and reset pages | accounts | `templates/accounts/auth/` (layout, side panel, Google button, role cards) |
+| F23 Save Jobs (beyond F01-F22) | jobs | `models.py` (SavedJob), `views.py` (toggle_saved, saved_jobs), templates `jobs/saved_jobs.html`, `jobs/_save_button.html` |
+| F24 Help, support and policy pages (beyond F01-F22) | core | `views.py` (info pages, contact), `models.py` (SupportRequest), `templates/core/pages/` |
+| F24 Support messages for the Admin | administration | `views.py` (support_list, support_detail) |
+| Footer and navigation (every page) | – | `templates/includes/footer.html`, `templates/includes/nav_links.html` |
 
 ### apps/core (shared)
 
@@ -138,7 +157,7 @@ job-portal/
 | `choices.py` | Field of study list shared by profiles, vacancies and fairs |
 | `pagination.py`, `ratelimit.py` | Page numbers for long lists; rate limits (sign-up, password reset, support form) |
 | `mail.py` | Sends email through Brevo's HTTPS API (Render's free plan blocks SMTP) |
-| `context_processors.py` | Sign-in options, support contact and new support messages for every page |
+| `context_processors.py` | Google button state, support contact and new support messages for every page |
 | `models.py` | Support messages (Contact and Support, Report a concern) |
 | `templatetags/cb_tags.py` | `status_badge`, `score_colour` and `query_with` for templates |
 | `management/commands/seed_demo.py` | `python manage.py seed_demo` |
@@ -172,4 +191,4 @@ job-portal/
 * Let the web server serve only `/static/` and `/media/logos/`. Do not serve `/media/resumes/`.
 * Set `EMAIL_BACKEND`, `DEFAULT_FROM_EMAIL` and `SITE_URL` so password reset emails are delivered (see `.env.example`).
   Without them the live site sends no email at all (it never prints reset links into the logs).
-* For Google and Microsoft sign-in, add the live callback URLs to each provider (see `SETUP_GUIDE.md`).
+* For Google sign-in, add the live callback URL in the Google console (see `SETUP_GUIDE.md`).

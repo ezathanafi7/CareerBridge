@@ -33,6 +33,16 @@ class RegisterForm(StyledFormMixin, BaseUserCreationForm):
         fields = ("email", "full_name", "role")
         labels = {"full_name": "Full name"}
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Shorter wording on the page only: the password validators themselves are unchanged.
+        self.fields["password1"].help_text = ("At least 8 characters. Avoid common passwords, numbers only, "
+                                              "or anything close to your name or email.")
+        self.fields["password2"].label = "Confirm password"
+        self.fields["password2"].help_text = ""
+        self.fields["password2"].widget.attrs.pop("aria-describedby", None)
+        self._describe_fields()
+
     def clean_email(self):
         return UserManager.normalize_email(self.cleaned_data["email"])
 
@@ -143,7 +153,9 @@ class JobSeekerProfileForm(StyledFormMixin, forms.ModelForm):
         model = JobSeekerProfile
         fields = ["full_name", "phone", "location", "education_level", "institution", "field_of_study",
                   "skills", "experience_summary", "linkedin_url"]
-        labels = {"linkedin_url": "LinkedIn profile (optional)", "experience_summary": "Experience summary"}
+        labels = {"linkedin_url": "LinkedIn profile (optional)", "experience_summary": "Experience summary (optional)",
+                  "location": "City / area (optional)"}
+        help_texts = {"location": "For example, Shah Alam, Selangor. A full home address isn't needed."}
         widgets = {"experience_summary": forms.Textarea(attrs={"rows": 5})}
 
     def __init__(self, *args, **kwargs):
@@ -176,7 +188,7 @@ class CompanyForm(StyledFormMixin, forms.ModelForm):
     class Meta:
         model = Company
         fields = ["company_name", "industry", "description", "contact_email", "phone", "website", "location", "logo"]
-        labels = {"logo": "Company logo (optional, JPG or PNG, max 2 MB)", "location": "Location / address"}
+        labels = {"logo": "Company logo (optional, JPG or PNG, max 2 MB)", "location": "Address"}
         widgets = {
             "description": forms.Textarea(attrs={"rows": 5}),
             "logo": forms.ClearableFileInput(attrs={"accept": "image/png,image/jpeg"}),

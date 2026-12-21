@@ -1,0 +1,24 @@
+{% extends "accounts/auth/layout.html" %}
+{% block title %}One more step{% endblock %}
+{% block aside %}{% include "accounts/auth/aside_register.html" %}{% endblock %}
+{% block inner_class %}auth-panel-wide{% endblock %}
+{% block aside_class %}auth-aside-top{% endblock %}
+{% block auth %}
+<h1 class="auth-title">One more step</h1>
+<p class="auth-subtitle">You signed in with {{ account.get_provider.name }}. Tell us who you are on CareerBridge
+  to finish creating your account. Nothing is saved until you select <strong>Create account</strong>.</p>
+<form method="post" action="{% url 'socialaccount_signup' %}" novalidate data-once>
+  {% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  {% include "includes/field.html" with field=form.email %}
+  {% include "includes/field.html" with field=form.full_name %}
+  {% include "accounts/auth/role_choice.html" with field=form.role %}
+  <div id="company-name-field">{% include "includes/field.html" with field=form.company_name %}</div>
+  {{ redirect_field }}
+  <p class="auth-fineprint mt-0 mb-3">By creating an account you agree to the <a href="{% url 'core:terms' %}">Terms of Use</a>
+    and confirm you have read the <a href="{% url 'core:privacy' %}">Privacy Notice</a>. CareerBridge only receives
+    your name, email address and a {{ account.get_provider.name }} account ID; it can't read your email, files or contacts.</p>
+  <button type="submit" class="btn btn-accent btn-auth w-100" data-loading-text="Creating account…">Create account</button>
+</form>
+<p class="auth-fineprint text-center"><a href="{% url 'accounts:login' %}">Cancel and go back to sign in</a></p>
+{% endblock %}

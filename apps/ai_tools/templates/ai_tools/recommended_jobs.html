@@ -1,9 +1,14 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}Recommended jobs{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-stars" title="Recommended jobs" subtitle="Open vacancies ranked by how well they match your skills, resume and field of study." %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
-{% include "includes/page_header.html" with title="Recommended jobs" subtitle="Open vacancies ranked by how well they match your skills, resume and field of study." %}
-
 {% if needs_profile %}
   <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
     <span>Add your skills or upload a text-based resume to your profile first, so we can recommend jobs.</span>

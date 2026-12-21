@@ -4,11 +4,11 @@
   {% csrf_token %}
   <input type="hidden" name="next" value="{{ request.get_full_path }}">
   {% if saved %}
-    <button type="submit" class="btn btn-sm btn-save is-saved" aria-pressed="true" aria-label="Saved: remove {{ job.title }} from saved jobs">
-      <i class="bi bi-bookmark-fill" aria-hidden="true"></i><span class="btn-save-text">Saved</span></button>
+    <button type="submit" class="btn btn-sm btn-save is-saved{% if icon_only %} btn-save-icon{% endif %}" aria-pressed="true" aria-label="Saved: remove {{ job.title }} from saved jobs" title="Saved">
+      <i class="bi bi-bookmark-fill" aria-hidden="true"></i><span class="btn-save-text{% if icon_only %} visually-hidden{% endif %}">Saved</span></button>
   {% else %}
-    <button type="submit" class="btn btn-sm btn-save" aria-pressed="false" aria-label="Save {{ job.title }}">
-      <i class="bi bi-bookmark" aria-hidden="true"></i><span class="btn-save-text">Save job</span></button>
+    <button type="submit" class="btn btn-sm btn-save{% if icon_only %} btn-save-icon{% endif %}" aria-pressed="false" aria-label="Save {{ job.title }}" title="Save job">
+      <i class="bi bi-bookmark" aria-hidden="true"></i><span class="btn-save-text{% if icon_only %} visually-hidden{% endif %}">Save job</span></button>
   {% endif %}
 </form>
 {% endif %}
