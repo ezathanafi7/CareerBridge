@@ -39,7 +39,7 @@ INSTALLED_APPS = [
     "axes",
 ]
 
-# Google and Microsoft sign-in use django-allauth (only its "socialaccount" part: CareerBridge keeps its own
+# Google sign-in uses django-allauth (only its "socialaccount" part: CareerBridge keeps its own
 # email/password login and registration pages). If the package is missing, the site still runs without those buttons.
 SOCIAL_LOGIN_INSTALLED = find_spec("allauth") is not None
 if SOCIAL_LOGIN_INSTALLED:
@@ -48,7 +48,6 @@ if SOCIAL_LOGIN_INSTALLED:
         "allauth.account",
         "allauth.socialaccount",
         "allauth.socialaccount.providers.google",
-        "allauth.socialaccount.providers.microsoft",
     ]
 
 INSTALLED_APPS += [
@@ -143,15 +142,10 @@ SESSION_SAVE_EVERY_REQUEST = True
 RECENT_AUTH_SECONDS = 15 * 60
 
 # ---------------------------------------------------------------------------
-# Google and Microsoft sign-in (django-allauth). Each button only appears when its keys are set in .env.
+# Google sign-in (django-allauth). The button is greyed out until its keys are set in .env.
 # ---------------------------------------------------------------------------
 GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
 GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
-MICROSOFT_CLIENT_ID = env("MICROSOFT_CLIENT_ID", default="")
-MICROSOFT_CLIENT_SECRET = env("MICROSOFT_CLIENT_SECRET", default="")
-# "common" = personal Microsoft accounts and work/school accounts; "organizations" = work/school only;
-# "consumers" = personal only; or a tenant ID to allow one organisation (e.g. a university) only.
-MICROSOFT_TENANT = env("MICROSOFT_TENANT", default="common")
 
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
@@ -159,14 +153,6 @@ SOCIALACCOUNT_PROVIDERS = {
         if GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET else [],
         "SCOPE": ["openid", "profile", "email"],          # identity only: no Gmail, contacts, calendar or Drive
         "AUTH_PARAMS": {"access_type": "online", "prompt": "select_account"},
-        "OAUTH_PKCE_ENABLED": True,
-    },
-    "microsoft": {
-        "APPS": [{"client_id": MICROSOFT_CLIENT_ID, "secret": MICROSOFT_CLIENT_SECRET,
-                  "settings": {"tenant": MICROSOFT_TENANT}}]
-        if MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET else [],
-        "SCOPE": ["User.Read"],                            # sign-in and basic profile only: no mail, files or calendar
-        "AUTH_PARAMS": {"prompt": "select_account"},
         "OAUTH_PKCE_ENABLED": True,
     },
 }

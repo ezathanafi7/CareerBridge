@@ -3,7 +3,7 @@
 Job Portal and Career Fair Management System featuring an AI Resume Analysis and Evaluation
 (UniKL MIIT Final Year Project).
 
-Built with Django 5.2, Bootstrap 5 and the Google Gemini API. It uses SQLite. Python 3.11 or newer.
+Built with Django 5.2, Bootstrap 5 and the Google Gemini API. It uses SQLite on a developer laptop and PostgreSQL on the live site (set DATABASE_URL). Python 3.11 or newer.
 
 ---
 
@@ -50,7 +50,7 @@ rules on your laptop, and each result says it came from the offline provider.
 **Forgot password on a laptop:** the reset email is printed in the terminal where `runserver` is running.
 Copy the link from there.
 
-**Google sign-in** is shown as a greyed-out button until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are in `.env`. Microsoft sign-in is also supported but its button only appears once its keys are added.
+**Google sign-in** is shown as a greyed-out button until `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are in `.env`.
 Step-by-step setup is in `SETUP_GUIDE.md`.
 
 ---
@@ -136,13 +136,17 @@ Template file names starting with `_` (for example `_job_card.html`) are small p
 | F20 Manage Users | administration | `views.py` (user_list, user_detail, set_active, delete_user) |
 | F21 Moderate Job Postings | administration | `views.py` (posting_list, posting_detail, restore) |
 | F22 Configure AI Settings | administration | `views.py` (ai_settings), `services.py` (save_ai_settings) |
-| F01/F02 extensions: Google sign-in (Microsoft optional) | accounts | `social.py` (rules and "One more step" form), `config/urls.py` (`/auth/`), templates `accounts/social_*.html` |
+| F01/F02 extensions: Google sign-in | accounts | `social.py` (rules and "One more step" form), `config/urls.py` (`/auth/`), templates `accounts/social_*.html` |
 | F02 extensions: forgot password, Account security | accounts | `views.py` (password_reset..., account_security, confirm_identity, unlink_provider), `security.py`, templates `accounts/password_reset_*.html`, `accounts/security.html` |
 | Look of the sign-in, register and reset pages | accounts | `templates/accounts/auth/` (layout, side panel, Google button, role cards) |
 | F23 Save Jobs (beyond F01-F22) | jobs | `models.py` (SavedJob), `views.py` (toggle_saved, saved_jobs), templates `jobs/saved_jobs.html`, `jobs/_save_button.html` |
 | F24 Help, support and policy pages (beyond F01-F22) | core | `views.py` (info pages, contact), `models.py` (SupportRequest), `templates/core/pages/` |
 | F24 Support messages for the Admin | administration | `views.py` (support_list, support_detail) |
-| Footer and navigation (every page) | – | `templates/includes/footer.html`, `templates/includes/nav_links.html` |
+| Home page (search, job type links, recent vacancies, upcoming fairs) | core | `views.py` (home), `templates/core/home.html` |
+| Job seeker and employer dashboards (set-up panel, needs attention, charts) | core | `views.py` (jobseeker_dashboard, profile_checklist, employer_dashboard), `templates/core/dashboard_*.html` |
+| Page band on list and form pages (all roles) | – | `templates/includes/page_header.html` |
+| Dashboard welcome banner with time range (employer, Admin) | – | `templates/includes/range_header.html` |
+| Footer and navigation (every page except the sign-in pages) | – | `templates/includes/footer.html`, `templates/includes/nav_links.html` |
 
 ### apps/core (shared)
 

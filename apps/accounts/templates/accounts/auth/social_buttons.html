@@ -1,5 +1,5 @@
-{% comment %}"Continue with Google / Microsoft" buttons. Each available provider is its own small POST form (with a CSRF
-token), so the provider sign-in can't be started by another website. A provider without keys in .env (or without the
+{% comment %}"Continue with Google" button. The available provider is its own small POST form (with a CSRF
+token), so the provider sign-in can't be started by another website. Google without keys in .env (or without the
 django-allauth package) is shown as a disabled button with a short explanation, never as a working-looking link.
 Usage: {% include "accounts/auth/social_buttons.html" with next=request.GET.next %}{% endcomment %}
 {% if social_options %}

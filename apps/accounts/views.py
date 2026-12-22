@@ -140,7 +140,7 @@ password_reset_complete = auth_views.PasswordResetCompleteView.as_view(
     template_name="accounts/password_reset_complete.html")
 
 
-# ---- Account security: sign-in methods, change or add a password, link or unlink Google and Microsoft ----
+# ---- Account security: sign-in methods, change or add a password, link or unlink Google ----
 
 @login_required
 def account_security(request):
@@ -189,7 +189,7 @@ def account_security(request):
 @login_required
 def confirm_identity(request):
     """'Confirm it's you' before a sensitive change. Password accounts type their password;
-    Google or Microsoft accounts sign in with their provider again."""
+    Google accounts sign in with their provider again."""
     next_url = request.GET.get("next", "")
     if not (next_url.startswith("/") and not next_url.startswith("//")):
         next_url = reverse("accounts:security")
@@ -221,5 +221,5 @@ def unlink_provider(request, provider):
 
 
 def account_inactive(request):
-    """Shown when a deactivated account tries to sign in with Google or Microsoft (REQ_F010)."""
+    """Shown when a deactivated account tries to sign in with Google (REQ_F010)."""
     return render(request, "account/account_inactive.html", status=403)

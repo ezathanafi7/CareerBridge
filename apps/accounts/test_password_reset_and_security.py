@@ -172,7 +172,6 @@ class AccountSecurityTests(TestCase):
         for name in ("accounts:login", "accounts:register"):
             response = self.client.get(reverse(name))
             self.assertContains(response, "Continue with Google")
-            self.assertNotContains(response, "Continue with Microsoft")  # hidden until its keys are added
             self.assertContains(response, 'disabled aria-describedby="social-unavailable"', count=1)
             self.assertContains(response, "available yet. Please use your email and password.")
             self.assertNotContains(response, 'name="process"')

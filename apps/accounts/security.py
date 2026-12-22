@@ -1,6 +1,6 @@
 """Account security helpers: 'recently signed in' checks and the list of sign-in methods.
 
-A sensitive change (adding a password, linking or unlinking Google or Microsoft) is only allowed within
+A sensitive change (adding a password, linking or unlinking Google) is only allowed within
 RECENT_AUTH_SECONDS of signing in or confirming the password, so someone using a computer that was left
 signed in can't take over the account.
 """
@@ -17,10 +17,8 @@ from django.utils.http import urlencode
 AUTH_TIME_KEY = "auth_time"
 
 PROVIDERS = [  # shown in this order on the sign-in pages and Account security
-    # show_when_off: show a greyed-out button while the keys are missing. CareerBridge uses Google; Microsoft stays
-    # supported in the code but its button only appears once MICROSOFT_CLIENT_ID and its secret are in .env.
+    # show_when_off: show a greyed-out button while the keys are missing. CareerBridge uses Google only.
     {"id": "google", "name": "Google", "setting": "GOOGLE_CLIENT_ID", "show_when_off": True},
-    {"id": "microsoft", "name": "Microsoft", "setting": "MICROSOFT_CLIENT_ID", "show_when_off": False},
 ]
 
 
@@ -52,7 +50,7 @@ def recent_auth_required(view_func):
 
 
 def configured_providers():
-    """Google and Microsoft, but only the ones that are installed and have keys in .env."""
+    """Google, but only the ones that are installed and have keys in .env."""
     if not settings.SOCIAL_LOGIN_INSTALLED:
         return []
     available = []
@@ -77,7 +75,7 @@ def provider_options():
 
 
 def linked_accounts(user):
-    """The Google/Microsoft accounts linked to this user: {provider id: SocialAccount}."""
+    """The Google account linked to this user: {provider id: SocialAccount}."""
     if not settings.SOCIAL_LOGIN_INSTALLED:
         return {}
     from allauth.socialaccount.models import SocialAccount

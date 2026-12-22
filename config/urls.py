@@ -30,7 +30,7 @@ if settings.SOCIAL_LOGIN_INSTALLED:
         path("auth/inactive/", account_inactive),
         path("auth/3rdparty/", own_page("accounts:security")),
         re_path(r"^auth/(password|email|reauthenticate|confirm-email|login/code|phone)/", own_page("accounts:security")),
-        # What remains: /auth/google/..., /auth/microsoft/..., and /auth/3rdparty/signup|login/cancelled|login/error/
+        # What remains: /auth/google/... and /auth/3rdparty/signup|login/cancelled|login/error/
         path("auth/", include("allauth.urls")),
     ]
 

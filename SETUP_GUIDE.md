@@ -5,7 +5,7 @@ Commands are for **PowerShell** in VS Code (Terminal > New Terminal), run in the
 
 ## 1. Install
 
-You need **Python 3.11 or newer** (Google and Microsoft sign-in need it). Check with:
+You need **Python 3.11 or newer** (Google sign-in needs it). Check with:
 
 ```
 python --version
@@ -17,7 +17,7 @@ Install the packages (again after every update of `requirements.txt`):
 python -m pip install -r requirements.txt
 ```
 
-This installs Django 5.2, django-allauth 65.23.2 (Google and Microsoft sign-in), django-axes, pypdf, ReportLab,
+This installs Django 5.2, django-allauth 65.23.2 (Google sign-in), django-axes, pypdf, ReportLab,
 Pillow, Gunicorn and WhiteNoise.
 
 ## 2. Settings (.env)
@@ -44,8 +44,8 @@ python manage.py seed_demo
 python manage.py add_demo_fairs
 ```
 
-`migrate` also creates the new tables of this version (saved jobs, support messages, and the Google/Microsoft
-sign-in tables from django-allauth). `seed_demo` and `add_demo_fairs` only add sample data; skip them if your database
+`migrate` creates all the tables (including saved jobs, support messages and the Google sign-in tables from
+django-allauth). `seed_demo` and `add_demo_fairs` only add sample data; skip them if your database
 already has your own data. Demo accounts (password `Demo@12345`): admin@demo.test, aina@demo.test,
 haziq@demo.test, techverse@demo.test, greenleaf@demo.test.
 
@@ -55,8 +55,8 @@ haziq@demo.test, techverse@demo.test, greenleaf@demo.test.
 python manage.py runserver
 ```
 
-Open **http://localhost:8000** (use `localhost`, not `127.0.0.1`, if you test Microsoft sign-in: Microsoft only
-accepts `http://localhost` callback addresses).
+Open **http://localhost:8000** (use `localhost`, not `127.0.0.1`, when you test Google sign-in, so that it matches the
+callback address you registered).
 
 ### Offline mode (no Gemini key or no internet)
 
@@ -89,38 +89,12 @@ Until both Google values are in `.env`, the button is shown greyed out with a sh
    ```
 6. Restart `runserver`. Changes in the Google console can take a few minutes to apply.
 
-## 6. Sign in with Microsoft (optional)
-
-Before you start: Microsoft needs a directory (tenant) to hold the app registration. A personal Outlook/Hotmail
-account gets one by creating a free Azure account (https://azure.microsoft.com/free). A UniKL student account may not
-be allowed to register apps; if *New registration* is greyed out, use a personal account instead.
-
-1. Open the Microsoft Entra admin centre (https://entra.microsoft.com) > **App registrations** > **New registration**.
-   Name *CareerBridge*.
-2. **Supported account types**: choose *Accounts in any organizational directory and personal Microsoft accounts* to
-   allow both kinds. (To allow only one university or company, choose *this organizational directory only* and put
-   its *Directory (tenant) ID* in `MICROSOFT_TENANT`.)
-3. **Redirect URI**: platform *Web*, `http://localhost:8000/auth/microsoft/login/callback/`. After creating, open
-   **Authentication** and also add your live address, e.g.
-   `https://careerbridge-lj68.onrender.com/auth/microsoft/login/callback/`.
-4. **Certificates & secrets > New client secret**. Copy its **Value** (shown once).
-5. **API permissions**: keep only *Microsoft Graph > User.Read (delegated)*. CareerBridge doesn't read mail, files or
-   calendars.
-6. In `.env`:
-   ```
-   MICROSOFT_CLIENT_ID=<Application (client) ID from Overview>
-   MICROSOFT_CLIENT_SECRET=<the secret Value>
-   MICROSOFT_TENANT=common
-   ```
-   `common` allows personal and work/school accounts, `organizations` work/school only, `consumers` personal only.
-7. Restart `runserver` and open the site at `http://localhost:8000`.
-
-**How sign-in behaves:** a first-time Google or Microsoft user gets a "One more step" page to choose Job Seeker or
+**How sign-in behaves:** a first-time Google user gets a "One more step" page to choose Job Seeker or
 Employer; nothing is saved until they confirm. If the email already belongs to a CareerBridge account, they are asked
-to sign in with their password first and link the provider under *Account security*. Admin accounts can only use
+to sign in with their password first and link Google under *Account security*. Admin accounts can only use
 email and password. Deactivated accounts are blocked with every method.
 
-## 7. Email on the live site (password reset)
+## 6. Email on the live site (password reset)
 
 The live site never prints emails into its logs; without these settings it sends no email at all.
 
@@ -143,14 +117,17 @@ The live site never prints emails into its logs; without these settings it sends
 Optional: `SUPPORT_EMAIL` receives a copy of every Contact and Support message (they are always saved for the Admin
 under **Support** in any case).
 
-## 8. Render deployment checklist
+## 7. Render deployment checklist
 
-1. Add the new environment variables above (only the ones you use).
-2. Make sure the build or start command runs `python manage.py migrate` (new tables in this version) and
+1. Add the environment variables above (only the ones you use).
+2. Create a PostgreSQL database (for example on Neon or Render) and add its connection string to Render as
+   `DATABASE_URL`, for example `postgresql://user:password@host/dbname?sslmode=require`. Without it the live site
+   falls back to SQLite, and the data is lost each time Render redeploys. Never commit this value.
+3. Make sure the build or start command runs `python manage.py migrate` and
    `python manage.py collectstatic --noinput`.
-3. Add the live callback URLs to Google and Microsoft (sections 5 and 6).
+4. Add the live callback URL to Google (section 5).
 
-## 9. Tests and checks
+## 8. Tests and checks
 
 ```
 python manage.py check
@@ -158,5 +135,5 @@ python manage.py makemigrations --check --dry-run
 python manage.py test
 ```
 
-Expected: no issues, "No changes detected", and all tests OK. The Google/Microsoft rule tests run only when
+Expected: no issues, "No changes detected", and all tests OK. The Google sign-in rule tests run only when
 django-allauth is installed.

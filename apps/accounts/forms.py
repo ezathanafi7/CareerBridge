@@ -73,7 +73,7 @@ RESET_EMAILS_PER_HOUR = 3
 class PasswordResetRequestForm(StyledFormMixin, PasswordResetForm):
     """Forgot password: sends a one-time link (F02 extension).
 
-    Django's form already skips deactivated accounts and accounts without a password (Google or Microsoft only),
+    Django's form already skips deactivated accounts and accounts without a password (Google only),
     and the page shows the same message whatever happens, so nobody can find out which emails have accounts.
     """
 
@@ -107,7 +107,7 @@ class PasswordResetRequestForm(StyledFormMixin, PasswordResetForm):
 
 
 class NewPasswordForm(StyledFormMixin, SetPasswordForm):
-    """Choose a new password (reset link) or add a first password (Google or Microsoft account)."""
+    """Choose a new password (reset link) or add a first password (Google account)."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -1,7 +1,7 @@
-"""Google and Microsoft sign-in (F01 and F02 extensions), built on django-allauth.
+"""Google sign-in (F01 and F02 extensions), built on django-allauth.
 
 CareerBridge keeps its own email/password pages. django-allauth only handles the provider part:
-the redirect to Google or Microsoft, checking their answer (state, PKCE, ID token) and remembering which
+the redirect to Google, checking their answer (state, PKCE, ID token) and remembering which
 provider account belongs to which CareerBridge user (SocialAccount). The rules below decide what happens next:
 
 * A new person must choose Job Seeker or Employer on "One more step" before any account exists.
@@ -75,7 +75,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
 
         if request.user.is_authenticated:  # linking a provider from Account security
             if request.user.is_portal_admin:
-                stop(request, "Admin accounts cannot link Google or Microsoft sign-in.", to="accounts:security")
+                stop(request, "Admin accounts cannot link Google sign-in.", to="accounts:security")
             return
 
         email, verified = provider_email(sociallogin)
@@ -118,7 +118,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
 
 
 class SocialSignupForm(StyledFormMixin, AllauthSocialSignupForm):
-    """'One more step' after the first Google or Microsoft sign-in: name, role and (employers) company name."""
+    """'One more step' after the first Google sign-in: name, role and (employers) company name."""
 
     full_name = forms.CharField(max_length=100, label="Full name")
     role = forms.ChoiceField(

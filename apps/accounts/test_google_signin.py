@@ -1,7 +1,7 @@
-"""Tests for Google and Microsoft sign-in rules (F01/F02 extensions).
+"""Tests for Google sign-in rules (F01/F02 extensions).
 
 They need django-allauth (pip install -r requirements.txt) and are skipped when it is missing. They check
-CareerBridge's own rules with stand-in provider answers: no real Google or Microsoft account is contacted.
+CareerBridge's own rules with stand-in provider answers: no real Google account is contacted.
 """
 from types import SimpleNamespace
 from unittest import skipUnless
@@ -85,8 +85,6 @@ class ProviderSignInRuleTests(TestCase):
         response = self.client.get(reverse("accounts:login"))
         self.assertContains(response, "Continue with Google")
         self.assertContains(response, f'action="{reverse("google_login")}"')
-        self.assertNotContains(response, f'action="{reverse("microsoft_login")}"')  # no keys: shown disabled only
-        self.assertContains(response, 'disabled aria-describedby="social-unavailable"', count=1)
 
     def test_allauth_own_password_pages_send_people_to_careerbridge_pages(self):
         self.assertRedirects(self.client.get("/auth/login/"), reverse("accounts:login"), fetch_redirect_response=False)
