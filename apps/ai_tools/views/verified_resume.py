@@ -2,19 +2,20 @@
 from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.text import slugify
 from django.views.decorators.http import require_POST
 
 from apps.accounts.services import get_jobseeker_profile
 from apps.core.decorators import jobseeker_required
-from apps.core.pdf import build_resume_pdf
+from apps.core.pdf import build_resume_pdf, is_resume_heading
 
 from ..forms import VerifiedResumeEditForm
 from ..models import ResumeAnalysis, VerifiedResume
 from ..services.providers import AIUnavailable
 from ..services.resume_analysis import can_offer_verified_resume
-from ..services.verified_resume import (compare_lines, generate_verified_resume, rescore, resolve_flag,
-                                        update_content)
+from ..services.verified_resume import (compare_lines, find_lost_lines, generate_verified_resume, rescore,
+                                        resolve_flag, update_content)
 from . import ai_settings, feature_disabled
 
 
@@ -40,17 +41,31 @@ def generate(request, analysis_id):
     except AIUnavailable as error:
         messages.error(request, str(error))
         return redirect("ai_tools:analysis_detail", id=analysis.id)
+    lost = find_lost_lines(verified.original_text, verified.content)
+    if lost:
+        shown = "; ".join(lost[:6]) + (f"; and {len(lost) - 6} more" if len(lost) > 6 else "")
+        messages.warning(request, f"These parts of your original resume may be missing: {shown}. "
+                                  f"Add them in Edit content if you need them.")
     return redirect("ai_tools:verified_detail", id=verified.id)
+
+
+def _render_detail(request, verified, form, tab):
+    return render(request, "ai_tools/verified_detail.html", {
+        "verified": verified, "form": form, "tab": tab,
+        "page_title": f"Verified resume, version {verified.version}",
+        "page_subtitle": f"Improved from {verified.original_resume.original_name if verified.original_resume else 'your resume'}"
+                         f" for {verified.analysis.job_title}.",
+        "sections": [line.strip() for line in verified.content.splitlines() if is_resume_heading(line.strip())],
+        "rows": compare_lines(verified.original_text, verified.content),
+    })
 
 
 @jobseeker_required
 def verified_detail(request, id):
+    """?tab=edit opens the editor instead of the comparison."""
     verified = _own_verified(request, id)
-    return render(request, "ai_tools/verified_detail.html", {
-        "verified": verified,
-        "rows": compare_lines(verified.original_text, verified.content),
-        "form": VerifiedResumeEditForm(initial={"content": verified.content}),
-    })
+    return _render_detail(request, verified, VerifiedResumeEditForm(initial={"content": verified.content}),
+                          tab="edit" if request.GET.get("tab") == "edit" else "compare")
 
 
 @jobseeker_required
@@ -59,14 +74,12 @@ def edit(request, id):
     verified = _own_verified(request, id)
     form = VerifiedResumeEditForm(request.POST)
     if not form.is_valid():
-        return render(request, "ai_tools/verified_detail.html", {
-            "verified": verified, "rows": compare_lines(verified.original_text, verified.content), "form": form,
-        })
+        return _render_detail(request, verified, form, tab="edit")
     update_content(verified, form.cleaned_data["content"], get_jobseeker_profile(request.user))
     messages.success(request, "Your changes have been saved. Re-score the resume to see its new score.")
     if verified.pending_flags:
         messages.warning(request, "Some items need your decision before you can download the resume.")
-    return redirect("ai_tools:verified_detail", id=verified.id)
+    return redirect(f"{reverse('ai_tools:verified_detail', args=[verified.id])}?tab=edit")
 
 
 @jobseeker_required

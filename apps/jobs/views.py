@@ -1,4 +1,5 @@
 """Views for Module 2 - Job Recruitment: search and view jobs, apply, and manage job postings."""
+from django.conf import settings
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Count, Q
@@ -71,6 +72,9 @@ def job_detail(request, id):
         context["profile"] = profile
         context["profile_resume"] = profile.profile_resume
         context["is_saved"] = SavedJob.objects.filter(job_seeker=profile, job=job).exists()
+        context["analysis_enabled"] = AISettings.load().analysis_enabled
+        context["last_analysis"] = profile.analyses.filter(job=job).first()
+        context["ai_provider"] = settings.AI_PROVIDER
     return render(request, "jobs/job_detail.html", context)
 
 

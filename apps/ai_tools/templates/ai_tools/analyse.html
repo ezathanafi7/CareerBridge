@@ -1,47 +1,113 @@
 {% extends "base.html" %}
+{% load cb_tags %}
 {% block title %}Analyse my resume{% endblock %}
 {% block hero %}
 <section class="page-band">
   <div class="container">
-    {% include "includes/page_header.html" with icon="bi-file-earmark-bar-graph" title="Analyse and evaluate my resume" subtitle="Get an advisory ATS score for your resume against a vacancy, with tips to improve it." %}
+    {% include "includes/page_header.html" with icon="bi-file-earmark-bar-graph" title="Analyse and evaluate my resume" subtitle="See how well your resume matches a job you saved, and how to improve it." %}
   </div>
 </section>
 {% endblock %}
 {% block content %}
-<div class="row g-4">
-  <div class="col-lg-7">
-    <form method="post" enctype="multipart/form-data" class="card card-body" novalidate data-once>
-      {% csrf_token %}
-      {% include "includes/form_errors.html" %}
-      {% include "includes/field.html" with field=form.job %}
-      {% include "includes/field.html" with field=form.resume_choice %}
-      <div id="upload-field">{% include "includes/field.html" with field=form.new_resume %}</div>
-      <button type="submit" class="btn btn-accent" data-loading-text="Analysing… this can take up to a minute">Analyse resume</button>
-      <p class="small text-muted mt-2 mb-0">This can take up to a minute.</p>
-    </form>
+{% if cards %}
+<form method="post" enctype="multipart/form-data" novalidate data-once data-analyse-form>
+  {% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card card-body mb-4" id="id_job" tabindex="-1" role="radiogroup" aria-labelledby="step-job">
+        <h2 class="step-title" id="step-job"><span class="step-number" aria-hidden="true">1</span> Choose a saved job</h2>
+        <div class="pick-list is-short" id="saved-job-list">
+          {% for card in cards %}
+            <label class="pick-card">
+              <input class="visually-hidden" type="radio" name="job" value="{{ card.job.id }}" data-name="{{ card.job.title }}"{% if card.chosen %} checked{% endif %}>
+              {% include "jobs/_company_logo.html" with company=card.job.employer size=40 %}
+              <span class="pick-text">
+                <span class="pick-title">{{ card.job.title }}</span>
+                <span class="pick-meta">{{ card.job.employer.company_name }}, closes {{ card.job.closing_date|date:"j M" }}<span class="wide-only"> {{ card.job.closing_date|date:"Y" }}</span></span>
+              </span>
+              <span class="pick-tags">
+                {% if card.days_left <= 7 %}<span class="pick-tag tag-closing">Closing soon</span>{% endif %}
+                {% if card.last_score is not None %}<span class="pick-tag tag-score"><span class="wide-only">Last score </span>{{ card.last_score }}<span class="phone-only">/100</span></span>{% else %}<span class="pick-tag wide-only">Not analysed</span>{% endif %}
+              </span>
+            </label>
+          {% endfor %}
+        </div>
+        {% if cards|length > 3 %}
+          <button type="button" class="pick-more" data-pick-more aria-expanded="false" aria-controls="saved-job-list">
+            <span data-label>View all saved jobs ({{ cards|length }})</span> <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+        {% endif %}
+        {% if form.job.errors %}<div class="invalid-feedback d-block">{{ form.job.errors.0 }}</div>{% endif %}
+        <p class="small text-muted mt-2 mb-0">Not here? <a href="{% url 'jobs:list' %}">Find a job and save it</a>. Closed jobs are not listed.</p>
+      </div>
+
+      <div class="card card-body" role="group" aria-labelledby="step-resume">
+        <h2 class="step-title" id="step-resume"><span class="step-number" aria-hidden="true">2</span> Choose your resume</h2>
+        <div class="resume-tiles">
+          {% if profile_resume %}
+            <label class="resume-tile">
+              <input class="visually-hidden" type="radio" name="resume_choice" value="profile" data-name="My profile resume"{% if resume_choice == "profile" %} checked{% endif %}>
+              <i class="bi bi-file-earmark-person" aria-hidden="true"></i>
+              <span class="pick-title">My profile resume</span>
+              <span class="pick-meta">{{ profile_resume.original_name }}</span>
+            </label>
+          {% endif %}
+          <div class="resume-tile resume-drop" data-drop data-max="{{ max_bytes }}">
+            <input class="visually-hidden" type="radio" name="resume_choice" value="upload" id="choice_upload" data-name="A new PDF" aria-label="Upload a different PDF"{% if resume_choice == "upload" %} checked{% endif %}>
+            <input class="drop-input" type="file" name="new_resume" id="id_new_resume" accept="application/pdf,.pdf" aria-label="Choose a PDF, at most 5 MB" aria-describedby="drop-error">
+            <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+            <span class="pick-title" data-drop-title><span class="for-mouse">Drag a PDF here</span><span class="for-touch">Upload a PDF</span></span>
+            <span class="pick-meta" data-drop-meta><span class="for-mouse">or </span><span class="drop-browse">browse files</span>, max 5 MB</span>
+            <button type="button" class="btn btn-sm btn-link drop-remove" data-drop-remove hidden>Remove</button>
+          </div>
+        </div>
+        <div class="invalid-feedback d-block" id="drop-error" data-drop-error aria-live="polite">{{ form.new_resume.errors.0|default:"" }}</div>
+        <p class="small text-muted mt-2 mb-0">Use a PDF exported from Word or Google Docs. A scanned image can't be read.</p>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card card-body analyse-summary">
+        <h2 class="h5">Ready to check</h2>
+        <dl class="mb-3">
+          <dt>Job</dt><dd data-summary="job">{% for card in cards %}{% if card.chosen %}{{ card.job.title }}{% endif %}{% endfor %}</dd>
+          <dt>Resume</dt><dd data-summary="resume_choice">{% if resume_choice == "profile" %}My profile resume{% else %}A new PDF{% endif %}</dd>
+        </dl>
+        <button type="submit" class="btn btn-accent w-100" data-loading-text="Analysing… up to a minute">Analyse resume</button>
+        <p class="small text-muted text-center mt-2 mb-3">Takes up to a minute</p>
+        <p class="small text-muted analyse-privacy mb-0"><i class="bi bi-shield-lock" aria-hidden="true"></i>
+          {% if ai_provider == "offline" %}This site is running the <strong>offline provider</strong>: your resume is checked with
+            simple keyword rules on the CareerBridge server and isn't sent anywhere else.
+          {% else %}The text read from your resume (including any contact details in it) and the job details are sent to Google's
+            Gemini API. Your PDF file and account details are not sent.
+            <a href="{% url 'core:ai_processing' %}">More about AI and resume processing</a>.{% endif %}</p>
+      </div>
+    </div>
   </div>
-  <div class="col-lg-5">
-    <div class="card bg-accent-subtle"><div class="card-body small">
-      <h2 class="h6">How it works</h2>
-      <ol class="mb-2 ps-3">
-        <li>We read the text from your PDF resume.</li>
-        <li>The AI compares it with the vacancy using a fixed rubric: structure, keywords, clarity and completeness.</li>
-        <li>You get a score out of 100, the keywords you match and miss, and tips in plain language.</li>
-      </ol>
-      <p class="mb-0">The score is advisory. It is not an official score from any employer's ATS, and employers never see it.</p>
-    </div></div>
-    <div class="card mt-3"><div class="card-body small">
-      <h2 class="h6">What is sent, and where</h2>
-      {% if ai_provider == "offline" %}
-        <p class="mb-0">This site is running the <strong>offline provider</strong>: your resume is checked with simple
-          keyword rules on the CareerBridge server and isn't sent anywhere else.</p>
-      {% else %}
-        <p class="mb-2">The text read from your resume (including any contact details in it) and the vacancy details are
-          sent to Google's Gemini API. Your PDF file and account details are not sent.</p>
-        <p class="mb-0">Remove details you don't want to share from the resume first.
-          <a href="{% url 'core:ai_processing' %}">More about AI and resume processing</a>.</p>
-      {% endif %}
-    </div></div>
-  </div>
+</form>
+{% else %}
+<div class="card card-body text-center analyse-empty">
+  <i class="bi bi-bookmark-plus" aria-hidden="true"></i>
+  <h2 class="h5 mb-1">Save a job first</h2>
+  <p class="text-muted mb-3">Your saved jobs appear here, ready to compare with your resume.
+    You can also open a vacancy and press <strong>Analyse my resume for this job</strong>.</p>
+  <div><a class="btn btn-accent" href="{% url 'jobs:list' %}">Find jobs</a></div>
 </div>
+{% endif %}
+
+<section class="card card-body mt-4 tutorial" aria-labelledby="tutorial-title">
+  <h2 class="h5" id="tutorial-title">New here? How it works</h2>
+  <ol class="tutorial-steps">
+    <li><i class="bi bi-bookmark-star" aria-hidden="true"></i><h3>1. Save a job</h3><p>Press Save job on any vacancy you like.</p></li>
+    <li><i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i><h3>2. Pick a resume</h3><p>Use your profile resume, or drop in another PDF.</p></li>
+    <li><i class="bi bi-bar-chart-line" aria-hidden="true"></i><h3>3. Read your score</h3><p>See which keywords match, which are missing, and tips in plain language.</p></li>
+    <li><i class="bi bi-pencil-square" aria-hidden="true"></i><h3>4. Improve it</h3><p>Follow the tips and check again. Below {{ threshold }}%, you can also get an improved version.</p></li>
+  </ol>
+  <h2 class="h5 mt-4">What your score is made of</h2>
+  <div class="rubric-bar" aria-hidden="true">{% for part in rubric %}<span style="flex:{{ part.weight }}"></span>{% endfor %}</div>
+  <ul class="rubric-list">
+    {% for part in rubric %}<li><strong>{{ part.label }} {{ part.weight }}%</strong><span>{{ part.hint }}</span></li>{% endfor %}
+  </ul>
+  <p class="small text-muted mt-3 mb-0">The score is a guide. It is not an official score from any employer's ATS, and employers never see it.</p>
+</section>
 {% endblock %}

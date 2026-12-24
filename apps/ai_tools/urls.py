@@ -7,6 +7,7 @@ app_name = "ai_tools"
 urlpatterns = [
     # F15
     path("analyse/", analysis.analyse, name="analyse"),
+    path("analyse/job/<int:job_id>/", analysis.analyse_job, name="analyse_job"),
     path("analyses/", analysis.analysis_history, name="analysis_history"),
     path("analyses/<int:id>/", analysis.analysis_detail, name="analysis_detail"),
     # F16

@@ -61,8 +61,25 @@
               You can upload one when you apply, or <a href="{% url 'accounts:profile' %}">add it to your profile</a>.</p>
           {% endif %}
           <a class="btn btn-accent w-100 mb-2" href="{% url 'jobs:apply' job.id %}">Apply now</a>
-          <a class="btn btn-outline-accent w-100 mb-2" href="{% url 'ai_tools:analyse' %}?job={{ job.id }}">Check my resume for this job</a>
           {% include "jobs/_save_button.html" with saved=is_saved extra_class="d-grid" %}
+          {% if analysis_enabled %}
+            <div class="job-analyse">
+              {% if profile_resume %}
+                <form method="post" action="{% url 'ai_tools:analyse_job' job.id %}" data-once>
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-accent w-100" data-loading-text="Analysing… up to a minute"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Analyse my resume for this job</button>
+                </form>
+                <p class="small text-muted mt-2 mb-0">Uses your profile resume and opens your score.
+                  {% if ai_provider != "offline" %}The resume text is sent to Google Gemini. {% endif %}<a href="{% url 'ai_tools:analyse' %}?job={{ job.id }}">Use a different PDF</a></p>
+              {% else %}
+                <a class="btn btn-outline-accent w-100" href="{% url 'ai_tools:analyse' %}?job={{ job.id }}"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i> Analyse my resume for this job</a>
+              {% endif %}
+              {% if last_analysis %}
+                <a class="job-last-score" href="{% url 'ai_tools:analysis_detail' last_analysis.id %}"><span>View last score</span>
+                  <span class="badge text-bg-{{ last_analysis.overall_score|score_colour }}">{{ last_analysis.overall_score }}/100</span></a>
+              {% endif %}
+            </div>
+          {% endif %}
         {% else %}
           <p class="mb-0">This vacancy is closed and can't receive applications.</p>
           {% if is_saved %}<div class="mt-2">{% include "jobs/_save_button.html" with saved=True %}</div>{% endif %}

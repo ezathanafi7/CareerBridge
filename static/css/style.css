@@ -78,7 +78,7 @@ html { font-size: 93.75%; }
 /* Accent button and text */
 .btn-accent { --bs-btn-color: #fff; --bs-btn-bg: var(--cb-accent); --bs-btn-border-color: var(--cb-accent);
   --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--cb-accent-dark); --bs-btn-hover-border-color: var(--cb-accent-dark);
-  --bs-btn-active-bg: var(--cb-accent-dark); --bs-btn-disabled-bg: var(--cb-accent); --bs-btn-disabled-border-color: var(--cb-accent); }
+  --bs-btn-active-bg: var(--cb-accent-dark); --bs-btn-disabled-color: #fff; --bs-btn-disabled-bg: var(--cb-accent); --bs-btn-disabled-border-color: var(--cb-accent); }
 .btn-outline-accent { --bs-btn-color: var(--cb-accent); --bs-btn-border-color: var(--cb-accent);
   --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--cb-accent); --bs-btn-hover-border-color: var(--cb-accent);
   --bs-btn-active-bg: var(--cb-accent-dark); --bs-btn-active-color: #fff; }
@@ -388,12 +388,16 @@ html { font-size: 93.75%; }
 .score-circle .score-number { font-size: 2.2rem; font-weight: 700; line-height: 1; }
 
 /* Before-and-after comparison */
-.diff-table td { font-size: .875rem; vertical-align: top; white-space: pre-wrap; word-break: break-word; }
-.diff-added   td.new { background: #e6f4ea; }
-.diff-removed td.old { background: #fdecea; text-decoration: line-through; }
-.diff-reworded td.old { background: #fff4e5; }
-.diff-reworded td.new { background: #fff4e5; }
-.legend-box { display: inline-block; width: .9rem; height: .9rem; border-radius: .2rem; vertical-align: middle; }
+.diff-table { table-layout: fixed; }
+.diff-table th { width: 50%; font-size: .85rem; color: var(--cb-muted); }
+.diff-table td, .diff-table th { padding: .5rem .75rem; }
+.diff-table td { font-size: .875rem; vertical-align: top; white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-added   td.new, .legend-added { background: #e6f4ea; }
+.diff-removed td.old, .legend-removed { background: #fdecea; }
+.diff-removed td.old { text-decoration: line-through; }
+.diff-reworded td.old, .diff-reworded td.new, .legend-reworded { background: #fff4e5; }
+.legend-box { display: inline-block; width: .9rem; height: .9rem; border-radius: .2rem; vertical-align: -.1rem; border: 1px solid rgba(0, 0, 0, .12); }
+.diff-legend { display: flex; flex-wrap: wrap; gap: .25rem 1.1rem; font-size: .85rem; margin-bottom: .75rem; }
 
 /* Schedule list */
 .timeline-time { min-width: 7.5rem; font-variant-numeric: tabular-nums; }
@@ -909,3 +913,103 @@ main { overflow-wrap: break-word; }
    and keep the 4rem gap above the footer. */
 .page-main { min-height: calc(100vh - 54px); }
 @media (max-width: 991.98px) { .page-main { min-height: calc(100vh - 53px); } }
+
+/* ---- Analyse my resume: job cards, resume boxes, summary and tutorial ---- */
+.step-title { display: flex; align-items: center; gap: .6rem; font-size: 1.1rem !important; font-weight: 700; margin-bottom: .9rem; }
+.step-number { width: 1.7rem; height: 1.7rem; border-radius: 50%; background: var(--cb-accent); color: #fff; font-size: .85rem;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.pick-list { display: grid; gap: .6rem; padding: 2px; }
+.pick-more, .phone-only { display: none; }
+@media (min-width: 768px) { .pick-list { max-height: 25rem; overflow-y: auto; } }
+.pick-card { display: flex; align-items: center; gap: .85rem; border: 1px solid var(--cb-border); border-radius: .75rem;
+  padding: .75rem 1rem; background: #fff; cursor: pointer; position: relative; transition: background .15s ease, border-color .15s ease; }
+.pick-card:hover, .resume-tile:hover { border-color: var(--cb-accent); }
+.pick-card:has(input:checked), .resume-tile:has(input[type="radio"]:checked) { border-color: var(--cb-accent); background: #f3faf9;
+  box-shadow: 0 0 0 1px var(--cb-accent); }
+.pick-card:has(input:focus-visible), .resume-tile:has(input:focus-visible) { box-shadow: var(--cb-focus); }
+.pick-text { flex: 1; min-width: 0; display: grid; }
+.pick-title { font-weight: 600; }
+.pick-meta { color: var(--cb-muted); font-size: .875rem; overflow-wrap: anywhere; }
+.pick-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; }
+.pick-tag { font-size: .78rem; font-weight: 600; border-radius: .4rem; padding: .15rem .55rem; background: #efeeea; color: #4a4843; white-space: nowrap; }
+.pick-tag.tag-score { background: var(--cb-accent-pale); color: var(--cb-accent-dark); }
+.pick-tag.tag-closing { background: #fdecd3; color: #7a4a06; }
+/* Phones: smaller cards, only the 3 latest saved jobs (and the chosen one) until "View all saved jobs" is pressed */
+@media (max-width: 767.98px) {
+  .pick-list { gap: .4rem; }
+  .pick-card .wide-only { display: none; }
+  .pick-card .phone-only { display: inline; }
+  .pick-list.is-short .pick-card:nth-child(n+4):not(:has(input:checked)) { display: none; }
+  .pick-card { gap: .6rem; padding: .45rem .65rem; line-height: 1.3; border-radius: .6rem; }
+  .pick-card :is(.company-logo, .company-initial) { width: 30px !important; height: 30px !important; font-size: .85rem !important; }
+  .pick-card .pick-title { font-size: .92rem; }
+  .pick-card .pick-meta { font-size: .78rem; }
+  .pick-card .pick-tags { flex-direction: column; align-items: flex-end; gap: .2rem; }
+  .pick-card .pick-tag { font-size: .7rem; padding: .1rem .4rem; }
+  .pick-more { display: block; align-self: center; margin-top: .6rem; border: 1px solid var(--cb-accent); background: #fff;
+    color: var(--cb-accent-dark); font-weight: 600; font-size: .875rem; border-radius: 999px; padding: .4rem 1rem; }
+  .pick-more i { display: inline-block; transition: transform .15s ease; }
+  .pick-more[aria-expanded="true"] i { transform: rotate(180deg); }
+}
+.resume-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .8rem; }
+.resume-tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem;
+  text-align: center; min-height: 10rem; padding: 1.1rem 1rem; border: 1px solid var(--cb-border); border-radius: .75rem;
+  background: #fff; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+.resume-tile > i { font-size: 1.9rem; line-height: 1; color: var(--cb-accent); margin-bottom: .35rem; }
+.resume-drop { border: 2px dashed #8fb9c1; }
+.resume-drop.is-over { background: var(--cb-accent-pale); border-color: var(--cb-accent); }
+.drop-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.for-touch { display: none; }
+@media (hover: none) { .for-touch { display: inline; } .for-mouse { display: none; } }
+.drop-browse { color: var(--cb-accent-dark); text-decoration: underline; }
+.drop-remove { position: relative; z-index: 1; padding: .1rem .5rem; }
+.analyse-summary dt { font-weight: 400; font-size: .85rem; color: var(--cb-muted); }
+.analyse-summary dd { font-weight: 600; margin-bottom: .6rem; overflow-wrap: anywhere; }
+.analyse-privacy { border-top: 1px solid var(--cb-border-soft); padding-top: .8rem; }
+@media (min-width: 992px) { .analyse-summary { position: sticky; top: 1rem; } }
+.analyse-empty { padding: 2.5rem 1.25rem; }
+.analyse-empty > i { font-size: 2.2rem; line-height: 1; color: var(--cb-accent); margin-bottom: .7rem; }
+.tutorial { padding: 1.5rem; }
+.tutorial-steps, .rubric-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.1rem 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
+.tutorial-steps i { display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border-radius: .7rem;
+  background: var(--cb-accent-pale); color: var(--cb-accent-dark); font-size: 1.25rem; margin-bottom: .5rem; }
+.tutorial-steps h3 { font-size: 1rem; font-weight: 700; margin: 0 0 .15rem; }
+.tutorial-steps p { color: var(--cb-muted); margin: 0; font-size: .925rem; }
+.rubric-bar { display: flex; gap: 3px; height: .7rem; border-radius: 999px; overflow: hidden; margin-bottom: .9rem; }
+.rubric-bar span:nth-child(1) { background: var(--cb-accent-dark); }
+.rubric-bar span:nth-child(2) { background: var(--cb-accent); }
+.rubric-bar span:nth-child(3) { background: #4c9dab; }
+.rubric-bar span:nth-child(4) { background: var(--cb-accent-light); }
+.rubric-list li { display: grid; }
+.rubric-list span { color: var(--cb-muted); font-size: .925rem; }
+/* Vacancy page: Analyse my resume for this job */
+.job-analyse { border-top: 1px solid var(--cb-border-soft); margin-top: 1rem; padding-top: 1rem; }
+.job-last-score { display: flex; justify-content: space-between; align-items: center; margin-top: .75rem; padding: .5rem .75rem;
+  border-radius: .5rem; background: #f3faf9; font-weight: 600; text-decoration: none; }
+.job-last-score:hover span:first-child { text-decoration: underline; }
+
+/* ---- Verified resume: tabs, editor and side panel ---- */
+.verified-tabs { border-bottom: 1px solid var(--cb-border-soft); padding: .25rem .5rem 0; }
+.verified-tabs .nav-link { background: none; border-width: 0 0 3px; }
+.verified-main .tab-pane { padding: 1.1rem 1.25rem 1.25rem; }
+.section-jump { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: 1rem; }
+.section-jump-label { font-size: .85rem; color: var(--cb-muted); margin-right: .2rem; }
+.section-jump button { border: 1px solid var(--cb-border); background: #fff; color: var(--cb-accent-dark); font-size: .82rem; font-weight: 600;
+  border-radius: 999px; padding: .2rem .75rem; }
+.section-jump button:hover { border-color: var(--cb-accent); background: var(--cb-accent-pale); }
+.resume-editor { font-size: .925rem; line-height: 1.6; height: min(34rem, 65vh); resize: vertical; }
+.editor-save { position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  margin: 0 -1.25rem -1.25rem; padding: .75rem 1.25rem; background: #fff; border-top: 1px solid var(--cb-border-soft);
+  border-radius: 0 0 var(--cb-radius) var(--cb-radius); }
+.editor-save .is-changed { color: #7a4a06 !important; font-weight: 600; }
+.score-change { display: flex; align-items: center; justify-content: space-around; gap: .75rem; text-align: center; margin: .25rem 0 1rem;
+  padding: .75rem; background: var(--cb-page); border-radius: var(--cb-radius); }
+.score-change > i { color: var(--cb-muted); font-size: 1.2rem; }
+.score-label { display: block; font-size: .8rem; color: var(--cb-muted); }
+.score-value { font-size: 1.8rem; font-weight: 700; line-height: 1.15; }
+.score-none { font-size: .9rem; color: var(--cb-muted); }
+.check-list { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.check-list li { border: 1px solid var(--cb-border-soft); border-radius: .6rem; padding: .65rem .8rem; overflow-wrap: anywhere; }
+.check-pending { border-color: #e0a030; }
+@media (min-width: 992px) { .verified-side { position: sticky; top: 1rem; } }

@@ -157,6 +157,11 @@ class OfflineProvider:
 
         return schemas.clean_rewrite({"content": "\n".join(out).strip(), "entities": {"skills": skills}})
 
+    def restore(self, content, lost_lines, resume_text):
+        """Add the lines that were left out at the end, under their own heading."""
+        extra = "\n".join(line if line.startswith("- ") else f"- {line}" for line in lost_lines)
+        return schemas.clean_rewrite({"content": f"{content}\n\nADDITIONAL INFORMATION\n{extra}", "entities": {}})
+
     # ---- F17 -------------------------------------------------------------------------------------
     def rank_jobs(self, candidate, jobs):
         about = f"{candidate['skills']}\n{candidate['resume_text']}"

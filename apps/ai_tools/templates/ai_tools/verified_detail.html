@@ -1,6 +1,13 @@
 {% extends "base.html" %}
 {% load cb_tags %}
 {% block title %}Verified resume v{{ verified.version }}{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-file-earmark-check" title=page_title subtitle=page_subtitle %}
+  </div>
+</section>
+{% endblock %}
 {% block content %}
 <nav aria-label="breadcrumb"><ol class="breadcrumb">
   <li class="breadcrumb-item"><a href="{% url 'ai_tools:analysis_history' %}">Analysis history</a></li>
@@ -8,76 +15,96 @@
   <li class="breadcrumb-item active" aria-current="page">Verified resume v{{ verified.version }}</li>
 </ol></nav>
 
-<div class="card mb-4"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
-  <div>
-    <h1 class="h4 mb-1">Verified resume, version {{ verified.version }}</h1>
-    <p class="mb-1 small text-muted">Improved from {{ verified.original_resume.original_name|default:"your resume" }} for {{ verified.analysis.job_title }}.</p>
-    <p class="mb-0">Score before: <span class="badge text-bg-{{ verified.analysis.overall_score|score_colour }}">{{ verified.analysis.overall_score }}/100</span>
-      &nbsp; After: {% if verified.new_score is not None %}<span class="badge text-bg-{{ verified.new_score|score_colour }}">{{ verified.new_score }}/100</span>{% else %}<span class="text-muted small">not scored yet</span>{% endif %}</p>
-    {% include "ai_tools/_provider_note.html" with provider=verified.provider %}
-  </div>
-  <div class="d-flex flex-wrap gap-2">
-    <form method="post" action="{% url 'ai_tools:verified_rescore' verified.id %}">{% csrf_token %}<button class="btn btn-outline-accent">Re-score</button></form>
-    {% if verified.can_download %}
-      <a class="btn btn-accent" href="{% url 'ai_tools:verified_download' verified.id %}"><i class="bi bi-download" aria-hidden="true"></i> Download PDF</a>
-    {% else %}
-      <button class="btn btn-accent" disabled aria-describedby="download-help">Download PDF</button>
-    {% endif %}
-  </div>
-</div></div>
+<div class="row g-4">
+  <div class="col-lg-4 order-lg-last">
+    <div class="verified-side">
+      <div class="card card-body">
+        <h2 class="h5">Score</h2>
+        <div class="score-change">
+          <div><span class="score-label">Before</span><span class="score-value text-{{ verified.analysis.overall_score|score_colour }}">{{ verified.analysis.overall_score }}</span></div>
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          <div><span class="score-label">After</span>{% if verified.new_score is not None %}<span class="score-value text-{{ verified.new_score|score_colour }}">{{ verified.new_score }}</span>{% else %}<span class="score-none">Not scored yet</span>{% endif %}</div>
+        </div>
+        {% if verified.can_download %}
+          <a class="btn btn-accent w-100 mb-2" href="{% url 'ai_tools:verified_download' verified.id %}"><i class="bi bi-download" aria-hidden="true"></i> Download PDF</a>
+        {% else %}
+          <button type="button" class="btn btn-accent w-100 mb-2" disabled aria-describedby="download-help"><i class="bi bi-download" aria-hidden="true"></i> Download PDF</button>
+          <p class="small text-muted mb-2" id="download-help">Remove or confirm every item under <a href="#check-items">Check these items</a> first.</p>
+        {% endif %}
+        <form method="post" action="{% url 'ai_tools:verified_rescore' verified.id %}" data-once>{% csrf_token %}
+          <button class="btn btn-outline-accent w-100" data-loading-text="Scoring… up to a minute"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Re-score</button></form>
+        {% include "ai_tools/_provider_note.html" with provider=verified.provider %}
+      </div>
 
-{% if verified.flagged_items %}
-<div class="card mb-4 {% if verified.pending_flags %}border-warning{% endif %}"><div class="card-body">
-  <h2 class="h5">Check these items</h2>
-  <p class="small text-muted" id="download-help">These items are in the improved resume but we could not find them in your original resume or profile.
-    Remove each one, or confirm it is true, before you download.</p>
-  <ul class="list-group">
-    {% for item in verified.flagged_items %}
-      <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <span><strong>{{ item.text }}</strong> <span class="text-muted small">({{ item.kind }})</span></span>
-        {% if item.status == "pending" %}
-          <span class="d-flex gap-2">
-            <form method="post" action="{% url 'ai_tools:verified_flag' verified.id item.id %}">{% csrf_token %}<input type="hidden" name="action" value="remove"><button class="btn btn-sm btn-outline-danger">Remove</button></form>
-            <form method="post" action="{% url 'ai_tools:verified_flag' verified.id item.id %}">{% csrf_token %}<input type="hidden" name="action" value="confirm"><button class="btn btn-sm btn-outline-success">It is true, keep it</button></form>
-          </span>
-        {% elif item.status == "confirmed" %}<span class="badge text-bg-success">Confirmed</span>
-        {% else %}<span class="badge text-bg-secondary">Removed</span>{% endif %}
-      </li>
-    {% endfor %}
-  </ul>
-</div></div>
-{% else %}
-  <p class="small text-success" id="download-help"><i class="bi bi-shield-check" aria-hidden="true"></i> Nothing new was added: every skill, job title, employer, qualification and certification comes from your original resume or profile.</p>
-{% endif %}
-
-<ul class="nav nav-tabs" role="tablist">
-  <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#compare" type="button" role="tab" aria-controls="compare" aria-selected="true">Before and after</button></li>
-  <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#edit" type="button" role="tab" aria-controls="edit" aria-selected="false">Edit content</button></li>
-</ul>
-<div class="tab-content card border-top-0 rounded-top-0"><div class="card-body">
-  <div class="tab-pane fade show active" id="compare" role="tabpanel">
-    <p class="small mb-2">
-      <span class="legend-box" style="background:#e6f4ea"></span> Added &nbsp;
-      <span class="legend-box" style="background:#fdecea"></span> Removed &nbsp;
-      <span class="legend-box" style="background:#fff4e5"></span> Reworded
-    </p>
-    <div class="table-responsive">
-      <table class="table table-sm diff-table mb-0">
-        <thead><tr><th scope="col" style="width:50%">Original</th><th scope="col">Improved</th></tr></thead>
-        <tbody>
-        {% for row in rows %}
-          <tr class="diff-{{ row.kind }}"><td class="old">{{ row.old }}</td><td class="new">{{ row.new }}</td></tr>
-        {% endfor %}
-        </tbody>
-      </table>
+      <div class="card card-body mt-4{% if verified.pending_flags %} check-pending{% endif %}" id="check-items">
+        <h2 class="h5">Check these items</h2>
+        {% if verified.flagged_items %}
+          <p class="small text-muted">We could not find these in your original resume or profile. Remove each one, or confirm it is true.</p>
+          <ul class="check-list">
+            {% for item in verified.flagged_items %}
+              <li>
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <span><strong>{{ item.text }}</strong> <span class="text-muted small">({{ item.kind }})</span></span>
+                  {% if item.status == "confirmed" %}<span class="badge text-bg-success">Confirmed</span>
+                  {% elif item.status != "pending" %}<span class="badge text-bg-secondary">Removed</span>{% endif %}
+                </div>
+                {% if item.status == "pending" %}
+                  <div class="d-flex flex-wrap gap-2 mt-2">
+                    <form method="post" action="{% url 'ai_tools:verified_flag' verified.id item.id %}">{% csrf_token %}<input type="hidden" name="action" value="confirm"><button class="btn btn-sm btn-outline-accent">It is true, keep it</button></form>
+                    <form method="post" action="{% url 'ai_tools:verified_flag' verified.id item.id %}">{% csrf_token %}<input type="hidden" name="action" value="remove"><button class="btn btn-sm btn-outline-danger">Remove</button></form>
+                  </div>
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="small mb-0"><i class="bi bi-shield-check text-accent" aria-hidden="true"></i> Nothing new was added: every skill, job title, employer, qualification and certification comes from your original resume or profile.</p>
+        {% endif %}
+      </div>
     </div>
   </div>
-  <div class="tab-pane fade" id="edit" role="tabpanel">
-    <form method="post" action="{% url 'ai_tools:verified_edit' verified.id %}">
-      {% csrf_token %}
-      {% include "includes/form_fields.html" %}
-      <button class="btn btn-accent" type="submit">Save changes</button>
-    </form>
+
+  <div class="col-lg-8">
+    <div class="card verified-main">
+      <ul class="nav status-tabs verified-tabs" role="tablist">
+        <li class="nav-item" role="presentation"><button class="nav-link{% if tab == 'compare' %} active{% endif %}" id="tab-compare" data-bs-toggle="tab" data-bs-target="#compare" data-tab="compare" type="button" role="tab" aria-controls="compare" aria-selected="{% if tab == 'compare' %}true{% else %}false{% endif %}"><i class="bi bi-layout-split" aria-hidden="true"></i> Before and after</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link{% if tab == 'edit' %} active{% endif %}" id="tab-edit" data-bs-toggle="tab" data-bs-target="#edit" data-tab="edit" type="button" role="tab" aria-controls="edit" aria-selected="{% if tab == 'edit' %}true{% else %}false{% endif %}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit content</button></li>
+      </ul>
+      {# The panes must be direct children of .tab-content: Bootstrap hides ".tab-content > .tab-pane" only #}
+      <div class="tab-content">
+        <div class="tab-pane{% if tab == 'compare' %} show active{% endif %}" id="compare" role="tabpanel" aria-labelledby="tab-compare">
+          <p class="diff-legend">
+            <span><span class="legend-box legend-added"></span> Added</span>
+            <span><span class="legend-box legend-removed"></span> Removed</span>
+            <span><span class="legend-box legend-reworded"></span> Reworded or moved</span>
+          </p>
+          <table class="table diff-table mb-0">
+            <thead><tr><th scope="col">Original</th><th scope="col">Improved</th></tr></thead>
+            <tbody>
+            {% for row in rows %}
+              <tr class="diff-{{ row.kind }}"><td class="old">{{ row.old }}</td><td class="new">{{ row.new }}</td></tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="tab-pane{% if tab == 'edit' %} show active{% endif %}" id="edit" role="tabpanel" aria-labelledby="tab-edit">
+          <form method="post" action="{% url 'ai_tools:verified_edit' verified.id %}" data-warn-unsaved data-resume-editor>
+            {% csrf_token %}
+            {% if sections %}
+              <div class="section-jump" role="group" aria-label="Go to a section">
+                <span class="section-jump-label">Go to</span>
+                {% for section in sections %}<button type="button" data-section="{{ section }}">{{ section|lower|capfirst }}</button>{% endfor %}
+              </div>
+            {% endif %}
+            {% include "includes/form_fields.html" %}
+            <div class="editor-save">
+              <span class="small text-muted" data-editor-state aria-live="polite">No unsaved changes</span>
+              <button class="btn btn-accent" type="submit">Save changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
   </div>
-</div></div>
+</div>
 {% endblock %}
