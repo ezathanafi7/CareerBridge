@@ -16,8 +16,9 @@ from apps.accounts.services import get_company, get_jobseeker_profile
 from apps.ai_tools.models import AISettings
 from apps.applications.models import Application, ApplicationStatusHistory
 from apps.applications.services import status_summary, with_new_message_flag
-from apps.career_fairs.models import FairStatus
 from apps.career_fairs.services import upcoming_fairs
+from apps.core import employer_dashboard as employer
+from apps.core import jobseeker_dashboard as jobseeker
 from apps.core.charts import chart_ranges, local_dates, tile
 from apps.core.forms import SupportForm
 from apps.core.models import SupportRequest, SupportTopic
@@ -65,22 +66,22 @@ def profile_checklist(profile):
 
 
 def jobseeker_dashboard(request):
-    profile = get_jobseeker_profile(request.user)
+    profile, ai = get_jobseeker_profile(request.user), AISettings.load()
     applications = Application.objects.filter(applicant=profile)
-    today = timezone.localdate()
-    registrations = list(profile.fair_registrations.select_related("fair")
-                         .filter(fair__status=FairStatus.PUBLISHED, fair__date__gte=today).order_by("fair__date")[:3])
-    for registration in registrations:
-        registration.days_left = (registration.fair.date - today).days  # for "Today", "Tomorrow", "In 5 days"
+    status_counts = status_summary(applications)
+    fairs, resume = jobseeker.career_fairs(profile), jobseeker.resume_scores(profile)
+    in_progress = sum(count for _, count, status in status_counts if status in ("pending", "shortlisted"))
     return render(request, "core/dashboard_jobseeker.html", {
         "profile": profile,
         "checklist": profile_checklist(profile),
         "saved_count": profile.saved_jobs.count(),
-        "status_counts": status_summary(applications),
+        "summary": jobseeker.summary_line(in_progress, fairs),
+        "steps": jobseeker.next_steps(profile, ai, fairs, resume),
+        "status_counts": status_counts,
         "recent_applications": with_new_message_flag(applications.select_related("job__employer"))
                                .order_by("-submitted_at")[:3],
-        "registrations": registrations,
-        "ai": AISettings.load(),
+        "recommended": jobseeker.recommendations(profile, ai),
+        "resume": resume, "fairs": fairs, "ai": ai,
     })
 
 
@@ -92,12 +93,9 @@ def employer_dashboard(request):
                           .filter(fair__date__gte=today).order_by("fair__date")[:3])
     for participation in participations:
         participation.days_left = (participation.fair.date - today).days  # for "Today", "Tomorrow", "In 5 days"
-    week_ahead = today + timedelta(days=7)
     return render(request, "core/dashboard_employer.html", {
         "company": company,
-        "awaiting_review": applications.filter(status="pending").count(),
-        "closing_soon": list(company.job_postings.visible().filter(closing_date__lte=week_ahead)
-                             .annotate(num_applications=Count("applications")).order_by("closing_date")[:3]),
+        "steps": employer.next_steps(company),
         "tiles": employer_tiles(company, applications),
         "chart_data": employer_chart_data(company, applications),
         "recent_applications": applications.select_related("job", "applicant__user").order_by("-submitted_at")[:3],
@@ -149,7 +147,7 @@ def employer_chart_data(company, applications):
 
 # ---- Help, support and policy pages (footer) --------------------------------------------------------------
 
-POLICY_UPDATED = date(2026, 12, 21)  # change this date whenever a policy page's content changes
+POLICY_UPDATED = date(2026, 12, 24)  # change this date whenever a policy page's content changes
 
 
 def info_page(template, **extra):

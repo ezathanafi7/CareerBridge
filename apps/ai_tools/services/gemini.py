@@ -82,6 +82,15 @@ class GeminiProvider:
         reply = self.generate_json(prompts.ranking_prompt(candidate, jobs))
         return schemas.clean_ranking(reply, {job["id"] for job in jobs})
 
-    def fair_plan(self, candidate, goals, employers, sessions):
-        reply = self.generate_json(prompts.fair_plan_prompt(candidate, goals, employers, sessions))
-        return schemas.clean_fair_plan(reply, {e["id"] for e in employers}, {s["id"] for s in sessions})
+    def check_skills(self, skills):
+        return schemas.clean_skill_check(self.generate_json(prompts.skill_check_prompt(skills)), skills)
+
+    def import_skills(self, resume_text):
+        return schemas.clean_skill_import(self.generate_json(prompts.skill_import_prompt(resume_text)), resume_text)
+
+    def label_fair_items(self, items):
+        return schemas.clean_fair_labels(self.generate_json(prompts.fair_labels_prompt(items)), items)
+
+    def fair_advice(self, candidate, goals, booths, sessions):
+        reply = self.generate_json(prompts.fair_advice_prompt(candidate, goals, booths, sessions))
+        return schemas.clean_fair_advice(reply, {booth["id"] for booth in booths})

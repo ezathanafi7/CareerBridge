@@ -1,0 +1,30 @@
+{# Recommended for you: the three best matches. app.js fills it in when they are not ready yet. Needs: recommended #}
+{% load cb_tags %}
+<section class="card dash-card" id="recommendations" aria-labelledby="rec-title">
+  <div class="dash-head"><h2 id="rec-title"><span class="ai-logo" aria-hidden="true"><i class="bi bi-stars"></i></span> Recommended for you</h2>
+    {% if recommended.top %}<a class="dash-link" href="{% url 'ai_tools:recommended_jobs' %}">View all &rsaquo;</a>{% endif %}</div>
+  {% if recommended.state %}
+    <div class="dash-wait" data-rec-update="{% url 'ai_tools:recommended_jobs_update' %}" hidden>{% csrf_token %}
+      <p class="small text-muted mb-0" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {% if recommended.top %}Looking for new matches…{% else %}Finding jobs that match your profile…{% endif %}</p>
+      {% if not recommended.top %}<div class="rec-waiting" aria-hidden="true"><span></span><span></span><span></span></div>{% endif %}
+    </div>
+  {% endif %}
+  {% if recommended.needs_profile %}
+    <div class="dash-empty"><i class="bi bi-person-lines-fill" aria-hidden="true"></i><p>Add your skills or a resume, and we'll find jobs that match.</p>
+      <a class="btn btn-sm btn-accent" href="{% url 'accounts:profile' %}">Complete my profile</a></div>
+  {% elif recommended.top %}
+    {% for r in recommended.top %}
+      <div class="dash-row dash-row-link">
+        {% include "jobs/_company_logo.html" with company=r.job.employer size=38 %}
+        <div class="flex-grow-1 min-w-0"><a class="dash-title stretched-link" href="{% url 'jobs:detail' r.job.id %}">{{ r.job.title }}</a>
+          <div class="small text-muted text-truncate">{{ r.job.employer.company_name }} &middot; {{ r.job.location }}</div>
+          <div class="small dash-reason">{{ r.reason }}</div></div>
+        <span class="badge text-bg-{{ r.score|score_colour }}">{{ r.score }}%</span>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="dash-empty"{% if recommended.saved is None %} data-rec-manual{% endif %}><i class="bi bi-search" aria-hidden="true"></i>
+      <p>{% if recommended.saved is None %}Your recommendations aren't ready yet. Try again in a few minutes.{% else %}No new matches right now.{% endif %}</p>
+      <a class="btn btn-sm btn-outline-accent" href="{% url 'jobs:list' %}">Find jobs</a></div>
+  {% endif %}
+</section>

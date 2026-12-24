@@ -15,10 +15,11 @@ class AISettings(models.Model):
     generation_enabled = models.BooleanField(default=True, verbose_name="Verified resume generation")
     recommendation_enabled = models.BooleanField(default=True, verbose_name="Job recommendation")
     fair_prep_enabled = models.BooleanField(default=True, verbose_name="Career fair preparation")
+    skill_check_enabled = models.BooleanField(default=True, verbose_name="Skills check")
     updated_at = models.DateTimeField(auto_now=True)
 
     TRACKED_FIELDS = ["resume_threshold", "analysis_enabled", "generation_enabled", "recommendation_enabled",
-                      "fair_prep_enabled"]
+                      "fair_prep_enabled", "skill_check_enabled"]
 
     class Meta:
         verbose_name = verbose_name_plural = "AI settings"
@@ -57,6 +58,7 @@ class AIFeature(models.TextChoices):
     GENERATION = "generation", "Verified resume generation"
     RECOMMENDATION = "recommendation", "Job recommendation"
     FAIR_PREP = "fair_prep", "Career fair preparation"
+    SKILL_CHECK = "skill_check", "Skills check"
 
 
 class AIRequestLog(models.Model):
@@ -148,11 +150,42 @@ class VerifiedResume(models.Model):
         return not self.pending_flags
 
 
+class JobRecommendation(models.Model):
+    """F17: the latest recommended jobs of a job seeker, kept until their profile or the vacancies change."""
+
+    job_seeker = models.OneToOneField("accounts.JobSeekerProfile", on_delete=models.CASCADE,
+                                      related_name="job_recommendation")
+    results = models.JSONField(default=list)      # [{"job_id": 1, "score": 90, "reason": "..."}, ...]
+    provider = models.CharField(max_length=20, blank=True)
+    profile_key = models.CharField(max_length=64, blank=True)  # changes when the skills, field of study or resume change
+    compared_jobs = models.JSONField(default=list)             # ids of the vacancies that were compared
+    updated_at = models.DateTimeField(null=True, blank=True)
+    tried_at = models.DateTimeField(null=True, blank=True)     # an update that has not succeeded (yet)
+    is_running = models.BooleanField(default=False)            # an update that started at tried_at is still busy
+
+    def __str__(self):
+        return f"Recommended jobs for {self.job_seeker}"
+
+
 class FairGoal(models.TextChoices):
     JOB = "job", "Find a job or internship"
     EXPLORE = "explore", "Explore careers"
     LEARN = "learn", "Learn skills"
     NETWORK = "network", "Network"
+
+
+class FairItemLabel(models.Model):
+    """F18: what one agenda session or booth is about, read by the AI once and used for every student's plan."""
+
+    content_key = models.CharField(max_length=64, unique=True)  # made from the text of the item (services/fair_labels.py)
+    kind = models.CharField(max_length=10)                      # "session" or "booth"
+    title = models.CharField(max_length=200, blank=True)        # only to recognise it in the admin site
+    goals = models.JSONField(default=dict)                      # {"job": 0, "explore": 1, "learn": 2, "network": 0}
+    skills = models.JSONField(default=list)                     # skills a session teaches
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.kind}: {self.title}"
 
 
 class FairPlan(models.Model):
@@ -161,9 +194,11 @@ class FairPlan(models.Model):
     registration = models.OneToOneField("career_fairs.FairRegistration", on_delete=models.CASCADE,
                                         related_name="plan")
     goals = models.JSONField(default=list)
-    # {"employers": [...], "sessions": [...], "schedule": [...], "summary": "..."}
+    # {"employers": [...], "extra": [...], "others": [...], "sessions": [...], "schedule": [...], ...}: see decide_plan
     plan = models.JSONField(default=dict)
-    provider = models.CharField(max_length=20)
+    provider = models.CharField(max_length=20, blank=True)  # who wrote the advice; empty if the AI was busy
+    facts_key = models.CharField(max_length=64, blank=True)  # changes when the goals, profile or fair change
+    is_basic = models.BooleanField(default=False)            # made while the AI was busy
     generated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):

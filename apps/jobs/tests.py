@@ -45,13 +45,12 @@ class SearchJobsTests(TestCase):
         self.assertEqual(titles(sort="salary_high"), ["Senior", "Junior", "Intern", "Python Developer"])
         self.assertEqual(titles(sort="salary_low"), ["Intern", "Junior", "Senior", "Python Developer"])
 
-    def test_more_options_panel_opens_when_used(self):
+    def test_more_options_button_counts_the_filters_in_use(self):
         url = reverse("jobs:list")
-        self.assertNotContains(self.client.get(url), 'class="collapse show"')
         self.assertContains(self.client.get(url, {"q": "python"}), "More options")
-        self.assertNotContains(self.client.get(url, {"q": "python"}), 'class="collapse show"')
-        self.assertContains(self.client.get(url, {"salary": "below_2000"}), 'class="collapse show"')
-        self.assertContains(self.client.get(url, {"sort": "salary_high"}), 'class="collapse show"')
+        self.assertNotContains(self.client.get(url, {"q": "python"}), "more-count")
+        self.assertContains(self.client.get(url, {"salary": "below_2000", "sort": "recent"}), '<span class="more-count">1<')
+        self.assertContains(self.client.get(url, {"salary": "below_2000", "sort": "salary_high"}), '<span class="more-count">2<')
 
     def test_applicant_can_still_open_a_closed_job(self):
         seeker = make_jobseeker()

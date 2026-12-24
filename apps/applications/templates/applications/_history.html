@@ -1,0 +1,25 @@
+{% comment %}
+Status history of an application, the same for the job seeker and the employer: every change, oldest first, with what
+the employer sent. Needs: history, application, company_name
+{% endcomment %}
+{% load cb_tags %}
+<section class="card" aria-labelledby="history-title">
+  <div class="card-header bg-white py-3"><h2 class="h6 mb-0" id="history-title">Status history</h2></div>
+  <ol class="timeline">
+    {% for entry in history %}
+      <li class="{% if entry.new_status == 'accepted' %}is-accepted{% elif entry.new_status == 'rejected' %}is-rejected{% endif %}">
+        <div class="timeline-head">
+          <span>
+            {% if not entry.old_status %}Application submitted {% status_badge entry.new_status entry.get_new_status_display %}
+            {% elif entry.old_status != entry.new_status %}Moved to {% status_badge entry.new_status entry.get_new_status_display %}
+            {% elif entry.has_interview %}Interview details sent
+            {% else %}Message sent{% endif %}
+          </span>
+          <span class="small text-muted text-nowrap">{{ entry.changed_at|date:"j M Y, H:i" }}</span>
+        </div>
+        <div class="small text-muted">by {% if entry.old_status %}{{ company_name }}{% else %}{{ application.applicant.full_name }}{% endif %}</div>
+        {% if entry.has_note %}{% include "applications/_note.html" with entry=entry %}{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+</section>

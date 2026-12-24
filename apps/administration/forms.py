@@ -4,11 +4,11 @@ from django import forms
 from apps.accounts.models import Role
 from apps.ai_tools.models import AISettings
 from apps.applications.models import ApplicationStatus
-from apps.core.forms import DATE_SORT_CHOICES, StyledFormMixin
+from apps.core.forms import DATE_SORT_CHOICES, FilterForm, StyledFormMixin
 from apps.jobs.models import JobStatus
 
 
-class UserFilterForm(StyledFormMixin, forms.Form):
+class UserFilterForm(FilterForm):
     """REQ_F129."""
 
     q = forms.CharField(required=False, max_length=100, label="Search",
@@ -19,14 +19,14 @@ class UserFilterForm(StyledFormMixin, forms.Form):
     sort = forms.ChoiceField(required=False, label="Sort by", choices=[*DATE_SORT_CHOICES, ("name", "Name (A-Z)")])
 
 
-class PostingFilterForm(StyledFormMixin, forms.Form):
+class PostingFilterForm(FilterForm):
     q = forms.CharField(required=False, max_length=100, label="Search",
                         widget=forms.TextInput(attrs={"placeholder": "Title or company"}))
     status = forms.ChoiceField(required=False, label="Status", choices=[("", "All statuses"), *JobStatus.choices, ("hidden", "Hidden")])
     sort = forms.ChoiceField(required=False, label="Sort by", choices=DATE_SORT_CHOICES)
 
 
-class ApplicationFilterForm(StyledFormMixin, forms.Form):
+class ApplicationFilterForm(FilterForm):
     q = forms.CharField(required=False, max_length=100, label="Search",
                         widget=forms.TextInput(attrs={"placeholder": "Applicant, vacancy or company"}))
     status = forms.ChoiceField(required=False, label="Status", choices=[("", "All statuses"), *ApplicationStatus.choices])
@@ -52,7 +52,7 @@ class AISettingsForm(StyledFormMixin, forms.ModelForm):
         fields = AISettings.TRACKED_FIELDS
 
 
-class SupportFilterForm(StyledFormMixin, forms.Form):
+class SupportFilterForm(FilterForm):
     q = forms.CharField(required=False, max_length=100, label="Search",
                         widget=forms.TextInput(attrs={"placeholder": "Name, email or message"}))
     topic = forms.ChoiceField(required=False, label="Topic")

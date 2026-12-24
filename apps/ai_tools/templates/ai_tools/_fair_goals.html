@@ -1,0 +1,22 @@
+{# The goals form of the plan page. Needs: form, goal_options, plan #}
+<form method="post" data-once>
+  {% csrf_token %}
+  {% include "includes/form_errors.html" %}
+  <fieldset{% if form.goals.errors %} aria-describedby="goals_error"{% endif %}>
+    <legend class="visually-hidden">What do you want from this fair?</legend>
+    <div class="goal-grid">
+      {% for goal in goal_options %}
+        <label class="goal-card" for="id_goals_{{ forloop.counter0 }}">
+          <input type="checkbox" class="form-check-input" name="goals" value="{{ goal.value }}" id="id_goals_{{ forloop.counter0 }}"{% if goal.checked %} checked{% endif %}>
+          <i class="bi {{ goal.icon }}" aria-hidden="true"></i>
+          <span><span class="goal-name">{{ goal.label }}</span><span class="goal-hint">{{ goal.hint }}</span></span>
+        </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+  {% if form.goals.errors %}<div class="invalid-feedback d-block mb-2" id="goals_error">{{ form.goals.errors.0 }}</div>{% endif %}
+  <div class="d-flex flex-wrap align-items-center gap-2 gap-sm-3">
+    <button class="btn btn-accent goal-submit" type="submit" data-loading-text="Making your plan… up to a minute"><i class="bi bi-stars" aria-hidden="true"></i> {% if plan %}Update my plan{% else %}Create my plan{% endif %}</button>
+    <span class="small text-muted">{% if plan %}The same goals give the same plan, unless your profile or the fair has changed.{% else %}You can choose more than one. This can take up to a minute.{% endif %}</span>
+  </div>
+</form>

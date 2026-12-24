@@ -2,21 +2,26 @@
 import io
 import json
 import urllib.error
+from datetime import timedelta
 from unittest import mock
 
-from django.test import TestCase, override_settings
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.applications.services import submit_application
-from apps.career_fairs.models import AgendaSession, FairParticipation, FairRegistration
+from apps.career_fairs.models import AgendaSession, CareerFair, FairParticipation, FairRegistration
 from apps.core.testing import make_admin, make_employer, make_fair, make_job, make_jobseeker, pdf_upload
 from apps.jobs.models import SavedJob
 
-from .models import AIRequestLog, AISettings, FairPlan, FlagStatus, ResumeAnalysis, VerifiedResume
-from .schemas import AIResponseError, clean_analysis
+from .models import AIRequestLog, AISettings, FairPlan, FlagStatus, JobRecommendation, ResumeAnalysis, VerifiedResume
+from .schemas import AIResponseError, clean_analysis, clean_fair_labels, clean_skill_check, clean_skill_import
+from .services import fair_rules
 from .services.gemini import GeminiProvider
 from .services.offline import OfflineProvider
 from .services.providers import AIServiceError
+from .services.recommendations import candidate_payload, claim_update, without_contact_details
 from .services.verified_resume import (_remove_term, compare_lines, find_lost_lines, find_unsupported,
                                        group_repeated_places, restore_lost_lines)
 
@@ -234,7 +239,7 @@ class RecommendationTests(TestCase):
         self.client.force_login(self.seeker)
 
     def test_ranked_and_filtered(self):
-        results = self.client.post(reverse("ai_tools:recommended_jobs")).context["results"]
+        results = self.client.post(reverse("ai_tools:recommended_jobs")).context["saved"]["results"]
         titles = [r["job"].title for r in results]
         self.assertEqual(titles[0], "Django Dev")
         self.assertNotIn("Applied", titles)
@@ -248,14 +253,81 @@ class RecommendationTests(TestCase):
 
     def test_find_jobs_teaser_uses_the_latest_results(self):
         jobs_page = reverse("jobs:list")
-        self.assertContains(self.client.get(jobs_page), "Find jobs for me")  # not asked yet
+        self.assertContains(self.client.get(jobs_page), 'data-state="due"')  # the page starts the first one itself
         self.client.post(reverse("ai_tools:recommended_jobs"))
         response = self.client.get(jobs_page)
-        self.assertEqual(response.context["teaser"]["results"][0]["job"].title, "Django Dev")
+        self.assertEqual(response.context["teaser"]["saved"]["results"][0]["job"].title, "Django Dev")
         self.assertContains(response, "All vacancies")
         self.assertIsNone(self.client.get(jobs_page, {"q": "python"}).context["teaser"])  # hidden while searching
         again = self.client.get(reverse("ai_tools:recommended_jobs"))  # opened from the teaser: no new AI call
-        self.assertEqual(again.context["results"][0]["job"].title, "Django Dev")
+        self.assertEqual(again.context["saved"]["results"][0]["job"].title, "Django Dev")
+
+    def teaser(self):
+        return self.client.get(reverse("jobs:list")).context["teaser"]["saved"]
+
+    def state(self):
+        return self.client.get(reverse("jobs:list")).context["teaser"]["update_state"]
+
+    def test_results_are_still_there_after_logging_in_again(self):
+        self.client.post(reverse("ai_tools:recommended_jobs"))
+        self.client.logout()
+        self.client.force_login(self.seeker)
+        self.assertEqual(self.teaser()["results"][0]["job"].title, "Django Dev")
+        self.assertEqual(self.state(), "")
+        self.client.force_login(make_jobseeker())
+        self.assertIsNone(self.teaser())  # another job seeker does not see them
+
+    def test_updates_by_itself_only_when_something_changed(self):
+        update = reverse("ai_tools:recommended_jobs_update")
+        with mock.patch.object(OfflineProvider, "rank_jobs", autospec=True, side_effect=OfflineProvider.rank_jobs) as ask:
+            self.assertContains(self.client.get(reverse("core:dashboard")), "data-rec-update")
+            self.assertEqual(self.client.post(update).json(), {"updated": True})  # the first time needs no click
+            self.assertEqual(self.client.post(update).json(), {"updated": False, "waiting": False})  # nothing changed
+            self.assertNotContains(self.client.get(reverse("core:dashboard")), "data-rec-update")
+            self.assertEqual(ask.call_count, 1)
+            make_job(self.good.employer.user, title="New job", skills="Python")
+            self.assertContains(self.client.get(reverse("jobs:list")), "data-rec-update")
+            self.assertEqual(self.client.post(update).json(), {"updated": True})
+            self.assertIn("New job", [r["job"].title for r in self.teaser()["results"]])
+            profile = self.seeker.jobseeker_profile
+            profile.skills = "Python, Tableau, R"
+            profile.save()
+            self.assertEqual(self.client.post(update).json(), {"updated": True})
+            self.assertEqual(ask.call_count, 3)
+
+    def test_failed_update_keeps_the_old_results_and_waits(self):
+        self.client.post(reverse("ai_tools:recommended_jobs"))
+        make_job(self.good.employer.user, title="New job", skills="Python")
+        with mock.patch.object(OfflineProvider, "rank_jobs", side_effect=AIResponseError("bad")):
+            self.assertEqual(self.client.post(reverse("ai_tools:recommended_jobs_update")).json(), {"updated": False})
+            self.assertContains(self.client.post(reverse("ai_tools:recommended_jobs")), "Django Dev")
+        self.assertEqual(self.teaser()["results"][0]["job"].title, "Django Dev")
+        self.assertEqual(self.state(), "")  # tried a moment ago
+
+    def test_first_update_that_fails_leaves_the_button(self):
+        with mock.patch.object(OfflineProvider, "rank_jobs", side_effect=AIServiceError("busy")):
+            self.assertEqual(self.client.post(reverse("ai_tools:recommended_jobs_update")).json(), {"updated": False})
+        page = self.client.get(reverse("jobs:list"))
+        self.assertContains(page, "Find jobs for me")
+        self.assertNotContains(page, "data-rec-update")
+
+    def test_second_page_waits_instead_of_asking_twice(self):
+        profile = self.seeker.jobseeker_profile
+        self.assertTrue(claim_update(profile))
+        self.assertFalse(claim_update(profile))
+        with mock.patch.object(OfflineProvider, "rank_jobs") as ask:
+            answer = self.client.post(reverse("ai_tools:recommended_jobs_update")).json()
+        self.assertEqual((answer, ask.called), ({"updated": False, "waiting": True}, False))
+        JobRecommendation.objects.update(tried_at=timezone.now() - timedelta(minutes=10))  # it never finished
+        self.assertEqual(self.client.post(reverse("ai_tools:recommended_jobs_update")).json(), {"updated": True})
+
+    def test_contact_details_are_not_sent(self):
+        text = "Siti, siti@mail.com, 012-345 6789, +60 12-345 6789, https://linkedin.com/in/siti. Intern 2023 - 2026, CGPA 3.65"
+        cleaned = without_contact_details(text)
+        for part in ("siti@mail.com", "345", "linkedin"):
+            self.assertNotIn(part, cleaned)
+        self.assertIn("Intern 2023 - 2026, CGPA 3.65", cleaned)
+        self.assertNotIn("student@example.com", candidate_payload(self.seeker.jobseeker_profile)["resume_text"])
 
 
 class FairPrepTests(TestCase):
@@ -298,7 +370,192 @@ class FairPrepTests(TestCase):
         self.client.post(self.url, {"goals": ["network"]})
         self.fair.description = "Changed"
         self.fair.save()
+        self.assertNotContains(self.client.get(self.url), "fair details have changed")  # makes no difference to the plan
+        AgendaSession.objects.update(end_time="09:30")
         self.assertContains(self.client.get(self.url), "fair details have changed")
+
+    def test_list_shows_the_next_fair_and_past_ones(self):
+        url = reverse("ai_tools:fair_prep_list")
+        self.assertContains(self.client.get(url), "Create my plan")
+        self.client.post(self.url, {"goals": ["learn"]})
+        page = self.client.get(url)
+        self.assertContains(page, "Plan ready")
+        self.assertEqual([row["booths"] for row in page.context["upcoming"]], [1])  # approved booths only
+        AgendaSession.objects.update(end_time="09:30")
+        self.assertContains(self.client.get(url), "Plan needs an update")
+        CareerFair.objects.update(status="cancelled")
+        page = self.client.get(url)
+        self.assertEqual((len(page.context["upcoming"]), len(page.context["closed"])), (0, 1))
+        self.assertContains(page, "View saved plan")
+        self.client.force_login(make_jobseeker())
+        self.assertContains(self.client.get(url), "Register for a career fair first")
+
+    # --- the same goals always give the same plan ---
+    def plan(self, *goals):
+        self.client.post(self.url, {"goals": goals})
+        return FairPlan.objects.get()
+
+    def test_same_goals_give_the_same_plan_without_asking_the_ai_again(self):
+        first = self.plan("job", "learn")
+        calls = AIRequestLog.objects.count()
+        again = self.plan("learn", "job")  # the order of the goals doesn't matter
+        self.assertEqual((again.plan, again.generated_at), (first.plan, first.generated_at))
+        self.assertEqual(AIRequestLog.objects.count(), calls)
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+
+    def test_changing_goals_and_back_gives_the_same_choices(self):
+        def choices(plan):
+            return plan.plan["schedule"], [(e["company"], e["score"]) for e in plan.plan["employers"]]
+        first = choices(self.plan("job"))
+        self.assertNotEqual(choices(self.plan("explore")), first)
+        self.assertEqual(choices(self.plan("job")), first)
+
+    def test_each_session_is_read_once_for_all_students(self):
+        with mock.patch.object(OfflineProvider, "label_fair_items", autospec=True,
+                               side_effect=OfflineProvider.label_fair_items) as read:
+            self.plan("job")
+            other = make_jobseeker()
+            registration = FairRegistration.objects.create(fair=self.fair, job_seeker=other.jobseeker_profile)
+            self.client.force_login(other)
+            self.client.post(reverse("ai_tools:fair_prep", args=[registration.id]), {"goals": ["learn"]})
+            self.assertEqual(read.call_count, 1)
+            AgendaSession.objects.update(title="Docker and Kubernetes workshop")
+            self.client.post(reverse("ai_tools:fair_prep", args=[registration.id]), {"goals": ["learn"]})
+            self.assertEqual([item["title"] for item in read.call_args.args[1]], ["Docker and Kubernetes workshop"])
+
+    def test_the_ai_reading_decides_what_a_vague_session_is_for(self):
+        AgendaSession.objects.create(fair=self.fair, title="Coffee with alumni", session_type="talk",
+                                     start_time="11:00", end_time="11:30")
+        def read(provider, items):
+            reply = [{"id": n, "network": 2 if i.get("title") == "Coffee with alumni" else 0, "skills": []}
+                     for n, i in enumerate(items)]
+            return clean_fair_labels({"results": reply}, items)
+        with mock.patch.object(OfflineProvider, "label_fair_items", read):
+            self.assertIn("Coffee with alumni", [s["title"] for s in self.plan("network").plan["sessions"]])
+            self.assertNotIn("Coffee with alumni", [s["title"] for s in self.plan("job").plan["sessions"]])
+
+    def test_busy_ai_gives_a_basic_plan_and_the_next_press_completes_it(self):
+        with mock.patch.object(OfflineProvider, "label_fair_items", side_effect=AIServiceError("busy")):
+            plan = self.plan("job")
+        self.assertTrue(plan.is_basic and plan.plan["employers"])
+        self.assertContains(self.client.get(self.url), "basic plan")
+        with mock.patch.object(OfflineProvider, "fair_advice", side_effect=AIServiceError("busy")):
+            self.assertTrue(self.plan("job").is_basic)
+        plan = self.plan("job")
+        self.assertFalse(plan.is_basic)
+        self.assertTrue(plan.plan["employers"][0]["advice"])
+
+
+class FairRulesTests(SimpleTestCase):
+    """The fixed rules of the career fair plan (services/fair_rules.py)."""
+
+    @staticmethod
+    def booth(number, skills="Python", purpose="hiring", **extra):
+        return {"id": number, "company": f"Company {number:02}", "booth_number": str(number), "field_of_study": "computing",
+                "skills": skills.split(", ") if skills else [],
+                "label": {"goals": fair_rules.BOOTH_PURPOSE_GOALS[purpose], "skills": []}, **extra}
+
+    @staticmethod
+    def talk(number, start, end, skills=(), title="Talk", topics="", **goals):
+        label = {"goals": {"job": 0, "explore": 0, "learn": 0, "network": 0, **goals}, "skills": list(skills)}
+        return {"id": number, "title": title, "topics": topics, "location": "", "start": start, "end": end, "label": label}
+
+    def test_score_parts(self):
+        booth = fair_rules.score_booth(self.booth(1, "Python, Docker"), "Python", "computing", ["job"])
+        self.assertEqual((booth["parts"], booth["score"], booth["group"]), ({"skills": 30, "goals": 30, "field": 10}, 70, "must"))
+        self.assertEqual((booth["matched"], booth["missing"]), (["Python"], ["Docker"]))
+
+    def test_learning_goal_counts_the_skills_a_student_still_misses(self):
+        def goal_points(skills, about="Python", field="computing"):
+            return fair_rules.score_booth(self.booth(1, skills), about, field, ["learn"])["parts"]["goals"]
+        self.assertEqual(goal_points("Python, Docker, REST API"), 30)
+        self.assertEqual(goal_points("Python, Docker"), 15)
+        self.assertEqual(goal_points("Python"), 0)                              # nothing new to learn there
+        self.assertEqual(goal_points("Welding, CNC", field="business"), 0)      # not the student's area
+
+    def test_many_booths_equal_scores_and_minimum(self):
+        booths = [self.booth(n, "Python" if n % 4 == 0 else "Welding", "hiring" if n % 4 == 0 else "showcase") for n in range(1, 41)]
+        suggested, others = fair_rules.rank_booths(booths, "Python", "", ["job"])
+        self.assertEqual([b["id"] for b in suggested], list(range(4, 41, 4)))  # equal scores: alphabetical
+        self.assertEqual(len(others), 30)
+        self.assertEqual(fair_rules.rank_booths(list(reversed(booths)), "Python", "", ["job"])[0], suggested)
+        self.assertEqual(len(fair_rules.rank_booths(booths, "", "", ["job"])[0]), 3)  # nothing matches: still three
+
+    def day(self, start, end, talks=(), booths=30):
+        items, visited = fair_rules.build_schedule(start, end, [self.booth(n) for n in range(1, booths + 1)], list(talks))
+        return [f"{i['start']}-{i['end']} {i['kind']}" for i in items], len(visited)
+
+    def test_short_fair_has_a_break_before_two_talks(self):
+        rows, visits = self.day("09:00", "13:00", [self.talk(1, "11:00", "12:00"), self.talk(2, "12:00", "13:00")])
+        self.assertEqual(rows, ["09:00-09:20 booth", "09:25-09:45 booth", "09:50-10:10 booth", "10:15-10:35 booth",
+                                "10:35-11:00 break", "11:00-12:00 session", "12:00-13:00 session"])
+        self.assertEqual(visits, 4)
+
+    def test_full_day_has_lunch_and_breaks(self):
+        rows, visits = self.day("09:00", "17:00")
+        self.assertEqual(visits, 6)
+        self.assertIn("10:35-10:50 break", rows)
+        self.assertIn("12:30-13:30 lunch", self.day("09:00", "17:00", [self.talk(1, "14:00", "15:00")])[0])
+        self.assertIn("12:30-13:30 lunch", self.day("09:00", "17:00", [self.talk(1, "11:00", "12:30")])[0])
+
+    def test_lunch_moves_around_a_talk(self):
+        self.assertIn("13:00-14:00 lunch", self.day("09:00", "17:00", [self.talk(1, "12:00", "13:00")])[0])
+        self.assertIn("11:45-12:30 lunch", self.day("09:00", "17:00", [self.talk(1, "10:45", "11:45"), self.talk(2, "12:30", "14:30")])[0])
+
+    def test_nobody_is_busy_for_too_long(self):
+        """Any day: no overlaps, a rest in time, and lunch on a full day."""
+        import random
+        chance = random.Random(7)
+        for _ in range(1500):
+            start, end = chance.choice([("09:00", "17:00"), ("10:00", "16:00"), ("09:00", "13:00"), ("08:30", "18:00")])
+            first, last = fair_rules.to_minutes(start), fair_rules.to_minutes(end)
+            sessions = []
+            for n in range(chance.randint(0, 8)):
+                begin = chance.randrange(first, last - 90, 15)
+                sessions.append(self.talk(n, fair_rules._to_text(begin), fair_rules._to_text(begin + chance.choice([30, 45, 60, 90])), learn=2))
+            talks = fair_rules.choose_talks(sessions, ["learn"], [], "", start, end)
+            items, _ = fair_rules.build_schedule(start, end, [self.booth(n) for n in range(1, 20)], talks)
+            times = [(fair_rules.to_minutes(i["start"]), fair_rules.to_minutes(i["end"]), i["kind"]) for i in items]
+            self.assertTrue(all(a[1] <= b[0] for a, b in zip(times, times[1:])), items)
+            self.assertTrue(first <= times[0][0] and times[-1][1] <= last)
+            self.assertEqual(sum(1 for t in times if t[2] == "session"), len(talks))
+            if (start, end) != ("09:00", "13:00"):
+                lunch = next(t for t in times if t[2] == "lunch")
+                self.assertGreaterEqual(lunch[1] - lunch[0], 45)
+            since = None
+            for begin, finish, kind in times:
+                if kind in ("lunch", "break", "free"):
+                    since = None
+                    continue
+                since = begin if since is None else since
+                self.assertLessEqual(finish - since, 120, items)  # two hours at most, and only for talks in a row
+
+    def test_a_missing_skill_brings_in_the_session_that_teaches_it(self):
+        api = self.talk(1, "10:00", "11:00", ["REST API"], learn=1)
+        self.assertEqual(len(fair_rules.choose_talks([api], ["job"], ["REST API"], "Python", "09:00", "17:00")), 1)
+        self.assertEqual(fair_rules.choose_talks([api], ["job"], [], "Python, REST API", "09:00", "17:00"), [])
+        known = self.talk(2, "10:00", "11:00", ["REST API"], learn=2)
+        self.assertEqual(fair_rules.choose_talks([known], ["learn"], [], "REST API", "09:00", "17:00"), [])  # nothing new to learn
+
+    def test_talks_never_overlap_and_leave_time_for_booths(self):
+        docker = self.talk(1, "10:00", "11:00", ["Docker"], learn=2)
+        plain = self.talk(2, "10:30", "11:30", learn=2)
+        self.assertEqual([t["id"] for t in fair_rules.choose_talks([plain, docker], ["learn"], ["Docker"], "", "09:00", "17:00")], [1])
+        many = [self.talk(n, f"{9 + n:02}:00", f"{10 + n:02}:00", learn=2) for n in range(6)]
+        self.assertEqual(len(fair_rules.choose_talks(many, ["learn"], [], "", "09:00", "17:00")), 3)
+        self.assertEqual(len(fair_rules.choose_talks(many, ["learn"], [], "", "09:00", "13:00")), 2)
+
+    def test_ai_labels_are_checked(self):
+        items = [{"kind": "session", "title": "API", "type": "talk", "topics": ""},
+                 {"kind": "booth", "purpose": "hiring", "roles": "Dev"},
+                 {"kind": "session", "title": "Clinic", "type": "resume_clinic", "topics": ""}]
+        reply = {"results": [{"id": 0, "learn": 2, "job": 9, "skills": ["rest api", "a, b"]}, {"id": 1, "job": 2, "skills": ["x"]}]}
+        labels = clean_fair_labels(reply, items)
+        self.assertEqual(labels[0], {"goals": {"job": 0, "explore": 0, "learn": 2, "network": 0}, "skills": ["REST API"]})
+        self.assertEqual((labels[1]["goals"]["network"], labels[1]["skills"]), (1, []))
+        self.assertEqual(labels[2], fair_rules.basic_label(items[2]))  # left out by the AI
+        with self.assertRaises(AIResponseError):
+            clean_fair_labels({"results": []}, items)
 
 
 class GeminiProviderTests(TestCase):
@@ -317,6 +574,18 @@ class GeminiProviderTests(TestCase):
         request = urlopen.call_args[0][0]
         self.assertEqual(request.get_header("X-goog-api-key"), "test-key")  # key in a header, not the URL
         self.assertNotIn("test-key", request.full_url)
+
+    def test_fair_plan_requests(self):
+        provider = GeminiProvider(api_key="test-key", model="gemini-test")
+        items = [{"kind": "session", "title": "Coffee with alumni", "type": "talk", "topics": ""}]
+        labels = {"results": [{"id": 0, "job": 0, "explore": 1, "learn": 0, "network": 2, "skills": []}]}
+        with mock.patch("urllib.request.urlopen", return_value=self.reply(labels)) as urlopen:
+            self.assertEqual(provider.label_fair_items(items)[0]["goals"]["network"], 2)
+        self.assertIn("Coffee with alumni", urlopen.call_args[0][0].data.decode())
+        advice = {"booths": [{"id": 7, "advice": "Talk about your shop project."}, {"id": 99, "advice": "x"}], "summary": "Hi."}
+        with mock.patch("urllib.request.urlopen", return_value=self.reply(advice)):
+            result = provider.fair_advice({"skills": "Python"}, ["Network"], [{"id": 7, "company": "Acme"}], [])
+        self.assertEqual(result, {"booths": {7: "Talk about your shop project."}, "summary": "Hi."})
 
     def test_bad_shape_rejected(self):
         with self.assertRaises(AIResponseError):
@@ -456,3 +725,119 @@ class GeminiRetryTests(TestCase):
     def test_dropped_connection_is_tried_again_but_a_timeout_is_not(self):
         self.assertEqual(self.send(urllib.error.URLError("reset"), self.reply('{"ok": 1}')), ({"ok": 1}, 2))
         self.assertEqual(self.send(TimeoutError("timed out"))[1], 1)
+
+
+class SkillCheckTests(TestCase):
+    """The "Check with AI" button of the skills boxes."""
+
+    def check(self, user, skills, **data):
+        self.client.force_login(user)
+        return self.client.post(reverse("ai_tools:check_skills"), {"skills": skills, **data})
+
+    def test_suggests_spelling_and_capitals_for_employers_and_job_seekers(self):
+        for user in (make_employer(), make_jobseeker()):
+            suggestions = self.check(user, "dajngo, rest api, Python").json()["suggestions"]
+            self.assertEqual([(s["from"], s["to"][0], s["reason"]) for s in suggestions],
+                             [("dajngo", "Django", "Spelling"), ("rest api", "REST API", "Capital letters")])
+        self.assertEqual(AIRequestLog.objects.filter(feature="skill_check").count(), 2)
+
+    def test_quick_check_never_calls_the_ai(self):
+        answer = self.check(make_employer(), "dajngo, python", quick="1").json()
+        self.assertEqual([s["from"] for s in answer["suggestions"]], ["dajngo"])
+        self.assertFalse(AIRequestLog.objects.exists())
+
+    def test_only_signed_in_job_seekers_and_employers(self):
+        self.assertEqual(self.client.post(reverse("ai_tools:check_skills"), {"skills": "x"}).status_code, 302)
+        self.assertEqual(self.check(make_admin(), "dajngo").status_code, 403)
+
+    def test_busy_or_switched_off_ai_still_gives_the_common_spellings(self):
+        employer = make_employer()
+        with mock.patch.object(OfflineProvider, "check_skills", side_effect=AIServiceError("busy")):
+            answer = self.check(employer, "dajngo").json()
+        self.assertIn("busy", answer["message"])
+        self.assertEqual(answer["suggestions"][0]["to"], ["Django"])
+        AISettings.objects.update_or_create(pk=1, defaults={"skill_check_enabled": False})
+        self.assertIn("turned off", self.check(employer, "dajngo").json()["message"])
+
+    def test_limit_per_account(self):
+        employer = make_employer()
+        with mock.patch("apps.ai_tools.views.skill_check.CHECKS_PER_HOUR", 1):
+            self.check(employer, "dajngo")
+            self.assertIn("many times", self.check(employer, "dajngo").json()["message"])
+
+    def test_ai_reply_is_checked(self):
+        skills = ["dajngo", "Docker Kubernetes", "asdfgh", "Preact", "postgresql", "GitLab", "batik printing"]
+        reply = {"results": [
+            {"item": "dajngo", "status": "fix", "correct": ["django"]},                     # capitals from our own list
+            {"item": "Docker Kubernetes", "status": "split", "correct": ["docker", "Kubernetes"]},
+            {"item": "asdfgh", "status": "not_skill", "correct": []},
+            {"item": "Preact", "status": "fix", "correct": ["React"]},                      # a real skill is never changed
+            {"item": "postgresql", "status": "ok", "correct": ["postgresql"]},
+            {"item": "GitLab", "status": "not_skill"},
+            {"item": "batik printing", "status": "fix", "correct": ["Batik Printing"]},
+            {"item": "Hacking", "status": "fix", "correct": ["Invented"]}]}                 # not something the person typed
+        self.assertEqual([(s["from"], s["to"], s["reason"]) for s in clean_skill_check(reply, skills)], [
+            ("dajngo", ["Django"], "Spelling"), ("Docker Kubernetes", ["Docker", "Kubernetes"], "Comma missing"),
+            ("asdfgh", [], "Not recognised as a skill"), ("postgresql", ["PostgreSQL"], "Capital letters"),
+            ("batik printing", ["Batik Printing"], "Capital letters")])
+        with self.assertRaises(AIResponseError):
+            clean_skill_check({"results": "none"}, skills)
+
+    def test_each_form_has_its_button(self):
+        employer = make_employer()
+        fair = make_fair()
+        self.client.force_login(employer)
+        for url in (reverse("jobs:create"), reverse("career_fairs:join", args=[fair.id])):
+            self.assertContains(self.client.get(url), "Check with AI")
+        self.client.force_login(make_jobseeker())
+        page = self.client.get(reverse("accounts:profile"))
+        self.assertContains(page, "Import from resume")
+        self.assertNotContains(page, "Check with AI")
+
+
+class SkillImportTests(TestCase):
+    """The "Import from resume" button on the job seeker profile."""
+
+    RESUME = """SKILLS
+Programming: python (intermediate), HTML/CSS, reactjs
+Soft skills: Teamwork, Communication
+Languages: English, Malay
+PROJECTS
+- Built a shop with Django and MySQL"""
+
+    def load(self, user, **data):
+        self.client.force_login(user)
+        return self.client.post(reverse("ai_tools:import_skills"), data)
+
+    def test_new_skills_go_after_the_ones_already_there(self):
+        answer = self.load(make_jobseeker(skills=""), skills="git, python").json()
+        self.assertEqual((answer["skills"], answer["added"]), ("Git, Python, Django, SQL", 2))
+
+    def test_a_file_chosen_but_not_saved_is_used_and_not_stored(self):
+        user = make_jobseeker(with_resume=False)
+        answer = self.load(user, skills="", resume=pdf_upload(self.RESUME)).json()
+        self.assertEqual(answer["skills"], "Python, HTML, CSS, React")  # no soft skills or languages
+        self.assertIsNone(user.jobseeker_profile.profile_resume)
+
+    def test_problems_are_explained(self):
+        user = make_jobseeker(with_resume=False)
+        self.assertIn("Choose your resume", self.load(user, skills="").json()["message"])
+        wrong = SimpleUploadedFile("cv.pdf", b"not a pdf")
+        self.assertIn("not a valid PDF", self.load(user, skills="", resume=wrong).json()["message"])
+        with mock.patch.object(OfflineProvider, "import_skills", side_effect=AIServiceError("busy")):
+            answer = self.load(user, skills="", resume=pdf_upload(self.RESUME)).json()
+        self.assertIn("busy", answer["message"])
+        self.assertIn("Python", answer["skills"])
+
+    def test_only_for_job_seekers(self):
+        self.assertEqual(self.load(make_employer()).status_code, 403)
+
+    def test_ai_reply_is_checked(self):
+        reply = {"skills": [{"skill": "python", "written": "python (intermediate)"}, {"skill": "React", "written": "reactjs"},
+                            {"skill": "Docker", "written": "Docker"},          # not in the resume
+                            {"skill": "Flask"},                                # doesn't say where
+                            {"skill": "Teamwork", "written": "Teamwork"}, {"skill": "English", "written": "English"},
+                            {"skill": "MySQL", "written": "Django and MySQL"}, {"skill": "mysql", "written": "MySQL"}]}
+        self.assertEqual(clean_skill_import(reply, self.RESUME), ["Python", "React", "MySQL"])
+        with self.assertRaises(AIResponseError):
+            clean_skill_import({}, self.RESUME)

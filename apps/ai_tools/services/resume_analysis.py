@@ -1,10 +1,12 @@
 """F15 Analyse and Evaluate Resume."""
+from apps.core.skills import without_typos
+
 from ..models import AIFeature, AISettings, ResumeAnalysis
 from .providers import call_ai
 
 
 def job_payload(job):
-    return {"title": job.title, "skills": job.skills_required, "description": job.description,
+    return {"title": job.title, "skills": without_typos(job.skills_required), "description": job.description,
             "requirements": job.requirements}
 
 

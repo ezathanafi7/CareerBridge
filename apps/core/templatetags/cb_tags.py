@@ -69,6 +69,14 @@ def errored_fields(form):
 
 
 @register.filter
+def skill_name(name):
+    """The official way to write a common skill: 'rest api' -> 'REST API'. Other names stay as they are."""
+    from apps.core.skills import OFFICIAL_NAMES
+
+    return OFFICIAL_NAMES.get(name.lower(), name)
+
+
+@register.filter
 def split_skills(text):
     """'Python, Django, SQL' -> ['Python', 'Django', 'SQL'] for showing skills as a list."""
     from apps.core.skills import clean_skills_text

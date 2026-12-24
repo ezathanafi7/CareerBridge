@@ -7,8 +7,9 @@
   <li class="breadcrumb-item"><a href="{% url 'applications:job_applicants' application.job.id %}">{{ application.job.title }}</a></li>
   <li class="breadcrumb-item active" aria-current="page">{{ profile.full_name }}</li>
 </ol></nav>
-<div class="row g-4">
-  <div class="col-lg-8">
+{# Wide screens: the status box on the right follows the scrolling. Phones: applicant, status box, history #}
+<div class="review-layout">
+  <div class="review-part">
     <div class="card mb-4"><div class="card-body">
       <div class="d-flex justify-content-between flex-wrap gap-2">
         <div><h1 class="h4 mb-1">{{ profile.full_name }}</h1>
@@ -26,6 +27,13 @@
     </div></div>
 
     <div class="card mb-4"><div class="card-body">
+      <h2 class="h6">Skills match (profile)</h2>
+      <p class="small text-muted mb-2">{{ skill_match.score }}% of the vacancy's skills appear in the profile.</p>
+      {% for skill in skill_match.matched %}<span class="badge text-bg-success me-1 mb-1">{{ skill|skill_name }}</span>{% endfor %}
+      {% for skill in skill_match.missing %}<span class="badge text-bg-light border me-1 mb-1">{{ skill|skill_name }}</span>{% endfor %}
+    </div></div>
+
+    <div class="card mb-4"><div class="card-body">
       <h2 class="h6">Cover note</h2>
       {% if application.cover_note %}<p class="text-prewrap mb-0">{{ application.cover_note }}</p>{% else %}<p class="text-muted mb-0">No cover note.</p>{% endif %}
     </div></div>
@@ -36,15 +44,17 @@
     </div></div>
   </div>
 
-  <div class="col-lg-4">
-    <div class="card mb-4"><div class="card-body">
-      <h2 class="h6">Update status</h2>
-      <form method="post" action="{% url 'applications:update_status' application.id %}" novalidate data-once data-warn-unsaved>
+  <div class="status-part">
+    <section class="card follow-box" aria-labelledby="status-title">
+      <h2 class="follow-title" id="status-title">Update status</h2>
+      {% if interview %}<p class="follow-note"><i class="bi bi-calendar-check" aria-hidden="true"></i> <span>Interview sent: <strong>{% if interview.interview_date %}{{ interview.interview_date|date:"D, j M Y" }}{% if interview.interview_time %} at {{ interview.interview_time|time:"g:i A" }}{% endif %}{% else %}{{ interview.interview_location }}{% endif %}</strong></span></p>{% endif %}
+      <form class="follow-form" method="post" action="{% url 'applications:update_status' application.id %}" novalidate data-once data-warn-unsaved>
         {% csrf_token %}
         <input type="hidden" name="seen_status" value="{{ application.status }}">
         {% include "includes/field.html" with field=form.status %}
-        {# Optional: shown to the applicant at the top of their application page #}
-        <fieldset class="interview-fields">
+        {# Only for shortlisted applicants: static/js/app.js shows it when Shortlisted is chosen, and the form checks it #}
+        <p class="small text-muted mb-3" data-interview-hint hidden><i class="bi bi-info-circle" aria-hidden="true"></i> To invite this applicant to an interview, choose Shortlisted.</p>
+        <fieldset class="interview-fields" data-interview-fields>
           <legend class="form-label">Interview details (optional)</legend>
           <div class="row g-2">
             <div class="col-sm-6">{% include "includes/field.html" with field=form.interview_date wrapper_class="mb-0" %}</div>
@@ -53,30 +63,12 @@
           </div>
         </fieldset>
         {% include "includes/field.html" with field=form.message %}
-        <button class="btn btn-accent w-100" type="submit">Save status</button>
+        <p class="small text-muted mb-0">You decide the status. AI scores never change it.</p>
+        <div class="follow-save"><button class="btn btn-accent w-100" type="submit">Save status</button></div>
       </form>
-      <p class="small text-muted mt-2 mb-0">You decide the status. AI scores never change it.</p>
-    </div></div>
-
-    <div class="card mb-4"><div class="card-body">
-      <h2 class="h6">Skills match (profile)</h2>
-      <p class="small text-muted mb-2">{{ skill_match.score }}% of the vacancy's skills appear in the profile.</p>
-      {% for skill in skill_match.matched %}<span class="badge text-bg-success me-1 mb-1">{{ skill }}</span>{% endfor %}
-      {% for skill in skill_match.missing %}<span class="badge text-bg-light border me-1 mb-1">{{ skill }}</span>{% endfor %}
-    </div></div>
-
-    <div class="card"><div class="card-body">
-      <h2 class="h6">Status history</h2>
-      <ul class="list-unstyled small mb-0">
-        {% for entry in history %}
-          <li class="{% if not forloop.last %}mb-3{% endif %}">{{ entry.changed_at|date:"j M Y, H:i" }}:
-            {% if entry.old_status == entry.new_status %}<strong>New details sent</strong>
-            {% else %}{% if entry.old_status %}{{ entry.get_old_status_display }} &rarr; {% endif %}<strong>{{ entry.get_new_status_display }}</strong>{% endif %}
-            <span class="text-muted">({{ entry.changed_by.full_name|default:"system" }})</span>
-            {% if entry.has_note %}{% include "applications/_note.html" with entry=entry %}{% endif %}</li>
-        {% endfor %}
-      </ul>
-    </div></div>
+    </section>
   </div>
+
+  <div class="history-part">{% include "applications/_history.html" with company_name=application.job.employer.company_name %}</div>
 </div>
 {% endblock %}

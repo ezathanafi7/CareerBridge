@@ -12,7 +12,7 @@
   {% csrf_token %}
   {% include "includes/form_errors.html" %}
   <div class="row g-4">
-    <div class="col-lg-7">
+    <div class="col-lg-8">
       <div class="card"><div class="card-body">
         <h2 class="h6 text-muted text-uppercase mb-3">Personal details</h2>
         {% include "includes/field.html" with field=form.full_name %}
@@ -28,13 +28,13 @@
         </div>
         {% include "includes/field.html" with field=form.institution %}
         <h2 class="h6 text-muted text-uppercase mt-2 mb-3">Skills and experience</h2>
-        {% include "includes/field.html" with field=form.skills %}
+        {% include "includes/skills_field.html" with field=form.skills import_resume=True %}
         {% include "includes/field.html" with field=form.experience_summary %}
       </div></div>
     </div>
-    <div class="col-lg-5">
-      <div class="card"><div class="card-body">
-        <h2 class="h6 text-muted text-uppercase mb-3">Profile resume</h2>
+    {# Follows the scrolling, so the profile can be saved from anywhere on the page #}
+    <div class="col-lg-4">
+      <div class="card follow-box"><h2 class="follow-title">Profile resume</h2><div class="follow-body">
         {% if profile_resume %}
           <p class="mb-2"><i class="bi bi-file-earmark-pdf text-danger" aria-hidden="true"></i>
             <a href="{% url 'accounts:resume' profile_resume.id %}">{{ profile_resume.original_name }}</a>
@@ -47,9 +47,9 @@
           <p class="text-muted small">You have not uploaded a resume yet.</p>
         {% endif %}
         {% include "includes/field.html" with field=form.resume %}
+        <button type="submit" class="btn btn-accent w-100">Save profile</button>
       </div></div>
     </div>
   </div>
-  <div class="mt-4"><button type="submit" class="btn btn-accent">Save profile</button></div>
 </form>
 {% endblock %}

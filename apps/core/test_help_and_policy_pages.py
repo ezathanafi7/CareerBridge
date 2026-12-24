@@ -173,8 +173,9 @@ class DashboardSetupPanelTests(TestCase):
         Application.objects.create(job=job, applicant=profile, resume=profile.profile_resume)
         self.client.force_login(employer)
         response = self.client.get(reverse("core:dashboard"))
-        self.assertContains(response, "1 application waiting for review")
-        self.assertContains(response, f"{job.title}</a> closes")
+        self.assertContains(response, "1 applicant to review")
+        self.assertContains(response, "Vacancy closes")
+        self.assertContains(response, f"{job.title}, 1 application so far")
 
 
 class FairCalendarTests(TestCase):

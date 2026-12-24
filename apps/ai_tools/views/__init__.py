@@ -4,6 +4,7 @@
 - verified_resume.py  : F16 Generate Verified Resume
 - recommendations.py  : F17 View Recommended Jobs
 - fair_prep.py        : F18 Prepare for Career Fair with AI
+- skill_check.py      : "Check with AI" and "Import from resume" beside the skills boxes
 """
 from django.shortcuts import render
 

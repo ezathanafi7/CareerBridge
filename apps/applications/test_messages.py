@@ -8,7 +8,7 @@ from django.utils import timezone
 from apps.core.testing import make_employer, make_job, make_jobseeker
 
 from .models import ApplicationStatus
-from .services import submit_application
+from .services import change_status, submit_application
 
 
 class InterviewMessageTests(TestCase):
@@ -69,3 +69,46 @@ class InterviewMessageTests(TestCase):
         self.shortlist_with_interview()
         self.client.force_login(make_jobseeker())
         self.assertEqual(self.client.get(reverse("applications:history", args=[self.application.id])).status_code, 404)
+
+    def test_interviews_are_only_for_shortlisted_applicants(self):
+        self.client.force_login(self.employer)
+        for status in ("pending", "accepted", "rejected"):
+            for details in ({"interview_date": self.date.isoformat()}, {"interview_location": "KL"}):
+                response = self.client.post(self.url, {"status": status, **details})
+                self.assertContains(response, "Choose Shortlisted to send interview details")
+        self.assertEqual(self.application.history.count(), 1)
+        self.client.post(self.url, {"status": "pending", "message": "We are still reviewing."})  # a message is always possible
+        self.assertEqual(self.application.history.last().message, "We are still reviewing.")
+        with self.assertRaises(ValueError):
+            change_status(self.application, "pending", self.employer, {"interview_date": self.date})
+
+    def test_interview_card_goes_away_when_no_longer_shortlisted(self):
+        self.shortlist_with_interview()
+        self.client.post(self.url, {"status": "pending"})
+        self.client.force_login(self.seeker)
+        page = self.client.get(reverse("applications:history", args=[self.application.id]))
+        self.assertNotContains(page, "Interview with")
+        self.assertContains(page, "Menara GreenLeaf")  # still in the history
+
+    def test_both_sides_see_the_same_history(self):
+        self.shortlist_with_interview()
+        self.client.post(self.url, {"status": "shortlisted", "interview_date": self.date.isoformat()})
+
+        def history(user, name):
+            self.client.force_login(user)
+            page = self.client.get(reverse(name, args=[self.application.id])).content.decode()
+            return page[page.index('aria-labelledby="history-title"'):page.index("</ol>", page.index('class="timeline"'))]
+        employer_sees = history(self.employer, "applications:applicant_detail")
+        self.assertEqual(employer_sees, history(self.seeker, "applications:history"))
+        for text in ("Application submitted", "Moved to", "Interview details sent", f"by {self.employer.company.company_name}"):
+            self.assertIn(text, employer_sees)
+
+    def test_interview_stays_on_top_after_a_newer_message(self):
+        self.shortlist_with_interview()
+        self.client.post(self.url, {"status": "shortlisted", "message": "Please bring your transcript."})
+        self.assertContains(self.client.get(reverse("applications:applicant_detail", args=[self.application.id])), "Interview sent:")
+        self.client.force_login(self.seeker)
+        page = self.client.get(reverse("applications:history", args=[self.application.id]))
+        self.assertContains(page, "Interview with")
+        self.assertContains(page, "Copy location")
+        self.assertContains(page, "Latest message from")

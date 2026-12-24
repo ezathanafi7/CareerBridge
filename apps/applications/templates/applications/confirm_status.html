@@ -11,7 +11,7 @@
       <dt>Status now</dt><dd>{{ application.get_status_display }} → <strong>{{ new_status_label }}</strong></dd>
     </dl>
     <p>{% if new_status == 'accepted' or new_status == 'rejected' %}This is a final decision.{% endif %}
-      The applicant will see this change{% if details %}, together with your interview details or message{% endif %}.</p>
+      The applicant will see this change{% if details %}, together with your message{% endif %}.</p>
     <form method="post" action="{% url 'applications:update_status' application.id %}" class="d-flex gap-2">
       {% csrf_token %}
       <input type="hidden" name="status" value="{{ new_status }}">

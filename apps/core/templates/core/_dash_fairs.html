@@ -1,0 +1,36 @@
+{# My career fairs: the next one with the start of its plan, then the two after it. Needs: fairs, ai #}
+<section class="card dash-card" aria-labelledby="fairs-title">
+  <div class="dash-head"><h2 id="fairs-title">My career fairs</h2>
+    <a class="dash-link" href="{% url 'career_fairs:my_registrations' %}">View all &rsaquo;</a></div>
+  {% for registration in fairs %}
+    {% with fair=registration.fair plan=registration.saved_plan %}
+    {% if forloop.first %}
+      <div class="dash-body">
+        <div class="d-flex gap-3">
+          <div class="fair-date" aria-hidden="true"><span class="fair-date-month">{{ fair.date|date:"M" }}</span><span class="fair-date-day">{{ fair.date|date:"j" }}</span><span class="fair-date-weekday">{{ fair.date|date:"D" }}</span></div>
+          <div class="min-w-0"><span class="prep-when">{% if registration.days_left == 0 %}Today{% elif registration.days_left == 1 %}Tomorrow{% else %}In {{ registration.days_left }} days{% endif %}</span>
+            <a class="dash-title" href="{% url 'career_fairs:detail' fair.id %}">{{ fair.name }}</a>
+            <span class="small text-muted d-block">{{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }} &middot; {{ fair.venue|default:fair.mode }}</span></div>
+        </div>
+        {% if ai.fair_prep_enabled or plan %}
+          {% if registration.stops %}
+            <ol class="dash-stops" aria-label="Start of your plan">
+              {% for stop in registration.stops %}<li><span>{{ stop.start }}</span><i class="bi {% if stop.kind == 'session' %}bi-mic{% else %}bi-shop{% endif %}" aria-hidden="true"></i><span class="text-truncate">{{ stop.title }}</span></li>{% endfor %}
+            </ol>
+          {% elif not plan %}<p class="small text-muted my-3">No plan yet. Choose your goals and get a timetable for the day.</p>{% endif %}
+          <a class="btn btn-sm {% if plan %}btn-outline-accent{% else %}btn-accent{% endif %}{% if plan and not registration.stops %} mt-3{% endif %}" href="{% url 'ai_tools:fair_prep' registration.id %}">{% if plan %}Open my plan{% else %}<i class="bi bi-stars" aria-hidden="true"></i> Create my plan{% endif %}</a>
+        {% endif %}
+      </div>
+    {% else %}
+      {% if forloop.counter == 2 %}<ul class="dash-mini" aria-label="Later fairs">{% endif %}
+        <li><a href="{% url 'ai_tools:fair_prep_list' %}"><span class="min-w-0"><strong class="text-truncate">{{ fair.name }}</strong><span class="text-muted">{{ fair.date|date:"D, j M Y" }}</span></span>
+          <span class="mini-state{% if plan %} is-ready{% endif %}">{% if plan %}<i class="bi bi-check-circle-fill" aria-hidden="true"></i> Plan ready{% else %}No plan yet{% endif %}</span></a></li>
+      {% if forloop.last %}</ul>{% endif %}
+    {% endif %}
+    {% endwith %}
+  {% empty %}
+    <div class="dash-empty"><i class="bi bi-calendar-event" aria-hidden="true"></i>
+      <p>Register for a career fair and get a plan for the day.</p>
+      <a class="btn btn-sm btn-accent" href="{% url 'career_fairs:list' %}">See upcoming fairs</a></div>
+  {% endfor %}
+</section>

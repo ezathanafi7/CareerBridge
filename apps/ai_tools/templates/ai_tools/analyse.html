@@ -95,19 +95,31 @@
 </div>
 {% endif %}
 
-<section class="card card-body mt-4 tutorial" aria-labelledby="tutorial-title">
-  <h2 class="h5" id="tutorial-title">New here? How it works</h2>
-  <ol class="tutorial-steps">
-    <li><i class="bi bi-bookmark-star" aria-hidden="true"></i><h3>1. Save a job</h3><p>Press Save job on any vacancy you like.</p></li>
-    <li><i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i><h3>2. Pick a resume</h3><p>Use your profile resume, or drop in another PDF.</p></li>
-    <li><i class="bi bi-bar-chart-line" aria-hidden="true"></i><h3>3. Read your score</h3><p>See which keywords match, which are missing, and tips in plain language.</p></li>
-    <li><i class="bi bi-pencil-square" aria-hidden="true"></i><h3>4. Improve it</h3><p>Follow the tips and check again. Below {{ threshold }}%, you can also get an improved version.</p></li>
-  </ol>
-  <h2 class="h5 mt-4">What your score is made of</h2>
-  <div class="rubric-bar" aria-hidden="true">{% for part in rubric %}<span style="flex:{{ part.weight }}"></span>{% endfor %}</div>
-  <ul class="rubric-list">
-    {% for part in rubric %}<li><strong>{{ part.label }} {{ part.weight }}%</strong><span>{{ part.hint }}</span></li>{% endfor %}
-  </ul>
-  <p class="small text-muted mt-3 mb-0">The score is a guide. It is not an official score from any employer's ATS, and employers never see it.</p>
+<section class="card mt-4 guide" aria-label="Guide">
+  <div class="guide-part">
+    <h2 class="h5">New here? How it works</h2>
+    <ol class="guide-steps">
+      <li><span class="guide-icon"><i class="bi bi-bookmark-star" aria-hidden="true"></i></span>
+        <div><h3>1. Save a job</h3><p>Press Save job on any vacancy you like.</p></div></li>
+      <li><span class="guide-icon"><i class="bi bi-file-earmark-arrow-up" aria-hidden="true"></i></span>
+        <div><h3>2. Pick a resume</h3><p>Use your profile resume, or choose another PDF.</p></div></li>
+      <li><span class="guide-icon"><i class="bi bi-bar-chart-line" aria-hidden="true"></i></span>
+        <div><h3>3. Read your score</h3><p>See which keywords match, which are missing, and tips in plain language.</p></div></li>
+      <li><span class="guide-icon"><i class="bi bi-pencil-square" aria-hidden="true"></i></span>
+        <div><h3>4. Improve it</h3><p>Follow the tips and check again. Below {{ threshold }}%, you can also get an improved version.</p></div></li>
+    </ol>
+  </div>
+  <div class="guide-part">
+    <h2 class="h5">What your score is made of</h2>
+    <div class="rubric-bar" aria-hidden="true">{% for part in rubric %}<span style="flex:{{ part.weight }}"></span>{% endfor %}</div>
+    <ul class="guide-score">
+      {% for part in rubric %}
+        <li><div class="guide-score-top"><h3>{{ part.label }}</h3><span>{{ part.weight }}%</span></div>
+          <div class="guide-bar" aria-hidden="true"><span style="width:{{ part.weight }}%"></span></div>
+          <p>{{ part.hint }}</p></li>
+      {% endfor %}
+    </ul>
+    <p class="small text-muted mt-lg-3 mb-0">The score is a guide. It is not an official score from any employer's ATS, and employers never see it.</p>
+  </div>
 </section>
 {% endblock %}

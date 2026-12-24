@@ -11,7 +11,7 @@ from django.views.decorators.http import require_POST
 
 from apps.accounts.services import get_company, get_jobseeker_profile, save_resume
 from apps.ai_tools.models import AISettings
-from apps.ai_tools.services.recommendations import has_enough_information, remembered
+from apps.ai_tools.services.recommendations import has_enough_information, saved_recommendations, update_state
 from apps.applications.forms import ApplyForm
 from apps.applications.models import Application
 from apps.applications.services import AlreadyApplied, submit_application
@@ -50,8 +50,7 @@ def recommendation_teaser(request, form, page_obj):
     profile = get_jobseeker_profile(user)
     if not has_enough_information(profile):
         return {"needs_profile": True}
-    results, _ = remembered(request.session, profile)
-    return {"results": results}
+    return {"saved": saved_recommendations(profile), "update_state": update_state(profile)}
 
 
 def job_detail(request, id):

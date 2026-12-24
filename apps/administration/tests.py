@@ -113,7 +113,7 @@ class AdminTests(TestCase):
     def test_ai_settings_validation_and_audit(self):
         url = reverse("administration:ai_settings")
         base = {"resume_threshold": 70, "analysis_enabled": "on", "generation_enabled": "on",
-                "recommendation_enabled": "on", "fair_prep_enabled": "on"}
+                "recommendation_enabled": "on", "fair_prep_enabled": "on", "skill_check_enabled": "on"}
         self.client.post(url, {**base, "resume_threshold": 150})
         self.assertEqual(AISettings.load().resume_threshold, 70)
         self.client.post(url, {**base, "resume_threshold": 60, "fair_prep_enabled": ""})

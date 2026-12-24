@@ -4,7 +4,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Industry
 from apps.core.choices import FieldOfStudy
-from apps.core.forms import DATE_SORT_CHOICES, StyledFormMixin, clean_skills_field
+from apps.core.forms import DATE_SORT_CHOICES, FilterForm, StyledFormMixin, clean_skills_field
 
 from .models import JobPosting, JobStatus, JobType
 
@@ -50,7 +50,7 @@ class JobPostingForm(StyledFormMixin, forms.ModelForm):
         return closing_date
 
 
-class JobSearchForm(StyledFormMixin, forms.Form):
+class JobSearchForm(FilterForm):
     """Search bar on the job list. Every field is optional (REQ_F027, REQ_F028)."""
 
     q = forms.CharField(required=False, max_length=100, label="Keyword",
@@ -67,16 +67,11 @@ class JobSearchForm(StyledFormMixin, forms.Form):
         ("recent", "Most recent"), ("oldest", "Least recent"),
         ("salary_high", "Highest salary"), ("salary_low", "Lowest salary")])
 
+    always_more_options = True
+
     def is_searching(self):
         """True when a keyword, location or any filter or sort is in use."""
-        data = self.data if self.is_bound else {}
-        return bool(data.get("q") or data.get("location")) or self.has_more_options()
-
-    def has_more_options(self):
-        """True when a filter under More options is in use, so the page opens that panel."""
-        data = self.data if self.is_bound else {}
-        changed_sort = data.get("sort", "recent") not in ("", "recent")
-        return changed_sort or any(data.get(name) for name in ("job_type", "field_of_study", "salary"))
+        return self.is_bound and bool(self.data.get("q") or self.data.get("location") or self.options_in_use())
 
     def active_filters(self):
         """One removable chip per filter in use: [{"label": "Location: Kuala Lumpur", "remove_url": "?q=..."}]."""
@@ -96,7 +91,7 @@ class JobSearchForm(StyledFormMixin, forms.Form):
         return chips
 
 
-class CompanySearchForm(StyledFormMixin, forms.Form):
+class CompanySearchForm(FilterForm):
     """Search bar on the Companies page."""
 
     q = forms.CharField(required=False, max_length=100, label="Search",
@@ -106,7 +101,7 @@ class CompanySearchForm(StyledFormMixin, forms.Form):
                              choices=[("name", "Name (A-Z)"), ("vacancies", "Most vacancies")])
 
 
-class PostingFilterForm(StyledFormMixin, forms.Form):
+class PostingFilterForm(FilterForm):
     """Filter form on My job postings (employer): keyword, status and sort."""
 
     q = forms.CharField(required=False, max_length=100, label="Search",

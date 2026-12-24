@@ -28,13 +28,12 @@
       </div></div>
     </div>
     <div class="col-lg-4">
-      <div class="card"><div class="card-body">
-        <h2 class="h6 text-muted text-uppercase mb-3">Logo (optional)</h2>
+      <div class="card follow-box"><h2 class="follow-title">Logo (optional)</h2><div class="follow-body">
         {% if company.logo %}<img src="{{ company.logo.url }}" alt="{{ company.company_name }} logo" class="img-fluid rounded border mb-3" style="max-height:120px">{% endif %}
         {% include "includes/field.html" with field=form.logo %}
+        <button type="submit" class="btn btn-accent w-100">Save company profile</button>
       </div></div>
     </div>
   </div>
-  <div class="mt-4"><button type="submit" class="btn btn-accent">Save company profile</button></div>
 </form>
 {% endblock %}

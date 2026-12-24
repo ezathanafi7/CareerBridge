@@ -5,9 +5,10 @@ but it only does keyword matching (no semantic matching), and every page says wh
 """
 import re
 
-from apps.core.skills import clean_skills_text, mentioned_in
+from apps.core.skills import clean_skills_text, job_skills_in, mentioned_in, spelling_suggestions
 
 from .. import schemas
+from .fair_rules import basic_label
 
 HEADINGS = {
     "summary": ("summary", "profile", "objective", "about me", "career objective", "professional summary"),
@@ -55,6 +56,14 @@ def _skill_match(required_text, candidate_text):
     matched = [skill for skill in required if mentioned_in(candidate_text, skill)]
     missing = [skill for skill in required if skill not in matched]
     return required, matched, missing
+
+
+def known_skills_in_resume(resume_text):
+    """Common job skills in the skills section of the resume, or in all of it if that section is missing or very short."""
+    in_section = job_skills_in("\n".join(split_sections(resume_text).get("skills", [])), any_case=True)
+    if len(in_section) >= 3:
+        return in_section
+    return list(dict.fromkeys([*in_section, *job_skills_in(resume_text)]))
 
 
 class OfflineProvider:
@@ -179,40 +188,23 @@ class OfflineProvider:
         return schemas.clean_ranking({"results": results}, {job["id"] for job in jobs})
 
     # ---- F18 -------------------------------------------------------------------------------------
-    def fair_plan(self, candidate, goals, employers, sessions):
-        about = f"{candidate['skills']}\n{candidate['resume_text']}"
-        employer_results, all_gaps = [], []
-        for employer in employers:
-            skills_text = ", ".join([employer["required_skills"], *[v["skills"] for v in employer["vacancies"]]])
-            required, matched, missing = _skill_match(skills_text, about)
-            score = round(len(matched) / len(required) * 80) if required else 40
-            if "job" in goals and employer["booth_purpose"] in ("hiring", "internships", "graduate_programme"):
-                score += 10
-            if "explore" in goals and employer["booth_purpose"] == "showcase":
-                score += 15
-            if "network" in goals:
-                score += 5
-            if employer["field_of_study"] and employer["field_of_study"] == candidate["field_of_study"]:
-                score += 10
-            all_gaps += missing
-            reason = (f"Your {', '.join(matched[:3])} match what they look for." if matched
-                      else "Few direct skill matches, but worth a visit for your goals.")
-            employer_results.append({"id": employer["id"], "score": score, "highlight_skills": matched[:6],
-                                     "skill_gaps": missing[:6], "reason": reason})
+    def label_fair_items(self, items):
+        return [basic_label(item) for item in items]
 
-        goal_types = {"learn": {"workshop", "resume_clinic"}, "explore": {"talk", "panel"}, "network": {"panel"},
-                      "job": {"resume_clinic"}}
-        wanted_types = set().union(*(goal_types.get(goal, set()) for goal in goals)) if goals else set()
-        session_results = []
-        for session in sessions:
-            covers = [gap for gap in dict.fromkeys(all_gaps) if mentioned_in(session["topics"], gap)]
-            if covers:
-                session_results.append({"id": session["id"], "reason": f"Covers your skill gap(s): {', '.join(covers[:3])}."})
-            elif session["type"] in wanted_types:
-                session_results.append({"id": session["id"], "reason": "Fits your goals for this fair."})
+    def fair_advice(self, candidate, goals, booths, sessions):
+        advice = {}
+        for booth in booths:
+            if booth["candidate_has"]:
+                advice[booth["id"]] = (f"Give one example of how you used {booth['candidate_has'][0]}, then ask what a "
+                                       "normal week in the team looks like.")
+            else:
+                advice[booth["id"]] = "Introduce yourself in one sentence, then ask which skill to learn first."
+        return {"booths": advice, "summary": "Start with the booths that match you best and attend the sessions in your "
+                                             "plan. Bring copies of your resume and prepare a short introduction."}
 
-        return schemas.clean_fair_plan(
-            {"employers": employer_results, "sessions": session_results,
-             "summary": "Start with the booths that match you best and attend the sessions that cover your "
-                        "skill gaps. Bring copies of your resume and prepare a short introduction."},
-            {e["id"] for e in employers}, {s["id"] for s in sessions})
+    # ---- Skills check ------------------------------------------------------------------------------
+    def check_skills(self, skills):
+        return spelling_suggestions(", ".join(skills), capitals=True)
+
+    def import_skills(self, resume_text):
+        return known_skills_in_resume(resume_text)

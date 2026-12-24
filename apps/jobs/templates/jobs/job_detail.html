@@ -89,8 +89,8 @@
         <div class="card"><div class="card-body">
           <h2 class="h6">Your skills vs. this vacancy</h2>
           <p class="small text-muted mb-2">Based on the skills in your profile ({{ skill_match.score }}% of the required skills).</p>
-          {% for skill in skill_match.matched %}<span class="badge text-bg-success me-1 mb-1">{{ skill }}</span>{% endfor %}
-          {% for skill in skill_match.missing %}<span class="badge text-bg-light border me-1 mb-1">{{ skill }}</span>{% endfor %}
+          {% for skill in skill_match.matched %}<span class="badge text-bg-success me-1 mb-1">{{ skill|skill_name }}</span>{% endfor %}
+          {% for skill in skill_match.missing %}<span class="badge text-bg-light border me-1 mb-1">{{ skill|skill_name }}</span>{% endfor %}
         </div></div>
       {% endif %}
     {% elif not user.is_authenticated and job.is_open %}

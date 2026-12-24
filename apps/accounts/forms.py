@@ -156,7 +156,8 @@ class JobSeekerProfileForm(StyledFormMixin, forms.ModelForm):
         labels = {"linkedin_url": "LinkedIn profile (optional)", "experience_summary": "Experience summary (optional)",
                   "location": "City / area (optional)"}
         help_texts = {"location": "For example, Shah Alam, Selangor. A full home address isn't needed."}
-        widgets = {"experience_summary": forms.Textarea(attrs={"rows": 5})}
+        widgets = {"experience_summary": forms.Textarea(attrs={"rows": 5}),
+                   "skills": forms.Textarea(attrs={"rows": 2})}  # grows with the text (see .skills-check in style.css)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

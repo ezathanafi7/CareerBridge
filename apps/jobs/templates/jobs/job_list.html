@@ -6,21 +6,7 @@
     <div class="page-hero-head"><span class="page-hero-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
       <div><h1>Find a job or internship</h1>
         <p>Search vacancies from employers on CareerBridge by title, skill, company or location.</p></div></div>
-    <form method="get" class="hero-search-card" role="search">
-      <div class="row g-2">
-        <div class="col-lg-8">{% include "includes/field.html" with field=form.q wrapper_class="mb-0" %}</div>
-        <div class="col-lg-4">{% include "includes/field.html" with field=form.location wrapper_class="mb-0" %}</div>
-      </div>
-      <div class="collapse{% if form.has_more_options %} show{% endif %}" id="moreFilters">
-        <div class="row g-2 pt-2">
-          <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.job_type wrapper_class="mb-0" %}</div>
-          <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.field_of_study wrapper_class="mb-0" %}</div>
-          <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.salary wrapper_class="mb-0" %}</div>
-          <div class="col-sm-6 col-lg-3">{% include "includes/field.html" with field=form.sort wrapper_class="mb-0" %}</div>
-        </div>
-      </div>
-      {% url 'jobs:list' as clear_url %}{% include "includes/filter_buttons.html" with clear_url=clear_url more_target="moreFilters" more_open=form.has_more_options %}
-    </form>
+    {% url 'jobs:list' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
   </div>
 </section>
 {% endblock %}

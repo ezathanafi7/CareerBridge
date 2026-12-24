@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import AIRequestLog, AISettingChange, AISettings, FairPlan, ResumeAnalysis, VerifiedResume
+from .models import AIRequestLog, AISettingChange, AISettings, FairItemLabel, FairPlan, ResumeAnalysis, VerifiedResume
 
 admin.site.register(AISettings)
 
@@ -24,6 +24,12 @@ class ResumeAnalysisAdmin(admin.ModelAdmin):
 @admin.register(VerifiedResume)
 class VerifiedResumeAdmin(admin.ModelAdmin):
     list_display = ("job_seeker", "version", "new_score", "created_at")
+
+
+@admin.register(FairItemLabel)
+class FairItemLabelAdmin(admin.ModelAdmin):
+    list_display = ("title", "kind", "goals", "skills", "created_at")
+    list_filter = ("kind",)
 
 
 @admin.register(FairPlan)

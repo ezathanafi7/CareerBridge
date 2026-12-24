@@ -58,8 +58,11 @@
     </ul></div>
   </div>
 
-  <div class="col-lg-4">
-    <div class="card"><div class="card-body">
+  {# Follows the scrolling; on phones it comes first, before the long list of employers #}
+  <div class="col-lg-4 order-first order-lg-last">
+    <div class="card follow-box">
+      <h2 class="follow-title">{% if registration %}Your registration{% elif participation %}Your request{% elif user.is_portal_admin %}Manage{% else %}Join this fair{% endif %}</h2>
+      <div class="follow-body">
       {% if not user.is_authenticated %}
         {% if fair.registration_open %}
           <p>Sign in as a job seeker to register for this fair. Registration is never completed automatically: you
@@ -88,6 +91,8 @@
           <a class="btn btn-outline-accent w-100" href="{% url 'career_fairs:employer_fairs' %}">Manage participation</a>
         {% elif fair.open_for_employers %}
           <a class="btn btn-accent w-100" href="{% url 'career_fairs:join' fair.id %}">Join this fair</a>
+        {% else %}
+          <p class="text-muted mb-0">This fair is not taking new employers.</p>
         {% endif %}
       {% elif user.is_portal_admin %}
         <a class="btn btn-accent w-100" href="{% url 'career_fairs:manage_fair' fair.id %}">Manage this fair</a>

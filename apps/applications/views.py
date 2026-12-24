@@ -52,19 +52,29 @@ def my_applications(request):
     })
 
 
+def _current_interview(application, history):
+    """The newest interview sent to a shortlisted applicant. After any other status it only stays in the history."""
+    if application.status != ApplicationStatus.SHORTLISTED:
+        return None
+    return next((entry for entry in reversed(history) if entry.has_interview), None)
+
+
 @jobseeker_required
 def application_history(request, id):
     """One application: the latest interview details or message, progress, full history and the vacancy."""
     application = get_object_or_404(Application.objects.select_related("job__employer", "resume"),
                                     id=id, applicant__user=request.user)
-    history = list(application.history.select_related("changed_by"))
+    history = list(application.history.all())
     reached = {entry.new_status: entry.changed_at for entry in history}   # when each status was last reached
-    latest_note = next((entry for entry in reversed(history) if entry.has_note), None)
+    interview = _current_interview(application, history)
+    message = next((entry for entry in reversed(history) if entry.has_note), None)
+    if message and message.has_interview:
+        message = None  # shown with the interview, or only in the history when that is no longer planned
     # Opening the page marks the employer's messages as read (the "New message" tag goes away)
     application.seen_by_applicant_at = timezone.now()
     application.save(update_fields=["seen_by_applicant_at"])
     return render(request, "applications/application_history.html", {
-        "application": application, "job": application.job, "history": history, "latest_note": latest_note,
+        "application": application, "job": application.job, "history": history, "interview": interview, "message": message,
         "shortlisted_at": reached.get(ApplicationStatus.SHORTLISTED),
         "decided_at": reached.get(application.status) if application.status in NEEDS_CONFIRMATION else None,
     })
@@ -101,12 +111,13 @@ def job_applicants(request, job_id):
 
 
 def _applicant_page(request, application, form):
+    history = list(application.history.all())
     return render(request, "applications/applicant_detail.html", {
         "application": application,
         "profile": application.applicant,
         "skill_match": skill_overlap(application.job.skills_required, application.applicant.skills),
         "form": form,
-        "history": application.history.select_related("changed_by"),
+        "history": history, "interview": _current_interview(application, history),
     })
 
 
@@ -114,7 +125,7 @@ def _applicant_page(request, application, form):
 def applicant_detail(request, id):
     """The applicant's profile, cover note and the resume sent with the application (REQ_F053)."""
     application = get_object_or_404(
-        Application.objects.select_related("job", "applicant__user", "resume"),
+        Application.objects.select_related("job__employer", "applicant__user", "resume"),
         id=id, job__employer__user=request.user,
     )
     return _applicant_page(request, application, StatusUpdateForm(initial={"status": application.status}))
@@ -124,7 +135,7 @@ def applicant_detail(request, id):
 @require_POST
 def update_status(request, id):
     """New status, with optional interview details and a message for the applicant (REQ_F054 - REQ_F056)."""
-    application = get_object_or_404(Application.objects.select_related("job", "applicant__user", "resume"),
+    application = get_object_or_404(Application.objects.select_related("job__employer", "applicant__user", "resume"),
                                     id=id, job__employer__user=request.user)
     form = StatusUpdateForm(request.POST)
     if not form.is_valid():

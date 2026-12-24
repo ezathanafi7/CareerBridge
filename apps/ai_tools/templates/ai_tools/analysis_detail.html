@@ -7,38 +7,21 @@
   <li class="breadcrumb-item active" aria-current="page">{{ analysis.job_title }}</li>
 </ol></nav>
 
-<div class="card mb-4"><div class="card-body d-flex flex-wrap align-items-center gap-4">
-  <div class="score-circle text-{{ analysis.overall_score|score_colour }}" role="img" aria-label="Score {{ analysis.overall_score }} out of 100">
-    <span class="score-number">{{ analysis.overall_score }}</span><span class="small text-muted">/ 100</span>
-  </div>
-  <div class="flex-grow-1">
-    <h1 class="h4 mb-1">Advisory ATS compatibility score</h1>
-    <p class="mb-1">For <strong>{{ analysis.job_title }}</strong>{% if analysis.job %} at {{ analysis.job.employer.company_name }}{% endif %}, analysed {{ analysis.created_at|date:"j M Y, H:i" }}.</p>
-    <p class="small text-muted mb-1"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> This score is advisory only. It is <strong>not</strong> an official ATS score and employers do not see it.</p>
-    {% include "ai_tools/_provider_note.html" with provider=analysis.provider %}
-  </div>
-  <div class="d-grid gap-2">
-    {% if can_apply %}<a class="btn btn-accent" href="{% url 'jobs:apply' analysis.job.id %}">Apply for this job</a>{% endif %}
-    <a class="btn btn-outline-secondary" href="{% url 'ai_tools:analyse' %}{% if analysis.job %}?job={{ analysis.job.id }}{% endif %}">Analyse again</a>
-  </div>
-</div></div>
-
-{% if offer_verified %}
-  <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center gap-3">
-    <div><strong>Your score is below {{ threshold }}%.</strong> We can rewrite your resume in an ATS-friendly format
-      using only the information already in your resume and profile. You review every change before downloading.
-      <span class="d-block small mt-1">“Verified” means we flag anything that wasn't in your original; it doesn't mean anyone has checked your qualifications.</span></div>
-    <form method="post" action="{% url 'ai_tools:generate_verified' analysis.id %}" data-once>{% csrf_token %}
-      <button class="btn btn-accent text-nowrap" type="submit" data-loading-text="Generating…">Generate verified resume</button></form>
-  </div>
-{% endif %}
-{% if versions %}
-  <p>Verified resumes from this analysis: {% for v in versions %}<a class="me-2" href="{% url 'ai_tools:verified_detail' v.id %}">Version {{ v.version }}</a>{% endfor %}</p>
-{% endif %}
-
 <div class="row g-4">
-  <div class="col-lg-7">
-    <div class="card h-100"><div class="card-body">
+  <div class="col-lg-8">
+    <div class="card mb-4"><div class="card-body d-flex flex-wrap flex-sm-nowrap align-items-center gap-4">
+      <div class="score-circle flex-shrink-0 text-{{ analysis.overall_score|score_colour }}" role="img" aria-label="Score {{ analysis.overall_score }} out of 100">
+        <span class="score-number">{{ analysis.overall_score }}</span><span class="small text-muted">/ 100</span>
+      </div>
+      <div>
+        <h1 class="h4 mb-1">Advisory ATS compatibility score</h1>
+        <p class="mb-1">For <strong>{{ analysis.job_title }}</strong>{% if analysis.job %} at {{ analysis.job.employer.company_name }}{% endif %}, analysed {{ analysis.created_at|date:"j M Y, H:i" }}.</p>
+        <p class="small text-muted mb-1"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> This score is advisory only. It is <strong>not</strong> an official ATS score and employers do not see it.</p>
+        {% include "ai_tools/_provider_note.html" with provider=analysis.provider %}
+      </div>
+    </div></div>
+
+    <div class="card mb-4"><div class="card-body">
       <h2 class="h5 mb-3">Score breakdown</h2>
       {% for label, score, explanation in analysis.breakdown_items %}
         <div class="mb-3">
@@ -50,8 +33,7 @@
         </div>
       {% endfor %}
     </div></div>
-  </div>
-  <div class="col-lg-5">
+
     <div class="card mb-4"><div class="card-body">
       <h2 class="h5">Keywords</h2>
       <h3 class="h6 text-success mt-3">Matched</h3>
@@ -59,11 +41,29 @@
       <h3 class="h6 text-danger mt-3">Missing</h3>
       {% for k in analysis.missing_keywords %}<span class="badge text-bg-light border border-danger-subtle me-1 mb-1">{{ k }}</span>{% empty %}<p class="small text-muted">None. Great!</p>{% endfor %}
     </div></div>
+
+    <div class="card"><div class="card-body">
+      <h2 class="h5">How to improve</h2>
+      <ul class="mb-0">{% for tip in analysis.recommendations %}<li class="mb-1">{{ tip }}</li>{% endfor %}</ul>
+    </div></div>
+  </div>
+
+  {# What to do with this result; follows the scrolling #}
+  <div class="col-lg-4">
+    <div class="card follow-box">
+      <h2 class="follow-title">What you can do</h2>
+      <div class="follow-body">
+        {% if offer_verified %}
+          <p class="mb-2"><strong>Your score is below {{ threshold }}%.</strong> We can rewrite your resume in an ATS-friendly format using only the information already in your resume and profile. You review every change before downloading.</p>
+          <p class="small text-muted">“Verified” means we flag anything that wasn't in your original; it doesn't mean anyone has checked your qualifications.</p>
+          <form method="post" action="{% url 'ai_tools:generate_verified' analysis.id %}" data-once>{% csrf_token %}
+            <button class="btn btn-accent w-100 mb-2" type="submit" data-loading-text="Generating…">Generate verified resume</button></form>
+        {% endif %}
+        {% if can_apply %}<a class="btn {% if offer_verified %}btn-outline-accent{% else %}btn-accent{% endif %} w-100 mb-2" href="{% url 'jobs:apply' analysis.job.id %}">Apply for this job</a>{% endif %}
+        <a class="btn btn-outline-secondary w-100" href="{% url 'ai_tools:analyse' %}{% if analysis.job %}?job={{ analysis.job.id }}{% endif %}">Analyse again</a>
+        {% if versions %}<p class="small mt-3 mb-0">Verified resumes from this analysis: {% for v in versions %}<a class="me-2" href="{% url 'ai_tools:verified_detail' v.id %}">Version {{ v.version }}</a>{% endfor %}</p>{% endif %}
+      </div>
+    </div>
   </div>
 </div>
-
-<div class="card mt-4"><div class="card-body">
-  <h2 class="h5">How to improve</h2>
-  <ul class="mb-0">{% for tip in analysis.recommendations %}<li class="mb-1">{{ tip }}</li>{% endfor %}</ul>
-</div></div>
 {% endblock %}

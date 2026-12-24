@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import analysis, fair_prep, recommendations, verified_resume
+from .views import analysis, fair_prep, recommendations, skill_check, verified_resume
 
 app_name = "ai_tools"
 
@@ -19,7 +19,11 @@ urlpatterns = [
     path("verified-resumes/<int:id>/download/", verified_resume.download, name="verified_download"),
     # F17
     path("recommended-jobs/", recommendations.recommended_jobs, name="recommended_jobs"),
+    path("recommended-jobs/update/", recommendations.recommended_jobs_update, name="recommended_jobs_update"),
     # F18
     path("fair-prep/", fair_prep.fair_prep_list, name="fair_prep_list"),
     path("fair-prep/<int:registration_id>/", fair_prep.fair_prep, name="fair_prep"),
+    # Skills box of the vacancy, profile and career fair forms
+    path("import-skills/", skill_check.import_skills, name="import_skills"),
+    path("check-skills/", skill_check.check_skills, name="check_skills"),
 ]

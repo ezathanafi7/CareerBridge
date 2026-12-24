@@ -2,7 +2,7 @@
 from django import forms
 from django.utils import timezone
 
-from apps.core.forms import DATE_SORT_CHOICES, StyledFormMixin, clean_skills_field
+from apps.core.forms import DATE_SORT_CHOICES, FilterForm, StyledFormMixin, clean_skills_field
 from apps.jobs.models import JobPosting
 
 from .models import AgendaSession, CareerFair, FairParticipation, ParticipationStatus
@@ -106,7 +106,7 @@ class ParticipationDecisionForm(StyledFormMixin, forms.Form):
         return cleaned
 
 
-class FairFilterForm(StyledFormMixin, forms.Form):
+class FairFilterForm(FilterForm):
     """Admin's career fair list: search by name and filter by status."""
 
     STATUS_CHOICES = [("", "All statuses"), ("draft", "Draft"), ("upcoming", "Upcoming or today"),
@@ -118,7 +118,7 @@ class FairFilterForm(StyledFormMixin, forms.Form):
     sort = forms.ChoiceField(required=False, label="Sort by", choices=DATE_SORT_CHOICES)
 
 
-class PublicFairFilterForm(StyledFormMixin, forms.Form):
+class PublicFairFilterForm(FilterForm):
     """Upcoming fairs page: search by name or venue and filter by type."""
 
     MODE_CHOICES = [("", "All types"), ("onsite", "On-site"), ("virtual", "Virtual"), ("hybrid", "Hybrid")]
@@ -132,7 +132,7 @@ class PublicFairFilterForm(StyledFormMixin, forms.Form):
 FAIR_SORT_CHOICES = [("soonest", "Soonest first"), ("latest", "Latest first")]
 
 
-class EmployerFairFilterForm(StyledFormMixin, forms.Form):
+class EmployerFairFilterForm(FilterForm):
     """Career fairs open for employers: search, type, joined or not, and sort."""
 
     SHOW_CHOICES = [("", "All fairs"), ("not_joined", "Not joined yet"), ("joined", "Already joined")]
@@ -144,7 +144,7 @@ class EmployerFairFilterForm(StyledFormMixin, forms.Form):
     sort = forms.ChoiceField(required=False, choices=FAIR_SORT_CHOICES, label="Sort by")
 
 
-class ParticipationFilterForm(StyledFormMixin, forms.Form):
+class ParticipationFilterForm(FilterForm):
     """My participation: search, request status, upcoming or past fairs, and sort."""
 
     WHEN_CHOICES = [("", "All"), ("upcoming", "Upcoming"), ("past", "Past")]
@@ -157,7 +157,7 @@ class ParticipationFilterForm(StyledFormMixin, forms.Form):
     sort = forms.ChoiceField(required=False, choices=FAIR_SORT_CHOICES, label="Sort by")
 
 
-class RegistrationFilterForm(StyledFormMixin, forms.Form):
+class RegistrationFilterForm(FilterForm):
     """My registrations (job seeker): search, which fairs (Upcoming by default), type and sort."""
 
     WHEN_CHOICES = [("upcoming", "Upcoming"), ("past", "Completed"), ("cancelled", "Cancelled"), ("all", "All statuses")]

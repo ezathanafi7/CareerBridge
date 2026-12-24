@@ -1,0 +1,11 @@
+{# "What to do next" on the job seeker and employer dashboards: three cards, and the rest behind a link. Needs: steps #}
+{% if steps %}
+<section class="mb-4" aria-labelledby="steps-title">
+  <h2 class="h5" id="steps-title">What to do next</h2>
+  <div class="next-steps">{% for step in steps|slice:":3" %}{% include "core/_next_step.html" %}{% endfor %}</div>
+  {% if steps|length > 3 %}
+    <details class="next-more"><summary><span class="when-closed">Show {{ steps|length|add:"-3" }} more</span><span class="when-open">Show less</span></summary>
+      <div class="next-steps">{% for step in steps|slice:"3:" %}{% include "core/_next_step.html" %}{% endfor %}</div></details>
+  {% endif %}
+</section>
+{% endif %}

@@ -4,30 +4,45 @@
 {% block hero %}
 <section class="page-band">
   <div class="container">
-    {% include "includes/page_header.html" with icon="bi-map" title="Prepare for a career fair with AI" subtitle="Get a plan of which booths to visit and which sessions to attend, for fairs you registered for." %}
+    {% include "includes/page_header.html" with icon="bi-map" title="Prepare for a career fair with AI" subtitle="Know which booths to visit, which sessions to attend and what to say." %}
   </div>
 </section>
 {% endblock %}
 {% block content %}
-<div class="row g-3">
-  {% for row in rows %}
-    {% with fair=row.registration.fair %}
-    <div class="col-md-6 col-xxl-4"><div class="card h-100"><div class="card-body d-flex flex-column">
-      <div class="d-flex justify-content-between gap-2"><h2 class="h6">{{ fair.name }}</h2>{% status_badge fair.status_css fair.display_status %}</div>
-      <div class="small text-muted mb-3">{{ fair.date|date:"D, j M Y" }}</div>
-      <div class="mt-auto">
-        {% if row.eligible %}
-          <a class="btn btn-sm btn-accent" href="{% url 'ai_tools:fair_prep' row.registration.id %}">{% if row.plan %}View my plan{% else %}Create my plan{% endif %}</a>
-        {% elif row.plan %}
-          <a class="btn btn-sm btn-outline-secondary" href="{% url 'ai_tools:fair_prep' row.registration.id %}">View saved plan</a>
-        {% else %}
-          <span class="small text-muted">Planning is closed for this fair.</span>
-        {% endif %}
-      </div>
-    </div></div></div>
-    {% endwith %}
-  {% empty %}
-    <div class="col-12"><div class="alert alert-info">Register for a career fair first. <a href="{% url 'career_fairs:list' %}">See upcoming fairs</a>.</div></div>
-  {% endfor %}
-</div>
+{% if not has_plan %}{% include "ai_tools/_fair_steps.html" %}{% endif %}
+
+{% if upcoming %}
+  <section class="mb-4" aria-labelledby="next-title">
+    <h2 class="h5" id="next-title">Your next fair</h2>
+    {% include "ai_tools/_fair_plan_card.html" with row=upcoming.0 featured=True %}
+  </section>
+  {% if upcoming|length > 1 %}
+    <section class="mb-4" aria-labelledby="later-title">
+      <h2 class="h5" id="later-title">Later fairs</h2>
+      <div class="prep-grid">{% for row in upcoming|slice:"1:" %}{% include "ai_tools/_fair_plan_card.html" with featured=False %}{% endfor %}</div>
+    </section>
+  {% endif %}
+{% else %}
+  <div class="card prep-empty mb-4"><div class="card-body">
+    <span class="prep-empty-icon"><i class="bi bi-calendar-plus" aria-hidden="true"></i></span>
+    <h2 class="h5">{% if closed %}No upcoming fairs{% else %}Register for a career fair first{% endif %}</h2>
+    <p>Once you register for a fair, you can make a plan for it here.</p>
+    <a class="btn btn-accent" href="{% url 'career_fairs:list' %}">See upcoming fairs</a>
+  </div></div>
+{% endif %}
+
+{% if closed %}
+  <section aria-labelledby="closed-title">
+    <h2 class="h5" id="closed-title">Past and cancelled fairs</h2>
+    <ul class="prep-closed">
+      {% for row in closed %}{% with fair=row.registration.fair %}
+        <li><div class="min-w-0"><strong>{{ fair.name }}</strong><span class="small text-muted d-block">{{ fair.date|date:"D, j M Y" }}</span></div>
+          <div class="d-flex align-items-center gap-3">{% status_badge fair.status_css fair.display_status %}
+            {% if row.plan %}<a href="{% url 'ai_tools:fair_prep' row.registration.id %}">View saved plan<span class="visually-hidden"> for {{ fair.name }}</span></a>{% endif %}</div></li>
+      {% endwith %}{% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+{% if upcoming %}<p class="small text-muted mt-3 mb-0">Going to another fair? <a href="{% url 'career_fairs:list' %}">See upcoming fairs</a></p>{% endif %}
 {% endblock %}

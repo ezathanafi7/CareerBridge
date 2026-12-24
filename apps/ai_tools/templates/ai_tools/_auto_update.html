@@ -1,0 +1,12 @@
+{# Recommendations that are missing or out of date: app.js gets new ones, then refreshes #recommendations. Needs: saved, update_state #}
+{% if update_state %}
+  <div class="rec-updating mb-2" data-rec-update="{% url 'ai_tools:recommended_jobs_update' %}" data-state="{{ update_state }}" hidden>{% csrf_token %}
+    <p class="small text-muted mb-2" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+      {% if saved %}Your profile or the vacancies changed. Looking for new matches…{% else %}Finding jobs that match your resume and profile. This can take a few seconds…{% endif %}</p>
+    {% if not saved %}
+      <div class="row g-3" aria-hidden="true">
+        {% for size in "123" %}<div class="col-md-6 col-lg-4{% if size != "1" %} d-none d-lg-block{% endif %}"><div class="card h-100"><div class="card-body rec-waiting"><span></span><span></span><span></span></div></div></div>{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endif %}

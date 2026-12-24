@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load cb_tags %}
 {% block title %}Plan: {{ fair.name }}{% endblock %}
 {% block hero %}
 <section class="page-band">
@@ -7,74 +8,101 @@
       <li class="breadcrumb-item"><a href="{% url 'ai_tools:fair_prep_list' %}">Career fair preparation</a></li>
       <li class="breadcrumb-item active" aria-current="page">{{ fair.name }}</li>
     </ol></nav>
-    {% include "includes/page_header.html" with icon="bi-map" title="My plan for "|add:fair.name subtitle=fair.date|date:"l, j F Y" %}
+    {% include "includes/page_header.html" with icon="bi-map" title="My plan for "|add:fair.name %}
+    <ul class="plan-facts">
+      <li><i class="bi bi-calendar3" aria-hidden="true"></i> {{ fair.date|date:"D, j M Y" }}</li>
+      <li><i class="bi bi-clock" aria-hidden="true"></i> {{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }}</li>
+      <li><i class="bi bi-geo-alt" aria-hidden="true"></i> {{ fair.venue|default:fair.mode }}</li>
+    </ul>
   </div>
 </section>
 {% endblock %}
 {% block content %}
 {% if eligible %}
-<form method="post" class="card card-body mb-4">
-  {% csrf_token %}
-  {% include "includes/form_errors.html" %}
-  <div class="choice-grid">{% include "includes/field.html" with field=form.goals %}</div>
-  <div><button class="btn btn-accent" type="submit">{% if plan %}Regenerate plan{% else %}Create my plan{% endif %}</button>
-    <span class="small text-muted ms-2">This can take up to a minute.</span></div>
-</form>
+  {% if plan %}
+    <details class="card goal-box mb-3"{% if form.errors %} open{% endif %}>
+      <summary><span class="goal-box-label">Your goals</span>
+        <span class="goal-box-chosen">{% for goal in goal_options %}{% if goal.checked %}<span class="goal-chip"><i class="bi {{ goal.icon }}" aria-hidden="true"></i> {{ goal.label }}</span>{% endif %}{% endfor %}</span>
+        <span class="goal-box-change"><i class="bi bi-pencil" aria-hidden="true"></i> Change</span></summary>
+      <div class="card-body pt-1">{% include "ai_tools/_fair_goals.html" %}</div>
+    </details>
+  {% else %}
+    {% include "ai_tools/_fair_steps.html" %}
+    <section class="card mb-4"><div class="card-body">
+      <h2 class="h5">What do you want from this fair?</h2>
+      {% include "ai_tools/_fair_goals.html" %}
+    </div></section>
+  {% endif %}
 {% endif %}
 
 {% if plan %}
-  {% if outdated %}<div class="alert alert-warning">The fair details have changed since this plan was made. Regenerate it to see the latest employers and sessions.</div>{% endif %}
-  <div class="alert alert-secondary small mb-4">
-    <i class="bi bi-info-circle" aria-hidden="true"></i> This plan is guidance only, generated {{ plan.generated_at|date:"j M Y, H:i" }} for your goals: {{ plan.goal_labels|join:", " }}.
-    {% if plan.provider == "offline" %}It was made by the offline demo provider (keyword rules), not the Gemini API.{% endif %}
-  </div>
-  {% if plan.plan.summary %}<p class="lead">{{ plan.plan.summary }}</p>{% endif %}
+  {% if outdated %}<div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2"><span>Your profile or the fair details have changed since this plan was made.</span>
+    {% if eligible %}<button class="btn btn-sm btn-dark" type="submit" form="plan-refresh">Update my plan</button>{% endif %}</div>
+  {% elif plan.is_basic %}<div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2"><span>The AI was busy, so this is a basic plan without its advice. Try again in a few minutes. Some stops may change then.</span>
+    {% if eligible %}<button class="btn btn-sm btn-dark" type="submit" form="plan-refresh">Try again</button>{% endif %}</div>{% endif %}
+  {% if eligible %}{% if outdated or plan.is_basic %}<form method="post" id="plan-refresh" data-once>{% csrf_token %}{% for goal in plan.goals %}<input type="hidden" name="goals" value="{{ goal }}">{% endfor %}</form>{% endif %}{% endif %}
 
-  <div class="row g-4">
-    <div class="col-lg-7">
-      <h2 class="h5">Employers to visit</h2>
-      {% for e in plan.plan.employers %}
-        <div class="card mb-3"><div class="card-body">
-          <div class="d-flex justify-content-between flex-wrap gap-2">
-            <div><h3 class="h6 mb-0">{{ forloop.counter }}. {{ e.company }}</h3>
-              <div class="small text-muted">Booth {{ e.booth_number }} &middot; {{ e.booth_purpose }}{% if e.roles_offered %} &middot; {{ e.roles_offered }}{% endif %}</div></div>
-            <div class="text-end"><span class="badge text-bg-dark">Booth {{ e.booth_number }}</span>
-              <span class="badge text-bg-info">{{ e.score }}% match</span>
-              {% if e.limited_information %}<span class="badge text-bg-warning">Limited information</span>{% endif %}</div>
-          </div>
-          <p class="small my-2">{{ e.reason }}</p>
-          <div class="small"><strong>Skills to highlight:</strong> {% for s in e.highlight_skills %}<span class="badge text-bg-success me-1">{{ s }}</span>{% empty %}<span class="text-muted">-</span>{% endfor %}</div>
-          <div class="small mt-1"><strong>Skill gaps:</strong> {% for s in e.skill_gaps %}<span class="badge text-bg-light border me-1">{{ s }}</span>{% empty %}<span class="text-muted">none</span>{% endfor %}</div>
-        </div></div>
+  <nav class="plan-nav" id="plan-nav" aria-label="Parts of your plan">
+    {% for part in journey %}<a class="nav-link" href="#{{ part.id }}">{{ part.label }}</a>{% endfor %}
+    {% if plan.plan.skills_to_learn %}<a class="nav-link" href="#skills">Skills to learn <span>{{ plan.plan.skills_to_learn|length }}</span></a>{% endif %}
+    {% if more_count %}<a class="nav-link" href="#more">More booths <span>{{ more_count }}</span></a>{% endif %}
+  </nav>
+
+  <div class="plan-layout">
+    <div class="plan-main">
+      {% if plan.plan.summary %}<div class="plan-tip"><span class="ai-logo" aria-hidden="true"><i class="bi bi-stars"></i></span><p><strong class="d-block">Tip for the day</strong>{{ plan.plan.summary }}</p></div>{% endif %}
+      {% for part in journey %}
+        <section id="{{ part.id }}" class="plan-part" aria-labelledby="{{ part.id }}-title">
+          <h2 id="{{ part.id }}-title">{{ part.label }}</h2>
+          <ol class="stops">{% for stop in part.stops %}{% include "ai_tools/_fair_stop.html" with extra_count=plan.plan.extra|length %}{% endfor %}</ol>
+        </section>
       {% empty %}
-        <p class="text-muted">No confirmed employers with booths yet.</p>
+        <div class="card card-body text-muted mb-4">Nothing to plan yet. There are no confirmed booths, and no sessions match your goals.</div>
       {% endfor %}
+    </div>
 
-      <h2 class="h5 mt-4">Recommended sessions</h2>
-      <ul class="list-group mb-4">
-        {% for s in plan.plan.sessions %}
-          <li class="list-group-item"><span class="fw-semibold">{{ s.start_time }} to {{ s.end_time }}</span> &middot; {{ s.title }} <span class="badge text-bg-light border">{{ s.type }}</span>
-            <div class="small text-muted">{{ s.reason }}</div></li>
-        {% empty %}
-          <li class="list-group-item text-muted">No sessions match your goals or skill gaps.</li>
-        {% endfor %}
-      </ul>
-    </div>
-    <div class="col-lg-5">
-      <h2 class="h5">Suggested order for the day</h2>
-      <div class="card"><ul class="list-group list-group-flush">
-        {% for item in plan.plan.schedule %}
-          <li class="list-group-item d-flex gap-3">
-            <span class="timeline-time">{{ item.start }} to {{ item.end }}</span>
-            <span><i class="bi {% if item.kind == 'session' %}bi-mic{% else %}bi-shop{% endif %} me-1" aria-hidden="true"></i>{{ item.title }}
-              {% if item.detail %}<span class="small text-muted d-block">{{ item.detail }}</span>{% endif %}</span>
-          </li>
-        {% empty %}
-          <li class="list-group-item text-muted">Nothing to schedule yet.</li>
-        {% endfor %}
-      </ul></div>
-    </div>
+    <aside class="plan-aside">
+      <section class="card plan-glance"><div class="card-body">
+        <h2 class="h6">Your day in short</h2>
+        <ul>
+          <li><strong>{{ plan.plan.employers|length }}</strong>booth{{ plan.plan.employers|length|pluralize }}</li>
+          <li><strong>{{ plan.plan.sessions|length }}</strong>session{{ plan.plan.sessions|length|pluralize }}</li>
+          <li><strong>{{ covered_count }}</strong>new skill{{ covered_count|pluralize }}</li>
+        </ul>
+      </div></section>
+      {% if plan.plan.skills_to_learn %}
+        <section class="card" id="skills" aria-labelledby="skills-title"><div class="card-body">
+          <h2 class="h6" id="skills-title">Skills to learn</h2>
+          <p class="small text-muted mb-2">Skills your suggested employers want that you don't have yet.</p>
+          <ul class="learn-list">
+            {% for skill in plan.plan.skills_to_learn %}
+              <li class="{% if skill.in_plan %}is-covered{% endif %}"><i class="bi {% if skill.in_plan %}bi-check-circle-fill{% else %}bi-circle{% endif %}" aria-hidden="true"></i>
+                <div><strong>{{ skill.skill }}</strong> <span class="text-muted">{{ skill.employers }} employer{{ skill.employers|pluralize }}</span>
+                  <span class="d-block">{% if skill.in_plan %}In your plan: {{ skill.session }}, {{ skill.start }}{% elif skill.session %}{{ skill.session }}, {{ skill.start }} (didn't fit in your plan){% else %}No session here. Learn it on your own.{% endif %}</span></div></li>
+            {% endfor %}
+          </ul>
+        </div></section>
+      {% endif %}
+    </aside>
+
+    {% if more_count %}
+      <section id="more" class="plan-more" aria-labelledby="more-title">
+        <h2 id="more-title">More booths</h2>
+        {% if plan.plan.extra %}
+          <p class="text-muted mb-2">Good matches for your free time, best first.</p>
+          <ul class="more-grid">
+            {% for e in plan.plan.extra %}<li><div class="min-w-0"><strong>{{ e.company }}</strong><span class="place-tag"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Booth {{ e.booth_number }}</span><p>{{ e.reason }}</p></div><span class="plan-score">{{ e.score }}%</span></li>{% endfor %}
+          </ul>
+        {% endif %}
+        {% if plan.plan.others %}
+          <details class="card plan-others"><summary>Other employers ({{ plan.plan.others|length }})</summary>
+            <ul>{% for e in plan.plan.others %}<li><span>{{ e.company }} <span class="text-muted">&middot; Booth {{ e.booth_number }}</span></span><span>{{ e.score }}%</span></li>{% endfor %}</ul></details>
+        {% endif %}
+      </section>
+    {% endif %}
   </div>
+  <p class="small text-muted mt-4 mb-0">This plan is guidance only, made {{ plan.generated_at|date:"j M Y, H:i" }}. Match scores, stops and times follow fixed rules.
+    {% if plan.provider == "offline" %}The advice was made by the offline demo provider, not the Gemini API.{% elif plan.provider %}The AI reads what each session and booth is about and writes the advice.{% endif %}</p>
 {% elif not eligible %}
   <div class="alert alert-info">A plan can only be prepared for a published fair that has not ended.</div>
 {% endif %}

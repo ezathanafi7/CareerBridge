@@ -1,13 +1,28 @@
 {% comment %}
-The filter bar on every list page, always in the same order: Search (wide) first, then the other filters, Status and
-Sort by last (the form's fields are declared in that order). Search and Clear sit underneath.
+The search and filter bar on every list page (form: a FilterForm, see apps/core/forms.py).
+Large screens: search box, dropdowns and buttons in one row. Phones and tablets: the search box (and location), with the
+dropdowns under "More options"; the number on that button says how many are in use.
 Usage: {% url 'app:page' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}
 {% endcomment %}
-<form method="get" class="card card-body mb-4 filter-bar" role="search">
-  <div class="row g-2">
-    {% for field in form %}
-      <div class="{% if forloop.first %}col-12 col-lg-5{% else %}col-sm col-lg{% endif %}">{% include "includes/field.html" with field=field wrapper_class="mb-0" %}</div>
-    {% endfor %}
+<form method="get" class="filter-bar{% if form.always_more_options %} filter-bar-more{% endif %}" role="search">
+  <div class="filter-text">
+    {% for field in form.text_fields %}{% include "includes/field.html" with field=field wrapper_class="filter-field" %}{% endfor %}
   </div>
-  {% include "includes/filter_buttons.html" with clear_url=clear_url %}
+  <div class="filter-options collapse" id="filter-options">
+    <div class="filter-options-row">
+      {% for field in form.option_fields %}{% include "includes/field.html" with field=field wrapper_class="filter-field" %}{% endfor %}
+    </div>
+  </div>
+  <div class="filter-actions">
+    <button type="submit" class="btn btn-accent"><i class="bi bi-search" aria-hidden="true"></i> Search</button>
+    <a class="btn btn-outline-secondary" href="{{ clear_url }}">Clear</a>
+    {% with used=form.options_in_use %}
+      <button type="button" class="btn more-toggle collapsed" data-bs-toggle="collapse" data-bs-target="#filter-options"
+              aria-controls="filter-options" aria-expanded="false">
+        <span class="when-closed">More options</span><span class="when-open">Fewer options</span>
+        {% if used %}<span class="more-count">{{ used }}<span class="visually-hidden"> in use</span></span>{% endif %}
+        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+      </button>
+    {% endwith %}
+  </div>
 </form>

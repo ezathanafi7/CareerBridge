@@ -28,12 +28,15 @@ def change_status(application, new_status, changed_by, details=None):
     """Change the status and record it in the history (REQ_F054, REQ_F056). Returns False if nothing changed.
 
     details: optional interview date, time, location and message for the applicant. With details, an entry is
-    recorded even when the status stays the same (for example a new interview time).
+    recorded even when the status stays the same (for example a new interview time). Interviews are only for shortlisted
+    applicants.
     Only people call this; the AI score never changes a status (REQ_F059).
     """
     if new_status not in ApplicationStatus.values:
         raise ValueError(f"Unknown status: {new_status}")
     details = {name: value for name, value in (details or {}).items() if value}
+    if new_status != ApplicationStatus.SHORTLISTED and any(name.startswith("interview_") for name in details):
+        raise ValueError("Interview details can only be sent to a shortlisted applicant.")
     if application.status == new_status and not details:
         return False
     ApplicationStatusHistory.objects.create(application=application, old_status=application.status,

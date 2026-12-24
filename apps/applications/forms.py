@@ -2,7 +2,7 @@
 from django import forms
 from django.utils import timezone
 
-from apps.core.forms import StyledFormMixin
+from apps.core.forms import FilterForm, StyledFormMixin
 from apps.core.validators import validate_resume_pdf
 
 from .models import ApplicationStatus
@@ -36,9 +36,10 @@ class ApplyForm(StyledFormMixin, forms.Form):
 
 
 class StatusUpdateForm(StyledFormMixin, forms.Form):
-    """New status, with optional interview details and a message the applicant sees on their application page."""
+    """New status, with an optional message and, for shortlisted applicants only, interview details."""
 
-    DETAIL_FIELDS = ("interview_date", "interview_time", "interview_location", "message")
+    INTERVIEW_FIELDS = ("interview_date", "interview_time", "interview_location")
+    DETAIL_FIELDS = (*INTERVIEW_FIELDS, "message")
 
     status = forms.ChoiceField(choices=ApplicationStatus.choices, label="New status")
     interview_date = forms.DateField(required=False, label="Date", widget=forms.DateInput(attrs={"type": "date"}))
@@ -60,6 +61,9 @@ class StatusUpdateForm(StyledFormMixin, forms.Form):
             self.add_error("interview_date", "Choose the interview date too.")
         for name in ("interview_location", "message"):
             cleaned[name] = (cleaned.get(name) or "").strip()
+        if (cleaned.get("status") not in (None, ApplicationStatus.SHORTLISTED)
+                and any(cleaned.get(name) for name in self.INTERVIEW_FIELDS)):
+            self.add_error("status", "Choose Shortlisted to send interview details, or leave them empty.")
         return cleaned
 
     def details(self):
@@ -67,7 +71,7 @@ class StatusUpdateForm(StyledFormMixin, forms.Form):
         return {name: self.cleaned_data[name] for name in self.DETAIL_FIELDS if self.cleaned_data.get(name)}
 
 
-class ReceivedFilterForm(StyledFormMixin, forms.Form):
+class ReceivedFilterForm(FilterForm):
     """Applications received (employer): applicant, vacancy, status and sort."""
 
     SORT_CHOICES = [("recent", "Most recent"), ("oldest", "Least recent"), ("name", "Applicant name")]
@@ -87,7 +91,7 @@ class ReceivedFilterForm(StyledFormMixin, forms.Form):
             self.fields["job"].queryset = company.job_postings.order_by("title")
 
 
-class MyApplicationFilterForm(StyledFormMixin, forms.Form):
+class MyApplicationFilterForm(FilterForm):
     """My applications (job seeker): job or company, status and sort (?status= from the dashboard still works)."""
 
     q = forms.CharField(required=False, max_length=100, label="Search",

@@ -49,6 +49,31 @@ class StyledFormMixin:
         self._describe_fields()
 
 
+class FilterForm(StyledFormMixin, forms.Form):
+    """Search and filter bar of a list page, shown by templates/includes/filter_form.html.
+
+    Large screens show everything in one row. Phones and tablets show the text boxes only (search, and location if there
+    is one); the dropdowns are under "More options".
+    """
+
+    always_more_options = False  # True: too many filters for one row, so large screens have the button as well
+
+    def text_fields(self):
+        return [field for field in self if not hasattr(field.field, "choices")]
+
+    def option_fields(self):
+        return [field for field in self if hasattr(field.field, "choices")]
+
+    def options_in_use(self):
+        """How many dropdowns are not on their first choice ("All ..." or the usual order)."""
+        in_use = 0
+        for field in self.option_fields():
+            first = next(iter(field.field.choices), ("", ""))[0]
+            value = str(self.data.get(field.html_name, "")) if self.is_bound else ""
+            in_use += value not in ("", str(first))
+        return in_use
+
+
 # Sort choices shared by every list that is sorted by date added (Users, Job postings, Applications)
 DATE_SORT_CHOICES = [("recent", "Most recent"), ("oldest", "Least recent")]
 

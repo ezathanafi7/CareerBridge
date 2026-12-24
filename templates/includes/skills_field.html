@@ -1,0 +1,16 @@
+{% comment %}A skills box with an AI button. Usage: {% include "includes/skills_field.html" with field=form.skills_required %}
+The button is "Check with AI", or "Import from resume" with import_resume=True (job seeker profile).
+The button and the suggestions work through static/js/app.js; without JavaScript this is a normal text box.{% endcomment %}
+<div class="mb-3 skills-check" data-skills-check="{% url 'ai_tools:check_skills' %}">
+  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}</label>
+  <div class="skills-check-row">
+    {{ field }}
+    <button type="button" class="btn ai-button" {% if import_resume %}data-import="{% url 'ai_tools:import_skills' %}"{% else %}data-check{% endif %} hidden>
+      <span class="ai-logo" aria-hidden="true"><i class="bi bi-stars"></i></span><span data-label>{% if import_resume %}Import from resume{% else %}Check with AI{% endif %}</span>
+    </button>
+  </div>
+  {% if field.help_text %}<div class="form-text" id="{{ field.auto_id }}_help">{{ field.help_text|safe }}</div>{% endif %}
+  {% if field.errors %}<div class="invalid-feedback d-block" id="{{ field.auto_id }}_error">{% for error in field.errors %}<div>{{ error }}</div>{% endfor %}</div>{% endif %}
+  <div class="skills-check-message" data-message aria-live="polite"></div>
+  <div data-panel></div>
+</div>

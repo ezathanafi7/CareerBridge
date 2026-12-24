@@ -25,29 +25,36 @@
   </div>
 </div>
 
-{# The newest interview details or message from the employer, on top so it is the first thing seen #}
-{% if latest_note %}
+{# The interview stays on top while the applicant is shortlisted; a newer message is shown under it #}
+{% if interview or message %}
   <section class="interview-card mb-4" aria-labelledby="latest-note-title">
-    <h2 id="latest-note-title" class="interview-card-title">
-      {% if latest_note.has_interview %}Interview with {{ job.employer.company_name }}{% else %}Latest message from {{ job.employer.company_name }}{% endif %}
-    </h2>
-    <dl class="detail-list">
-      {% if latest_note.interview_date %}
-        <dt>Date and time</dt>
-        <dd class="fw-semibold">{{ latest_note.interview_date|date:"l, j F Y" }}{% if latest_note.interview_time %} at {{ latest_note.interview_time|time:"g:i A" }}{% endif %}</dd>
-      {% endif %}
-      {% if latest_note.interview_location %}
-        <dt>Location</dt>
-        <dd>
-          <div class="copy-box" id="interview-location">{{ latest_note.interview_location }}</div>
-          <button type="button" class="btn btn-sm btn-accent mt-2" data-copy="#interview-location">
-            <i class="bi bi-copy" aria-hidden="true"></i> <span class="copy-label">Copy location</span>
-          </button>
-        </dd>
-      {% endif %}
-      {% if latest_note.message %}<dt>Note</dt><dd class="text-prewrap">{{ latest_note.message }}</dd>{% endif %}
-    </dl>
-    <div class="small text-muted mt-3">Sent {{ latest_note.changed_at|date:"j M Y, H:i" }}</div>
+    {% if interview %}
+      <h2 id="latest-note-title" class="interview-card-title">Interview with {{ job.employer.company_name }}</h2>
+      <dl class="detail-list">
+        {% if interview.interview_date %}
+          <dt>Date and time</dt>
+          <dd class="fw-semibold">{{ interview.interview_date|date:"l, j F Y" }}{% if interview.interview_time %} at {{ interview.interview_time|time:"g:i A" }}{% endif %}</dd>
+        {% endif %}
+        {% if interview.interview_location %}
+          <dt>Location</dt>
+          <dd>
+            <div class="copy-box" id="interview-location">{{ interview.interview_location }}</div>
+            <button type="button" class="btn btn-sm btn-accent mt-2" data-copy="#interview-location">
+              <i class="bi bi-copy" aria-hidden="true"></i> <span class="copy-label">Copy location</span>
+            </button>
+          </dd>
+        {% endif %}
+        {% if interview.message %}<dt>Note</dt><dd class="text-prewrap">{{ interview.message }}</dd>{% endif %}
+      </dl>
+      <div class="small text-muted mt-3">Sent {{ interview.changed_at|date:"j M Y, H:i" }}</div>
+    {% endif %}
+    {% if message %}
+      <div class="{% if interview %}newer-message{% endif %}">
+        <h2 class="interview-card-title mb-2"{% if not interview %} id="latest-note-title"{% endif %}>Latest message from {{ job.employer.company_name }}</h2>
+        <p class="text-prewrap mb-2">{{ message.message }}</p>
+        <div class="small text-muted">Sent {{ message.changed_at|date:"j M Y, H:i" }}</div>
+      </div>
+    {% endif %}
   </section>
 {% endif %}
 
@@ -80,27 +87,8 @@
 {% endwith %}
 
 <div class="row g-4 align-items-start">
-  {# Every change, oldest first, with what the employer sent #}
   <div class="col-lg-8">
-    <div class="card">
-      <div class="card-header bg-white py-3"><h2 class="h6 mb-0">Status history</h2></div>
-      <ol class="timeline">
-        {% for entry in history %}
-          <li class="{% if entry.new_status == 'accepted' %}is-accepted{% elif entry.new_status == 'rejected' %}is-rejected{% endif %}">
-            <div class="timeline-head">
-              <span>
-                {% if not entry.old_status %}Application submitted {% status_badge entry.new_status entry.get_new_status_display %}
-                {% elif entry.old_status == entry.new_status %}New details from {{ job.employer.company_name }}
-                {% else %}Moved to {% status_badge entry.new_status entry.get_new_status_display %}{% endif %}
-              </span>
-              <span class="small text-muted text-nowrap">{{ entry.changed_at|date:"j M Y, H:i" }}</span>
-            </div>
-            {% if entry.old_status %}<div class="small text-muted">by {{ job.employer.company_name }}</div>{% endif %}
-            {% if entry.has_note %}{% include "applications/_note.html" with entry=entry %}{% endif %}
-          </li>
-        {% endfor %}
-      </ol>
-    </div>
+    {% include "applications/_history.html" with company_name=job.employer.company_name %}
   </div>
 
   {# The vacancy, and the resume that was sent #}

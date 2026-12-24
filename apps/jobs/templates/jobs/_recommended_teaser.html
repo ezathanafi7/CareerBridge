@@ -3,8 +3,9 @@
 that opens the Recommended jobs page. teaser comes from jobs.views.recommendation_teaser.
 {% endcomment %}
 {% load cb_tags %}
-<section class="mb-4" aria-labelledby="rec-heading">
-  <h2 class="h5 mb-2" id="rec-heading">Recommended for you <span class="small text-muted fw-normal">&middot; based on your resume and profile</span></h2>
+<section class="mb-4" id="recommendations" aria-labelledby="rec-heading">
+  <h2 class="h5 mb-2 rec-title" id="rec-heading"><span class="ai-logo" aria-hidden="true"><i class="bi bi-stars"></i></span>
+    <span>Recommended for you <span class="small text-muted fw-normal rec-title-note">based on your resume and profile</span></span></h2>
 
   {% if teaser.needs_profile %}
     <div class="card"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
@@ -12,30 +13,35 @@ that opens the Recommended jobs page. teaser comes from jobs.views.recommendatio
       <a class="btn btn-sm btn-outline-accent" href="{% url 'accounts:profile' %}">Complete my profile</a>
     </div></div>
 
-  {% elif teaser.results is None %}
-    <div class="card"><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <span>Get job recommendations based on your resume and profile.</span>
+  {% elif teaser.saved is None %}
+    {% include "ai_tools/_auto_update.html" with saved=teaser.saved update_state=teaser.update_state %}
+    {# Shown when the automatic start didn't work (or without JavaScript) #}
+    <div class="card" data-rec-manual><div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>Your recommendations aren't ready yet.
+        <span class="d-block small text-muted">The AI may be busy. Try again now, or come back in a few minutes.</span></span>
       <form method="post" action="{% url 'ai_tools:recommended_jobs' %}">{% csrf_token %}
         <button class="btn btn-sm btn-accent" type="submit"><i class="bi bi-stars" aria-hidden="true"></i> Find jobs for me</button>
       </form>
     </div></div>
 
-  {% elif not teaser.results %}
+  {% elif not teaser.saved.results %}
+    {% include "ai_tools/_auto_update.html" with saved=teaser.saved update_state=teaser.update_state %}
     <div class="card"><div class="card-body text-muted">
       No new matches right now. <a href="{% url 'ai_tools:recommended_jobs' %}">View recommendations</a>
     </div></div>
 
   {% else %}
+    {% include "ai_tools/_auto_update.html" with saved=teaser.saved update_state=teaser.update_state %}
     <div class="row g-3">
-      {% for r in teaser.results|slice:":3" %}
+      {% for r in teaser.saved.results|slice:":3" %}
         <div class="col-md-6 col-lg-4">{% include "jobs/_recommended_card.html" %}</div>
       {% endfor %}
     </div>
-    {% if teaser.results|length > 3 %}
+    {% if teaser.saved.results|length > 3 %}
       <a class="rec-peek" href="{% url 'ai_tools:recommended_jobs' %}">
         <div class="row g-3 rec-peek-cards" aria-hidden="true">
-          {% for r in teaser.results|slice:"3:6" %}
-            <div class="col-md-6 col-lg-4">{% include "jobs/_recommended_card.html" %}</div>
+          {% for r in teaser.saved.results|slice:"3:6" %}
+            <div class="col-md-6 col-lg-4">{# no link: the strip itself is a link #}{% include "jobs/_recommended_card.html" with plain=True %}</div>
           {% endfor %}
         </div>
         <span class="rec-peek-button">View all recommendations &rsaquo;</span>

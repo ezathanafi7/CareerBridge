@@ -4,7 +4,7 @@
 {% block lead %}<p class="lead">What the AI features do with your information, and how to read their results.</p>{% endblock %}
 {% block updated %}<p class="small text-muted mb-0">Last updated {{ policy_updated|date:"j M Y" }}</p>{% endblock %}
 {% block body %}
-<h2>The four AI features</h2>
+<h2>The AI features</h2>
 <ul>
   <li><strong>Resume analysis</strong>: scores how well your resume matches one vacancy, lists matching and missing
     keywords, and suggests improvements.</li>
@@ -12,16 +12,25 @@
     resume in a clearer, ATS-friendly layout using only what is already in it.</li>
   <li><strong>Recommended jobs</strong>: ranks open vacancies by how well they fit your profile and resume.</li>
   <li><strong>Career fair preparation</strong>: suggests which employers to visit and which talks to attend at a fair you
-    registered for.</li>
+    registered for. The AI reads what each session and booth is about and writes the advice. The match scores, the choice of
+    booths and sessions and the timetable follow fixed rules, so the same goals and profile give the same plan.</li>
+  <li><strong>Skills check and import</strong>: on your profile, Import from resume fills in the skills box with the job
+    skills written in your resume. For employers, Check with AI suggests corrections to spelling, capital letters and
+    missing commas. Nothing is saved until you save the form.</li>
 </ul>
-<p>You start each of them yourself. Nothing is sent to an AI service in the background.</p>
+<p>You start each of them yourself, except <strong>Recommended jobs</strong>. When your profile has skills or a resume,
+  CareerBridge gets your recommendations by itself when you open your dashboard, Find jobs or Recommended jobs, and again
+  after your profile, resume or the matching vacancies change. For recommendations and career fair plans, email addresses, phone numbers
+  and links are removed from your resume text before it is sent.</p>
 
 <h2>What is sent, and to whom</h2>
 <p>When you use a feature, CareerBridge sends the following to Google's Gemini API:</p>
 <ul>
-  <li>the text read from your resume (as written, including any contact details in it);</li>
+  <li>the text read from your resume (as written, including any contact details in it, except for recommended jobs and career fair
+    plans);</li>
   <li>your skills, field of study and experience summary;</li>
-  <li>vacancy details, or for fair preparation the participating employers' fair details and the agenda.</li>
+  <li>vacancy details, or for fair preparation the participating employers' fair details and the agenda;</li>
+  <li>for the skills import, only the resume text; for the skills check, only the skills typed in the box.</li>
 </ul>
 <p>Your password, uploaded PDF file and account details are not sent. Each request is logged without its content
   (only the feature, whether it worked, and how long it took).</p>

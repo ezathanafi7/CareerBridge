@@ -4,22 +4,7 @@
 {% block content %}
 {% include "includes/range_header.html" with title="Welcome back, "|add:user.full_name.split.0 subtitle=company.company_name|add:" · your vacancies, applicants and career fairs." %}
 
-{% if not company.is_complete %}
-  <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
-    <span>Complete your company profile (description, contact email and location) before posting a vacancy.</span>
-    <a class="btn btn-sm btn-dark" href="{% url 'accounts:company' %}">Complete company profile</a>
-  </div>
-{% endif %}
-
-{% if awaiting_review or closing_soon %}
-  <section class="attention mb-4" aria-labelledby="attention-title">
-    <h2 class="h6" id="attention-title"><i class="bi bi-bell" aria-hidden="true"></i> Needs your attention</h2>
-    <ul class="mb-0">
-      {% if awaiting_review %}<li><a href="{% url 'applications:received' %}?status=pending">{{ awaiting_review }} application{{ awaiting_review|pluralize }} waiting for review</a></li>{% endif %}
-      {% for job in closing_soon %}<li><a href="{% url 'applications:job_applicants' job.id %}">{{ job.title }}</a> closes {{ job.closing_date|date:"j M Y" }} ({{ job.num_applications }} application{{ job.num_applications|pluralize }})</li>{% endfor %}
-    </ul>
-  </section>
-{% endif %}
+{% include "core/_next_steps.html" %}
 
 {% include "includes/breakdown_tiles.html" with tiles=tiles extra_class="breakdown-3" %}
 

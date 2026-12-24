@@ -1,0 +1,47 @@
+{# One stop of the day. Needs: stop (from services.fair_prep.journey), extra_count #}
+{% load cb_tags %}
+<li class="stop is-{{ stop.kind }}">
+  <div class="stop-time"><strong>{{ stop.start }}</strong><span>{{ stop.minutes }} min</span></div>
+  <span class="stop-dot" aria-hidden="true">{% if stop.kind == "booth" %}{{ stop.number }}{% else %}<i class="bi {% if stop.kind == 'session' %}bi-mic{% elif stop.kind == 'lunch' %}bi-cup-hot{% elif stop.kind == 'free' %}bi-clock{% else %}bi-cup{% endif %}"></i>{% endif %}</span>
+  {% if stop.kind == "booth" and stop.booth %}
+    {% with e=stop.booth %}
+    <article class="stop-card">
+      <div class="stop-head">
+        <div class="min-w-0">
+          <h3>{{ e.company }}</h3>
+          <div class="stop-meta"><span class="place-tag"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Booth {{ e.booth_number }}</span><span>{{ e.booth_purpose }}</span>{% if e.group == "must" %}<span class="plan-tag plan-tag-must">Must visit</span>{% elif e.group == "worth" %}<span class="plan-tag">Worth a visit</span>{% elif e.group %}<span class="plan-tag plan-tag-low">Low match</span>{% endif %}</div>
+        </div>
+        <div class="score-ring" style="--score: {{ e.score }}"><span><strong>{{ e.score }}%</strong>match</span></div>
+      </div>
+      {% if e.advice %}<div class="stop-advice"><strong><span class="ai-logo" aria-hidden="true"><i class="bi bi-stars"></i></span> What to say</strong><p>{{ e.advice }}</p></div>
+      {% else %}<p class="mb-0">{{ e.reason }}</p>{% endif %}
+      <details class="stop-more">
+        <summary>Skills and match score</summary>
+        <div class="stop-more-body">
+          {% if e.roles_offered %}<p class="mb-2"><span class="plan-label">Roles</span> {{ e.roles_offered }}</p>{% endif %}
+          {% if e.highlight_skills %}<div class="chip-row"><span class="plan-label">You have</span><span>{% for s in e.highlight_skills %}<span class="skill-chip has"><i class="bi bi-check-lg" aria-hidden="true"></i> {{ s|skill_name }}</span>{% endfor %}</span></div>{% endif %}
+          {% if e.skill_gaps %}<div class="chip-row"><span class="plan-label">To learn</span><span>{% for s in e.skill_gaps %}<span class="skill-chip">{{ s|skill_name }}</span>{% endfor %}</span></div>{% endif %}
+          {% if e.parts %}
+            <dl class="score-bars">
+              <div><dt>Skills you have</dt><dd><progress max="60" value="{{ e.parts.skills }}"></progress> {{ e.parts.skills }}/60</dd></div>
+              <div><dt>Fits your goals</dt><dd><progress max="30" value="{{ e.parts.goals }}"></progress> {{ e.parts.goals }}/30</dd></div>
+              <div><dt>Field of study</dt><dd><progress max="10" value="{{ e.parts.field }}"></progress> {{ e.parts.field }}/10</dd></div>
+            </dl>
+          {% endif %}
+          {% if e.limited_information %}<p class="small text-muted mb-0">This employer gave limited information, so the score is only a rough guide.</p>{% endif %}
+        </div>
+      </details>
+    </article>
+    {% endwith %}
+  {% elif stop.kind == "session" %}
+    <article class="stop-card">
+      <h3>{{ stop.title }}</h3>
+      <div class="stop-meta">{% if stop.detail %}<span class="place-tag"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i> {{ stop.detail }}</span>{% endif %}{% if stop.session %}<span>{{ stop.session.type }}</span>{% endif %}<span>Until {{ stop.end }}</span></div>
+      {% if stop.session.reason %}<p class="mb-0 mt-2">{{ stop.session.reason }}</p>{% endif %}
+    </article>
+  {% else %}
+    <div class="stop-rest"><strong>{{ stop.title }}</strong> <span>until {{ stop.end }}</span>
+      {% if stop.kind == "lunch" %}<span class="d-block">{{ stop.detail }}</span>
+      {% elif stop.kind == "free" %}<span class="d-block">{% if extra_count %}Rest, or <a href="#more">visit another booth</a>{% else %}Rest, or explore the fair{% endif %}</span>{% endif %}</div>
+  {% endif %}
+</li>

@@ -4,7 +4,7 @@ import re
 from django.db import transaction
 
 from apps.core.pdf import is_resume_heading, tidy_headings
-from apps.core.skills import clean_skills_text, mentioned_in
+from apps.core.skills import clean_skills_text, mentioned_in, without_typos
 
 from ..models import AIFeature, FlagStatus, VerifiedResume
 from ..schemas import ENTITY_KINDS
@@ -17,7 +17,7 @@ def profile_payload(profile):
                                              profile.get_field_of_study_display() if profile.field_of_study else "",
                                              profile.institution) if part)
     return {"full_name": profile.full_name, "email": profile.user.email, "phone": profile.phone,
-            "location": profile.location, "linkedin_url": profile.linkedin_url, "skills": profile.skills,
+            "location": profile.location, "linkedin_url": profile.linkedin_url, "skills": without_typos(profile.skills),
             "experience_summary": profile.experience_summary, "education": education}
 
 
@@ -49,7 +49,7 @@ def find_unsupported(content, entities, source, job_skills_text, existing=()):
     every required skill of the vacancy (the most likely thing to be added). `existing` keeps earlier decisions.
     """
     candidates = [(term, ENTITY_KINDS[kind]) for kind, terms in entities.items() for term in terms]
-    candidates += [(skill, "skill") for skill in clean_skills_text(job_skills_text)]
+    candidates += [(skill, "skill") for skill in clean_skills_text(without_typos(job_skills_text))]
     known = {item["text"].lower() for item in existing}
     flags, next_id = list(existing), max((item["id"] for item in existing), default=0) + 1
     for term, kind in candidates:

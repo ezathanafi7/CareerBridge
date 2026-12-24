@@ -1,0 +1,35 @@
+{# One registered fair on the Career fair preparation page. Needs: row (from views.fair_prep), featured (the next fair) #}
+{% with fair=row.registration.fair plan=row.plan %}
+<article class="card prep-card{% if featured %} is-featured{% endif %}">
+  <div class="prep-main">
+    <div class="fair-date" aria-hidden="true">
+      <span class="fair-date-month">{{ fair.date|date:"M" }}</span>
+      <span class="fair-date-day">{{ fair.date|date:"j" }}</span>
+      <span class="fair-date-weekday">{{ fair.date|date:"D" }}</span>
+    </div>
+    <div class="min-w-0">
+      <span class="prep-when">{% if fair.display_status == "Ongoing" %}Happening now{% elif row.days_left == 0 %}Today{% elif row.days_left == 1 %}Tomorrow{% else %}In {{ row.days_left }} days{% endif %}</span>
+      <h3>{{ fair.name }}</h3>
+      <ul class="prep-facts">
+        <li><i class="bi bi-clock" aria-hidden="true"></i> <span class="visually-hidden">{{ fair.date|date:"l, j F Y" }}, </span>{{ fair.start_time|time:"H:i" }} to {{ fair.end_time|time:"H:i" }}</li>
+        <li><i class="bi {% if fair.venue %}bi-geo-alt{% else %}bi-camera-video{% endif %}" aria-hidden="true"></i> {{ fair.venue|default:"Virtual" }}</li>
+        <li><i class="bi bi-shop" aria-hidden="true"></i> {% if row.booths or row.sessions %}{{ row.booths }} booth{{ row.booths|pluralize }}, {{ row.sessions }} session{{ row.sessions|pluralize }}{% else %}Booths and sessions not announced yet{% endif %}</li>
+      </ul>
+    </div>
+  </div>
+  <div class="prep-plan">
+    {% if plan %}
+      <p class="prep-state {% if row.outdated or plan.is_basic %}is-old{% else %}is-ready{% endif %}">
+        <i class="bi {% if row.outdated or plan.is_basic %}bi-arrow-repeat{% else %}bi-check-circle-fill{% endif %}" aria-hidden="true"></i>
+        {% if row.outdated %}Plan needs an update{% elif plan.is_basic %}Basic plan{% else %}Plan ready{% endif %}</p>
+      <p class="prep-text">{{ plan.plan.employers|length }} booth{{ plan.plan.employers|length|pluralize }} and {{ plan.plan.sessions|length }} session{{ plan.plan.sessions|length|pluralize }}{% with first=plan.plan.schedule.0 %}{% if first and featured %}. First stop at {{ first.start }}: {{ first.title }}.{% endif %}{% endwith %}</p>
+      <div class="prep-goals">{% for goal in row.goals %}<span class="goal-chip"><i class="bi {{ goal.icon }}" aria-hidden="true"></i> {{ goal.label }}</span>{% endfor %}</div>
+      <a class="btn btn-accent{% if not featured %} btn-sm{% endif %} stretched-link" href="{% url 'ai_tools:fair_prep' row.registration.id %}">Open my plan<span class="visually-hidden"> for {{ fair.name }}</span> <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+    {% else %}
+      <p class="prep-state"><i class="bi bi-circle" aria-hidden="true"></i> No plan yet</p>
+      <p class="prep-text">{% if not row.booths and not row.sessions %}Best to wait until the booths are announced.{% elif featured %}Get a timetable for the day, with the booths and sessions that suit you.{% else %}Choose your goals to get one.{% endif %}</p>
+      <a class="btn {% if featured %}btn-accent{% else %}btn-outline-accent btn-sm{% endif %} stretched-link" href="{% url 'ai_tools:fair_prep' row.registration.id %}"><i class="bi bi-stars" aria-hidden="true"></i> Create my plan<span class="visually-hidden"> for {{ fair.name }}</span></a>
+    {% endif %}
+  </div>
+</article>
+{% endwith %}

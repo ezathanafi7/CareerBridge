@@ -1,0 +1,37 @@
+{# My resume: latest score, its four parts and the analyses before it. Needs: resume, ai #}
+{% load cb_tags %}
+<section class="card dash-card" aria-labelledby="resume-title">
+  <div class="dash-head"><h2 id="resume-title"><span class="ai-logo" aria-hidden="true"><i class="bi bi-file-earmark-bar-graph"></i></span> My resume score</h2>
+    {% if resume %}<a class="dash-link" href="{% url 'ai_tools:analysis_history' %}">History &rsaquo;</a>{% endif %}</div>
+  {% if resume %}
+    {% with a=resume.latest %}
+    <div class="dash-body">
+      <div class="resume-top">
+        <div class="score-ring tone-ring-{{ a.overall_score|score_colour }}" style="--score: {{ a.overall_score }}"><span><strong>{{ a.overall_score }}</strong>of 100</span></div>
+        <div class="min-w-0"><strong class="d-block">{{ a.job_title }}</strong>
+          <span class="small text-muted">Analysed {{ a.created_at|date:"j M Y" }}</span>
+          {% if a.improved %}<span class="resume-improved"><i class="bi bi-arrow-up-right" aria-hidden="true"></i> {{ a.improved }} after AI improvement</span>{% endif %}</div>
+      </div>
+      <dl class="score-bars resume-bars">
+        {% for label, score, explanation in a.breakdown_items %}<div><dt>{{ label }}</dt><dd><progress max="100" value="{{ score }}"></progress> {{ score }}</dd></div>{% endfor %}
+      </dl>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm btn-accent" href="{% url 'ai_tools:analysis_detail' a.id %}">See how to improve</a>
+        {% if ai.analysis_enabled %}<a class="btn btn-sm btn-outline-accent" href="{% url 'ai_tools:analyse' %}">New analysis</a>{% endif %}
+      </div>
+    </div>
+    {% endwith %}
+    {% if resume.earlier %}
+      <ul class="dash-mini" aria-label="Earlier analyses">
+        {% for a in resume.earlier %}
+          <li><a href="{% url 'ai_tools:analysis_detail' a.id %}"><span class="min-w-0"><strong class="text-truncate">{{ a.job_title }}</strong><span class="text-muted">{{ a.created_at|date:"j M Y" }}</span></span>
+            <span class="mini-score">{{ a.overall_score }}{% if a.improved %} <i class="bi bi-arrow-right" aria-label="improved to"></i> {{ a.improved }}{% endif %}</span></a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% else %}
+    <div class="dash-empty"><i class="bi bi-file-earmark-bar-graph" aria-hidden="true"></i>
+      <p>See how well your resume matches a job, and what to improve.</p>
+      {% if ai.analysis_enabled %}<a class="btn btn-sm btn-accent" href="{% url 'ai_tools:analyse' %}">Analyse my resume</a>{% endif %}</div>
+  {% endif %}
+</section>
