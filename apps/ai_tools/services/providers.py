@@ -1,4 +1,4 @@
-"""Choose the AI provider and record the outcome of every call (for the AI service status, REQ_F126)."""
+"""Choose the AI provider and record the outcome of every call (for the AI service status, REQ_F187)."""
 import logging
 import time
 

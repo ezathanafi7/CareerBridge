@@ -11,7 +11,7 @@ class AlreadyApplied(Exception):
 
 @transaction.atomic
 def submit_application(job, profile, resume, cover_note=""):
-    """Store a new application as Pending with its first history entry (REQ_F038)."""
+    """Store a new application as Pending with its first history entry (REQ_F061)."""
     try:
         with transaction.atomic():
             application = Application.objects.create(job=job, applicant=profile, resume=resume,
@@ -25,12 +25,12 @@ def submit_application(job, profile, resume, cover_note=""):
 
 @transaction.atomic
 def change_status(application, new_status, changed_by, details=None):
-    """Change the status and record it in the history (REQ_F054, REQ_F056). Returns False if nothing changed.
+    """Change the status and record it in the history (REQ_F091, REQ_F095). Returns False if nothing changed.
 
     details: optional interview date, time, location and message for the applicant. With details, an entry is
     recorded even when the status stays the same (for example a new interview time). Interviews are only for shortlisted
     applicants.
-    Only people call this; the AI score never changes a status (REQ_F059).
+    Only people call this; the AI score never changes a status (REQ_F097).
     """
     if new_status not in ApplicationStatus.values:
         raise ValueError(f"Unknown status: {new_status}")

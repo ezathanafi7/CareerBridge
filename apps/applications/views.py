@@ -15,7 +15,7 @@ from .forms import MyApplicationFilterForm, ReceivedFilterForm, StatusUpdateForm
 from .models import Application, ApplicationStatus
 from .services import change_status, with_new_message_flag
 
-NEEDS_CONFIRMATION = {ApplicationStatus.ACCEPTED, ApplicationStatus.REJECTED}  # REQ_F055
+NEEDS_CONFIRMATION = {ApplicationStatus.ACCEPTED, ApplicationStatus.REJECTED}  # REQ_F092
 
 
 # ---- F09 Track Application Status (job seeker) -------------------------------------------------
@@ -41,7 +41,7 @@ def _filter_applications(applications, data, *search_fields):
 def my_applications(request):
     """The job seeker's applications, filtered by job or company, status and sort (dashboard cards add ?status=)."""
     profile = get_jobseeker_profile(request.user)
-    applications = (Application.objects.filter(applicant=profile)   # only their own (REQ_F049)
+    applications = (Application.objects.filter(applicant=profile)   # only their own (REQ_F082)
                     .select_related("job__employer"))
     form = MyApplicationFilterForm(request.GET)
     data = form.cleaned_data if form.is_valid() else {}
@@ -99,8 +99,8 @@ def received_applications(request):
 
 @employer_required
 def job_applicants(request, job_id):
-    """Applicants for one vacancy, filtered by name or email, status and sort (REQ_F051, REQ_F052)."""
-    job = get_object_or_404(JobPosting, id=job_id, employer__user=request.user)  # own vacancies only (REQ_F058)
+    """Applicants for one vacancy, filtered by name or email, status and sort (REQ_F087, REQ_F088)."""
+    job = get_object_or_404(JobPosting, id=job_id, employer__user=request.user)  # own vacancies only (REQ_F096)
     applications = job.applications.select_related("applicant__user")
     form = ReceivedFilterForm(request.GET)
     data = form.cleaned_data if form.is_valid() else {}
@@ -123,7 +123,7 @@ def _applicant_page(request, application, form):
 
 @employer_required
 def applicant_detail(request, id):
-    """The applicant's profile, cover note and the resume sent with the application (REQ_F053)."""
+    """The applicant's profile, cover note and the resume sent with the application (REQ_F090)."""
     application = get_object_or_404(
         Application.objects.select_related("job__employer", "applicant__user", "resume"),
         id=id, job__employer__user=request.user,
@@ -134,7 +134,7 @@ def applicant_detail(request, id):
 @employer_required
 @require_POST
 def update_status(request, id):
-    """New status, with optional interview details and a message for the applicant (REQ_F054 - REQ_F056)."""
+    """New status, with optional interview details and a message for the applicant (REQ_F091 - REQ_F095)."""
     application = get_object_or_404(Application.objects.select_related("job__employer", "applicant__user", "resume"),
                                     id=id, job__employer__user=request.user)
     form = StatusUpdateForm(request.POST)

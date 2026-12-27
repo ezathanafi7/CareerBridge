@@ -127,7 +127,7 @@ Template file names starting with `_` (for example `_job_card.html`) are small p
 | F11 Register for Career Fair | career_fairs | `views/jobseeker.py` |
 | F12 Join Career Fair and Provide Fair Details | career_fairs | `views/employer.py` |
 | F13 Manage Career Fair Events and Agenda | career_fairs | `views/manage.py` (fairs and sessions) |
-| F14 Manage Participating Employers and Registrations | career_fairs | `views/manage.py` (participants, decide, registrations, CSV) |
+| F14 Manage Participating Employers and Registrations | career_fairs | `views/manage.py` (participants, decide, registrations) |
 | F15 Analyse and Evaluate Resume | ai_tools | `views/analysis.py`, `services/resume_analysis.py` |
 | F16 Generate Verified Resume | ai_tools | `views/verified_resume.py`, `services/verified_resume.py` |
 | F17 View Recommended Jobs | ai_tools | `views/recommendations.py`, `services/recommendations.py` |
@@ -139,30 +139,30 @@ Template file names starting with `_` (for example `_job_card.html`) are small p
 | F01/F02 extensions: Google sign-in | accounts | `social.py` (rules and "One more step" form), `config/urls.py` (`/auth/`), templates `accounts/social_*.html` |
 | F02 extensions: forgot password, Account security | accounts | `views.py` (password_reset..., account_security, confirm_identity, unlink_provider), `security.py`, templates `accounts/password_reset_*.html`, `accounts/security.html` |
 | Look of the sign-in, register and reset pages | accounts | `templates/accounts/auth/` (layout, side panel, Google button, role cards) |
-| F23 Save Jobs (beyond F01-F22) | jobs | `models.py` (SavedJob), `views.py` (toggle_saved, saved_jobs), templates `jobs/saved_jobs.html`, `jobs/_save_button.html` |
-| F24 Help, support and policy pages (beyond F01-F22) | core | `views.py` (info pages, contact), `models.py` (SupportRequest), `templates/core/pages/` |
-| F24 Support messages for the Admin | administration | `views.py` (support_list, support_detail) |
+| F23 Save Jobs | jobs | `models.py` (SavedJob), `views.py` (toggle_saved, saved_jobs), templates `jobs/saved_jobs.html`, `jobs/_save_button.html` |
+| F24 Report a Concern | core | `views.py` (report_concern, report_sent), `forms.py` (ConcernForm), `models.py` (ConcernReport), templates `core/report_*.html` |
+| F24 Report a Concern: Concerns page for the Admin | administration | `views.py` (concern_list, concern_detail), templates `administration/concern_*.html` |
 | Home page (search, job type links, recent vacancies, upcoming fairs) | core | `views.py` (home), `templates/core/home.html` |
 | Job seeker and employer dashboards (set-up panel, needs attention, charts) | core | `views.py` (jobseeker_dashboard, profile_checklist, employer_dashboard), `templates/core/dashboard_*.html` |
 | Page band on list and form pages (all roles) | – | `templates/includes/page_header.html` |
 | Dashboard welcome banner with time range (employer, Admin) | – | `templates/includes/range_header.html` |
-| Footer and navigation (every page except the sign-in pages) | – | `templates/includes/footer.html`, `templates/includes/nav_links.html` |
+| Footer (Report a Concern) and navigation menu | – | `templates/includes/footer.html`, `templates/includes/nav_links.html` |
 
 ### apps/core (shared)
 
 | File | Purpose |
 |---|---|
-| `views.py` | Home page and the job seeker / employer dashboards (the Admin goes to `administration`) |
+| `views.py` | Home page, the job seeker / employer dashboards (the Admin goes to `administration`) and Report a Concern |
 | `decorators.py` | `jobseeker_required`, `employer_required`, `admin_required` (page access by role) |
 | `forms.py` | `StyledFormMixin` (Bootstrap styling for every form) and skills field validation |
 | `skills.py` | Reading and comparing comma-separated skills ("Python, Django") |
 | `pdf.py` | Reading text from a PDF resume, and building the ATS-friendly PDF |
 | `validators.py` | Resume (PDF, 5 MB) and logo (JPG/PNG, 2 MB) checks |
 | `choices.py` | Field of study list shared by profiles, vacancies and fairs |
-| `pagination.py`, `ratelimit.py` | Page numbers for long lists; rate limits (sign-up, password reset, support form) |
-| `mail.py` | Sends email through Brevo's HTTPS API (Render's free plan blocks SMTP) |
-| `context_processors.py` | Google button state, support contact and new support messages for every page |
-| `models.py` | Support messages (Contact and Support, Report a concern) |
+| `pagination.py`, `ratelimit.py` | Page numbers for long lists; rate limits (sign-up, password reset, Report a Concern) |
+| `mail.py` | Sends the password reset email through Brevo's HTTPS API (Render's free plan blocks SMTP) |
+| `context_processors.py` | Google button state for every page, and the number of new concerns for the Admin |
+| `models.py` | `ConcernReport`: the concerns that users report |
 | `templatetags/cb_tags.py` | `status_badge`, `score_colour` and `query_with` for templates |
 | `management/commands/seed_demo.py` | `python manage.py seed_demo` |
 | `testing.py` | Helpers that create test data for every app's `tests.py` |

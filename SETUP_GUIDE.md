@@ -44,7 +44,7 @@ python manage.py seed_demo
 python manage.py add_demo_fairs
 ```
 
-`migrate` creates all the tables (including saved jobs, support messages and the Google sign-in tables from
+`migrate` creates all the tables (including saved jobs, reported concerns and the Google sign-in tables from
 django-allauth). `seed_demo` and `add_demo_fairs` only add sample data; skip them if your database
 already has your own data. Demo accounts (password `Demo@12345`): admin@demo.test, aina@demo.test,
 haziq@demo.test, techverse@demo.test, greenleaf@demo.test.
@@ -114,8 +114,7 @@ The live site never prints emails into its logs; without these settings it sends
 **Paid hosting with SMTP**: set `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` with `EMAIL_HOST`,
 `EMAIL_PORT`, `EMAIL_HOST_USER` and `EMAIL_HOST_PASSWORD` instead.
 
-Optional: `SUPPORT_EMAIL` receives a copy of every Contact and Support message (they are always saved for the Admin
-under **Support** in any case).
+Password reset is the only email CareerBridge sends. Reported concerns are saved for the Admin under **Concerns**.
 
 ## 7. Render deployment checklist
 

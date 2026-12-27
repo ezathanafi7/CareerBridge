@@ -35,7 +35,7 @@ def get_company(user):
 
 @transaction.atomic
 def save_resume(profile, uploaded_file, make_profile_resume=True):
-    """Store an uploaded PDF and its text. Old resumes stay, so earlier applications keep theirs (REQ_F015)."""
+    """Store an uploaded PDF and its text. Old resumes stay, so earlier applications keep theirs (REQ_F028)."""
     text = extract_pdf_text(uploaded_file)
     if make_profile_resume:
         profile.resumes.filter(is_profile_resume=True).update(is_profile_resume=False)
@@ -49,7 +49,7 @@ def save_resume(profile, uploaded_file, make_profile_resume=True):
 
 
 def can_view_resume(user, resume):
-    """Owner, the Admin, or an employer who received an application with this resume (REQ_F017)."""
+    """Owner, the Admin, or an employer who received an application with this resume (REQ_F030)."""
     if not user.is_authenticated:
         return False
     if user.is_portal_admin or resume.owner.user_id == user.id:

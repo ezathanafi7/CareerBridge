@@ -13,14 +13,14 @@ from apps.jobs.models import JobPosting
 from ..models import AIFeature, JobRecommendation
 from .providers import call_ai
 
-MAX_CANDIDATES = 15  # how many vacancies are sent to the AI at most (REQ_F107)
+MAX_CANDIDATES = 15  # how many vacancies are sent to the AI at most (REQ_F158)
 RETRY_AFTER = timedelta(minutes=5)  # after a failed automatic update, wait before trying again
 STUCK_AFTER = timedelta(minutes=2)   # an update that never finished (e.g. the server restarted) no longer counts as busy
 CONTACT_RE = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+|(https?://|www\.)\S+|(?<!\d)\+\d[\d\s-]{7,14}\d|(?<!\d)0\d[\d\s-]{6,10}\d")
 
 
 def has_enough_information(profile):
-    """REQ_F112: skills in the profile or a resume with text."""
+    """REQ_F163: skills in the profile or a resume with text."""
     resume = profile.profile_resume
     return bool(profile.skills.strip() or (resume and resume.has_text))
 
@@ -38,7 +38,7 @@ def candidate_payload(profile):
 
 
 def prefilter(profile, candidate):
-    """REQ_F107, REQ_F110: open vacancies not applied to, sharing a skill or the field of study."""
+    """REQ_F158, REQ_F161: open vacancies not applied to, sharing a skill or the field of study."""
     about = f"{candidate['skills']}\n{candidate['resume_text']}"
     jobs = (JobPosting.objects.visible().exclude(applications__applicant=profile).select_related("employer"))
     scored = []
@@ -56,7 +56,7 @@ def profile_key(candidate):
 
 
 def update_recommendations(profile):
-    """Ask the AI to rank the matching vacancies, highest score first (REQ_F108, REQ_F109), and save the result.
+    """Ask the AI to rank the matching vacancies, highest score first (REQ_F159, REQ_F160), and save the result.
 
     Raises AIUnavailable; the previous result is then kept.
     """

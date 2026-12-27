@@ -264,7 +264,7 @@ document.addEventListener("DOMContentLoaded", function () {
       }).finally(function () { busy(""); });
     });
     form.addEventListener("submit", function (event) {
-      if (!box.value.trim() || box.value === askedAbout || (event.submitter && event.submitter.name === "preview")) return;
+      if (!box.value.trim() || box.value === askedAbout) return;
       event.preventDefault();
       event.stopImmediatePropagation();  // the form isn't being sent yet, so data-once and the others must wait
       if (area.dataset.busy) return;
@@ -388,7 +388,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (form.dataset.sending) { event.preventDefault(); return; }
       form.dataset.sending = "yes";
       var clicked = event.submitter;
-      // Wait a moment, so the clicked button's own name and value (e.g. "preview") are still sent.
+      // Wait a moment, so the clicked button's own name and value are still sent.
       setTimeout(function () {
         form.querySelectorAll("button[type='submit'], button:not([type])").forEach(function (button) {
           button.disabled = true;

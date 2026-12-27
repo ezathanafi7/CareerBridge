@@ -1,5 +1,4 @@
 """The "What to do next" cards of the employer dashboard."""
-from datetime import timedelta
 
 from django.db.models import Count, Min
 from django.urls import reverse

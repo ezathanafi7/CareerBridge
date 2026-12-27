@@ -38,7 +38,7 @@ class AISettings(models.Model):
 
 
 class AISettingChange(models.Model):
-    """Audit trail of the AI settings (REQ_F144)."""
+    """Audit trail of the AI settings (REQ_F206)."""
 
     changed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     setting = models.CharField(max_length=50)
@@ -62,7 +62,7 @@ class AIFeature(models.TextChoices):
 
 
 class AIRequestLog(models.Model):
-    """Outcome of each AI call; the latest ones give the AI service status on the dashboard (REQ_F126)."""
+    """Outcome of each AI call; the latest ones give the AI service status on the dashboard (REQ_F187)."""
 
     feature = models.CharField(max_length=20, choices=AIFeature.choices)
     provider = models.CharField(max_length=20)
@@ -79,7 +79,7 @@ class AIRequestLog(models.Model):
 
 
 class ResumeAnalysis(models.Model):
-    """One saved result of F15 Analyse and Evaluate Resume (REQ_F095)."""
+    """One saved result of F15 Analyse and Evaluate Resume (REQ_F145)."""
 
     job_seeker = models.ForeignKey("accounts.JobSeekerProfile", on_delete=models.CASCADE, related_name="analyses")
     resume = models.ForeignKey("accounts.Resume", null=True, on_delete=models.SET_NULL, related_name="analyses")
@@ -117,7 +117,7 @@ class FlagStatus(models.TextChoices):
 
 
 class VerifiedResume(models.Model):
-    """F16: an improved resume saved as a new version linked to the original (REQ_F105)."""
+    """F16: an improved resume saved as a new version linked to the original (REQ_F155)."""
 
     job_seeker = models.ForeignKey("accounts.JobSeekerProfile", on_delete=models.CASCADE,
                                    related_name="verified_resumes")
@@ -126,7 +126,7 @@ class VerifiedResume(models.Model):
     analysis = models.ForeignKey(ResumeAnalysis, on_delete=models.CASCADE, related_name="verified_resumes")
     version = models.PositiveSmallIntegerField(default=1)
     original_text = models.TextField()
-    content = models.TextField(help_text="The improved resume; the job seeker can edit it (REQ_F102).")
+    content = models.TextField(help_text="The improved resume; the job seeker can edit it (REQ_F152).")
     # [{"id": 1, "text": "Kubernetes", "kind": "skill", "status": "pending"}, ...]
     flagged_items = models.JSONField(default=list)
     new_score = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -146,7 +146,7 @@ class VerifiedResume(models.Model):
 
     @property
     def can_download(self):
-        """REQ_F101: every flagged item must be removed or confirmed first."""
+        """REQ_F151: every flagged item must be removed or confirmed first."""
         return not self.pending_flags
 
 
@@ -189,7 +189,7 @@ class FairItemLabel(models.Model):
 
 
 class FairPlan(models.Model):
-    """F18: a saved career fair plan for one registration (REQ_F120)."""
+    """F18: a saved career fair plan for one registration (REQ_F175)."""
 
     registration = models.OneToOneField("career_fairs.FairRegistration", on_delete=models.CASCADE,
                                         related_name="plan")

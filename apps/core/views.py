@@ -1,12 +1,7 @@
-"""Home page, the dashboard for each role (REQ_F008), and the help, support and policy pages."""
-import logging
+"""Home page, the dashboard for each role (REQ_F012), and Report a Concern."""
 from collections import Counter
-from datetime import date, timedelta
 
-from django.conf import settings
-from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.mail import send_mail
 from django.db.models import Count, F
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -20,8 +15,7 @@ from apps.career_fairs.services import upcoming_fairs
 from apps.core import employer_dashboard as employer
 from apps.core import jobseeker_dashboard as jobseeker
 from apps.core.charts import chart_ranges, local_dates, tile
-from apps.core.forms import SupportForm
-from apps.core.models import SupportRequest, SupportTopic
+from apps.core.forms import ConcernForm
 from apps.core.ratelimit import rate_limit
 from apps.jobs.models import JobPosting, JobType
 
@@ -145,64 +139,27 @@ def employer_chart_data(company, applications):
     return chart_ranges(dates, added, extra=per_vacancy)
 
 
-# ---- Help, support and policy pages (footer) --------------------------------------------------------------
+# ---- F24 Report a Concern -----------------------------------------------------------------------------------
 
-POLICY_UPDATED = date(2026, 12, 24)  # change this date whenever a policy page's content changes
-
-
-def info_page(template, **extra):
-    """A page that only shows text (About, Help Centre, Privacy Notice, ...)."""
-
-    def view(request):
-        return render(request, f"core/pages/{template}.html", {"policy_updated": POLICY_UPDATED, **extra})
-
-    view.__name__ = template
-    return view
-
-
-about = info_page("about")
-help_centre = info_page("help")
-accessibility = info_page("accessibility")
-privacy = info_page("privacy")
-terms = info_page("terms")
-cookies = info_page("cookies")
-ai_processing = info_page("ai_processing")
-for_employers = info_page("for_employers")
-
-
-@rate_limit("support", limit=5, period_seconds=60 * 60)
-def contact(request, concern=False):
-    """Contact and Support, and Report a concern (the same form with the topic chosen)."""
+@rate_limit("concern", limit=5, period_seconds=60 * 60)
+def report_concern(request):
+    """Anyone can report a suspicious vacancy or behaviour, signed in or not (REQ_F209, REQ_F210)."""
     user = request.user
-    initial = {"topic": SupportTopic.CONCERN if concern else request.GET.get("topic", "")}
-    link = request.GET.get("link", "")
+    initial = {}
+    if user.is_authenticated:
+        initial = {"name": user.full_name, "email": user.email}
+    link = request.GET.get("link", "")   # filled in by "Report this vacancy"
     if link.startswith("/") and not link.startswith("//"):
         initial["page_link"] = link
-    if user.is_authenticated:
-        initial.update(name=user.full_name, email=user.email)
-    form = SupportForm(request.POST or None, initial=initial)
+
+    form = ConcernForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
-        support = SupportRequest.objects.create(user=user if user.is_authenticated else None, **form.cleaned_data)
-        notify_support_inbox(request, support)
-        return redirect("core:contact_sent")
-    return render(request, "core/pages/contact.html", {"form": form, "concern": concern})
+        report = form.save(commit=False)
+        report.user = user if user.is_authenticated else None
+        report.save()
+        return redirect("core:report_sent")
+    return render(request, "core/report_concern.html", {"form": form})
 
 
-def contact_sent(request):
-    return render(request, "core/pages/contact_sent.html")
-
-
-def notify_support_inbox(request, support):
-    """Also email the support address, if one is set in .env. A failure doesn't lose the message: it is saved."""
-    if not settings.SUPPORT_EMAIL:
-        return
-    try:
-        send_mail(
-            subject=f"[CareerBridge support] {support.get_topic_display()}",
-            message=f"From: {support.name} <{support.email}>\nTopic: {support.get_topic_display()}\n"
-                    f"Page: {support.page_link or '-'}\n\n{support.message}\n\n"
-                    "Read and resolve it in CareerBridge: Administration > Support messages.",
-            from_email=None, recipient_list=[settings.SUPPORT_EMAIL],
-        )
-    except Exception:  # noqa: BLE001
-        logging.getLogger("careerbridge.email").exception("Support notification email could not be sent.")
+def report_sent(request):
+    return render(request, "core/report_sent.html")

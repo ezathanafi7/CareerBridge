@@ -1,4 +1,4 @@
-"""Values every page can use: sign-in options, the support contact and (Admin only) new support messages."""
+"""Values every page can use: sign-in options and (Admin only) the number of new concerns."""
 from django.conf import settings
 
 from apps.accounts.security import provider_options
@@ -14,11 +14,10 @@ def site(request):
         # only say that the option isn't available.
         "social_setup_hint": settings.DEBUG,
         "social_installed": settings.SOCIAL_LOGIN_INSTALLED,
-        "support_email": settings.SUPPORT_EMAIL,
     }
     user = getattr(request, "user", None)
     if user is not None and user.is_authenticated and user.is_portal_admin:
-        from .models import SupportRequest
+        from .models import ConcernReport
 
-        context["support_new_count"] = SupportRequest.objects.filter(status=SupportRequest.Status.NEW).count()
+        context["concern_new_count"] = ConcernReport.objects.filter(status=ConcernReport.Status.NEW).count()
     return context

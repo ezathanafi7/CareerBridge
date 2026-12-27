@@ -71,25 +71,13 @@ html { scroll-padding-top: calc(var(--cb-nav-h) + 1rem); }
   .cb-nav .navbar-nav .nav-link.active { font-weight: 600; box-shadow: inset 0 -3px 0 var(--cb-accent-light); }
   .cb-nav .navbar-brand { margin-right: 1.5rem; }
 }
-/* Footer: four columns on wide screens, two on tablets, one on phones */
 /* Page spacing: room above the footer so content never runs straight into it */
 .page-main { padding: 1.5rem 0 4rem; }
-/* Footer: compact. About column + three link groups on wide screens (links in two short columns), two columns on phones */
-.cb-footer { background: var(--cb-nav); color: #cfcfcf; padding: 1.4rem 0 .7rem; font-size: .8125rem; line-height: 1.4; }
-.footer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
-.footer-about { grid-column: span 2; }
-@media (min-width: 992px) { .footer-grid { grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 1.5rem; } .footer-about { grid-column: auto; } }
-.footer-about img { height: 24px; width: auto; display: block; margin-bottom: .5rem; }
-.footer-about p { max-width: 40ch; color: #b9b9b9; margin-bottom: 0; }
-.footer-heading { color: var(--cb-accent-light); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .4rem; }
-.cb-footer ul { list-style: none; padding: 0; margin: 0; }
-.footer-links { display: grid; gap: .15rem; }
-@media (min-width: 992px) { .footer-links { grid-template-columns: repeat(2, minmax(0, max-content)); column-gap: 1.1rem; } }
+/* Footer: one line with the copyright text and Report a Concern (stacked on phones) */
+.cb-footer { background: var(--cb-nav); color: #b9b9b9; padding: .9rem 0; font-size: .8125rem; line-height: 1.4; }
+.footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1.5rem; }
 .cb-footer a { color: #e6e6e6; text-decoration: none; }
 .cb-footer a:hover { color: #fff; text-decoration: underline; }
-.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .35rem 1.5rem; border-top: 1px solid #353535;
-  margin-top: .9rem; padding-top: .6rem; font-size: .75rem; color: #a9a9a9; }
-.footer-legal { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 
 /* Accent button and text */
 .btn-accent { --bs-btn-color: #fff; --bs-btn-bg: var(--cb-accent); --bs-btn-border-color: var(--cb-accent);
@@ -471,9 +459,6 @@ html { scroll-padding-top: calc(var(--cb-nav-h) + 1rem); }
 .auth-status-icon.is-danger { background: #fbe3e3; color: #9b2c2c; }
 .auth-checklist { color: var(--cb-muted); font-size: .875rem; padding-left: 1.1rem; margin-bottom: 1.25rem; }
 .auth-checklist li + li { margin-top: .35rem; }
-.auth-links { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1.25rem; margin-top: 2rem; font-size: .8rem; }
-.auth-links a { color: var(--cb-muted); text-decoration: none; }
-.auth-links a:hover { color: var(--cb-accent-dark); text-decoration: underline; }
 /* Larger, rounder fields and buttons on these pages */
 .auth-panel .form-label { font-weight: 600; font-size: .875rem; margin-bottom: .35rem; }
 .auth-panel .form-control { padding: .62rem .85rem; border-radius: .6rem; border-color: #d4d1c8; }
@@ -518,21 +503,7 @@ html { scroll-padding-top: calc(var(--cb-nav-h) + 1rem); }
 .method-icon { width: 1.75rem; display: inline-flex; justify-content: center; font-size: 1.2rem; color: var(--cb-accent-dark); }
 .error-summary:focus { outline: 3px solid #842029; outline-offset: 2px; }
 
-/* ---- Text pages (About, Help Centre, policies) ------------------------------------------------------ */
-.prose-page h1 { margin-bottom: .5rem; }
-.prose { max-width: 72ch; }
-.prose h2 { font-size: 1.3rem !important; font-weight: 700; margin: 2rem 0 .75rem; }
-.prose h2:first-child { margin-top: 0; }
-.prose li + li { margin-top: .35rem; }
-.aside-card { position: sticky; top: calc(var(--cb-nav-h) + 1rem); }
-.aside-card li + li { margin-top: .4rem; }
-.help-toc { display: flex; flex-wrap: wrap; gap: .5rem; }
-.help-toc a { border: 1px solid var(--cb-border); background: #fff; border-radius: 999px; padding: .3rem .85rem; text-decoration: none; font-size: .9rem; }
-.help-toc a:hover { border-color: var(--cb-accent); }
-.prose details { background: #fff; border: 1px solid var(--cb-border-soft); border-radius: var(--cb-radius-sm); padding: .75rem 1rem; margin-bottom: .6rem; }
-.prose summary { font-weight: 600; cursor: pointer; }
-.prose details[open] summary { margin-bottom: .5rem; }
-.prose details p:last-child { margin-bottom: 0; }
+/* ---- Numbered steps (home page) ---- */
 .steps-list { counter-reset: step; list-style: none; padding: 0; }
 .steps-list li { counter-increment: step; position: relative; padding-left: 2.5rem; margin-bottom: .9rem; }
 .steps-list li::before { content: counter(step); position: absolute; left: 0; top: -.05rem; width: 1.8rem; height: 1.8rem; border-radius: 50%;
@@ -565,8 +536,6 @@ html { scroll-padding-top: calc(var(--cb-nav-h) + 1rem); }
 .form-section { border-bottom: 1px solid var(--cb-border-soft); margin-bottom: 1rem; }
 .form-section:last-child { border-bottom: 0; }
 .form-section legend { font-size: 1rem; font-weight: 700; margin-bottom: .75rem; }
-.preview-card { border: 2px solid var(--cb-accent); }
-.preview-card > .card-header { background: var(--cb-accent-pale); }
 
 /* ---- Dashboards ------------------------------------------------------------------------------------------- */
 .checklist { list-style: none; padding: 0; margin: 0 0 .75rem; columns: 2; column-gap: 1rem; font-size: .9rem; }

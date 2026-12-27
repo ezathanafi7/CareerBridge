@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Concern{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    <a class="page-band-back" href="{% url 'administration:concerns' %}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Concerns</a>
+    {% include "includes/page_header.html" with icon="bi-flag" title="Reported concern" subtitle="From "|add:concern.name %}
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card"><div class="card-body">
+      <dl class="detail-list mb-4">
+        <dt>From</dt><dd>{{ concern.name }} &lt;{{ concern.email }}&gt;{% if concern.user %} &middot; <a href="{% url 'administration:user_detail' concern.user.id %}">{{ concern.user.get_role_display }} account</a>{% endif %}</dd>
+        <dt>Sent on</dt><dd>{{ concern.created_at|date:"j M Y, H:i" }}</dd>
+        <dt>Page</dt><dd>{% if concern.page_link %}{% if concern.is_internal_link %}<a href="{{ concern.page_link }}">{{ concern.page_link }}</a>{% else %}<span class="text-break">{{ concern.page_link }}</span> <span class="small text-muted">(external link: check before opening)</span>{% endif %}{% else %}—{% endif %}</dd>
+        <dt>Status</dt><dd>{{ concern.get_status_display }}{% if concern.resolved_at %} on {{ concern.resolved_at|date:"j M Y" }} by {{ concern.resolved_by.full_name|default:"an Admin" }}{% endif %}</dd>
+      </dl>
+      <h2 class="h6">Message</h2>
+      <p class="text-prewrap mb-0">{{ concern.message }}</p>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body">
+      <p class="small text-muted">Reply from your own email to {{ concern.email }}. CareerBridge doesn't send replies itself.</p>
+      <form method="post">{% csrf_token %}
+        {% if concern.status == "new" %}
+          <input type="hidden" name="action" value="resolve"><button type="submit" class="btn btn-accent w-100">Mark as resolved</button>
+        {% else %}
+          <input type="hidden" name="action" value="reopen"><button type="submit" class="btn btn-outline-secondary w-100">Mark as new again</button>
+        {% endif %}
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

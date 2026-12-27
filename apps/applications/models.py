@@ -4,7 +4,7 @@ from django.db import models
 
 
 class ApplicationStatus(models.TextChoices):
-    """The four statuses of an application (REQ_F047)."""
+    """The four statuses of an application (REQ_F077)."""
 
     PENDING = "pending", "Pending"
     SHORTLISTED = "shortlisted", "Shortlisted"
@@ -15,7 +15,7 @@ class ApplicationStatus(models.TextChoices):
 class Application(models.Model):
     job = models.ForeignKey("jobs.JobPosting", on_delete=models.CASCADE, related_name="applications")
     applicant = models.ForeignKey("accounts.JobSeekerProfile", on_delete=models.CASCADE, related_name="applications")
-    # PROTECT: a resume sent with an application can never be deleted (REQ_F053)
+    # PROTECT: a resume sent with an application can never be deleted (REQ_F090)
     resume = models.ForeignKey("accounts.Resume", on_delete=models.PROTECT, related_name="applications")
     cover_note = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=ApplicationStatus.choices, default=ApplicationStatus.PENDING)
@@ -27,7 +27,7 @@ class Application(models.Model):
     class Meta:
         ordering = ["-submitted_at"]
         constraints = [
-            models.UniqueConstraint(  # one application per job seeker per vacancy (REQ_F036)
+            models.UniqueConstraint(  # one application per job seeker per vacancy (REQ_F059)
                 fields=["job", "applicant"], name="unique_application_per_job",
                 violation_error_message="You have already applied for this vacancy.",
             ),
@@ -38,7 +38,7 @@ class Application(models.Model):
 
 
 class ApplicationStatusHistory(models.Model):
-    """Every status change: old status, new status, who changed it and when (REQ_F048, REQ_F056)."""
+    """Every status change: old status, new status, who changed it and when (REQ_F095)."""
 
     application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name="history")
     old_status = models.CharField(max_length=20, choices=ApplicationStatus.choices, blank=True)

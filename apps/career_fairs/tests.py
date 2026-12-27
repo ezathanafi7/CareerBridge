@@ -150,7 +150,7 @@ class AdminFairTests(TestCase):
         self.client.post(url, {**data, "start_time": "10:00", "end_time": "11:00"})
         self.assertEqual(fair.sessions.get().start_time, time(10))
 
-    def test_approve_with_unique_booth_and_export_csv(self):
+    def test_approve_with_unique_booth(self):
         fair = make_fair()
         first = FairParticipation.objects.create(fair=fair, company=make_employer().company, booth_purpose="hiring")
         second = FairParticipation.objects.create(fair=fair, company=make_employer(company_name="B").company,
@@ -162,10 +162,12 @@ class AdminFairTests(TestCase):
         self.assertEqual(second.status, ParticipationStatus.PENDING)  # booth already taken
         self.assertContains(self.client.get(reverse("career_fairs:participants", args=[fair.id])), "Incomplete details")
 
+    def test_registration_list_shows_total_and_job_seekers(self):
+        fair = make_fair()
         FairRegistration.objects.create(fair=fair, job_seeker=make_jobseeker(email="reg@example.com").jobseeker_profile)
-        response = self.client.get(reverse("career_fairs:export_registrations", args=[fair.id]))
-        self.assertEqual(response["Content-Type"], "text/csv")
-        self.assertIn("reg@example.com", response.content.decode())
+        response = self.client.get(reverse("career_fairs:registrations", args=[fair.id]))
+        self.assertContains(response, "Total: 1")
+        self.assertContains(response, "reg@example.com")
 
     def test_filter_fair_list(self):
         upcoming = make_fair()

@@ -15,7 +15,7 @@ class JobChoiceField(forms.ModelChoiceField):
 
 
 class AnalysisForm(StyledFormMixin, forms.Form):
-    """REQ_F086, REQ_F087: profile resume or a new PDF, and a target vacancy.
+    """REQ_F136, REQ_F137: profile resume or a new PDF, and a target vacancy.
 
     The vacancies are the job seeker's saved jobs that are still open, plus the vacancy they came from (`from_job`).
     """
@@ -57,7 +57,7 @@ class VerifiedResumeEditForm(StyledFormMixin, forms.Form):
 
 
 class FairGoalsForm(StyledFormMixin, forms.Form):
-    """REQ_F114: one or more goals."""
+    """REQ_F169: one or more goals."""
 
     goals = forms.MultipleChoiceField(choices=FairGoal.choices, widget=forms.CheckboxSelectMultiple,
                                       label="What do you want from this fair?",

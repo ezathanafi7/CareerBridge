@@ -1,6 +1,8 @@
 """Shared form behaviour: every form in CareerBridge gets Bootstrap styling automatically."""
 from django import forms
 
+from .models import ConcernReport
+
 
 class StyledFormMixin:
     """Adds Bootstrap classes to every field, and marks fields with errors in red.
@@ -94,26 +96,22 @@ def clean_skills_field(text, required=True):
     return ", ".join(skills)
 
 
-class SupportForm(StyledFormMixin, forms.Form):
-    """Contact and Support / Report a concern. No attachments: never send passwords or documents here."""
+class ConcernForm(StyledFormMixin, forms.ModelForm):
+    """Report a Concern (REQ_F209)."""
 
-    name = forms.CharField(max_length=100, widget=forms.TextInput(attrs={"autocomplete": "name"}))
-    email = forms.EmailField(label="Email for our reply", widget=forms.EmailInput(attrs={"autocomplete": "email"}))
-    topic = forms.ChoiceField(label="What is it about?")
-    page_link = forms.CharField(
-        required=False, max_length=300, label="Link to the page (optional)",
-        help_text="For example the address of the vacancy you are reporting.",
-    )
-    message = forms.CharField(
-        max_length=2000, widget=forms.Textarea(attrs={"rows": 6}),
-        help_text="Up to 2,000 characters. Don't include passwords, IC numbers or bank details.",
-    )
-
-    def __init__(self, *args, **kwargs):
-        from .models import SupportTopic
-
-        super().__init__(*args, **kwargs)
-        self.fields["topic"].choices = [("", "Choose a topic"), *SupportTopic.choices]
+    class Meta:
+        model = ConcernReport
+        fields = ["name", "email", "page_link", "message"]
+        labels = {"email": "Your email", "page_link": "Link to the page (optional)"}
+        help_texts = {
+            "page_link": "For example the address of the vacancy you are reporting.",
+            "message": "Up to 2,000 characters. Don't include passwords, IC numbers or bank details.",
+        }
+        widgets = {
+            "name": forms.TextInput(attrs={"autocomplete": "name"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email"}),
+            "message": forms.Textarea(attrs={"rows": 6}),
+        }
 
     def clean_page_link(self):
         link = self.cleaned_data["page_link"].strip()

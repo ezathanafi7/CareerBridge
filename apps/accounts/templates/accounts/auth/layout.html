@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% comment %}Shared layout for sign-in, registration and account recovery pages: a brand panel on the left (hidden on
-phones) and the form on the right. These pages have no site footer, so a short row of help and policy links sits
-under the form instead. Pages with a short message only use shell_class="auth-shell-single" and an empty aside_wrap.{% endcomment %}
+phones) and the form on the right. These pages have no site footer. Pages with a short message
+only use shell_class="auth-shell-single" and an empty aside_wrap.{% endcomment %}
 {% load static %}
 {% block main_class %}auth-main{% endblock %}
 {% block footer %}{% endblock %}
@@ -19,12 +19,6 @@ under the form instead. Pages with a short message only use shell_class="auth-sh
     <div class="auth-panel-inner {% block inner_class %}{% endblock %}">
       {% block auth %}{% endblock %}
     </div>
-    <nav class="auth-links" aria-label="Help and policies">
-      <a href="{% url 'core:help' %}">Help Centre</a>
-      <a href="{% url 'core:contact' %}">Contact</a>
-      <a href="{% url 'core:privacy' %}">Privacy</a>
-      <a href="{% url 'core:terms' %}">Terms</a>
-    </nav>
   </section>
 </div>
 {% endblock %}

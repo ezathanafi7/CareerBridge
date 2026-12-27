@@ -22,7 +22,7 @@ def profile_payload(profile):
 
 
 def allowed_source(original_text, profile_data):
-    """Everything the improved resume may draw on: the original resume and the profile (REQ_F098)."""
+    """Everything the improved resume may draw on: the original resume and the profile (REQ_F148)."""
     return "\n".join([original_text, *[str(value) for value in profile_data.values()]])
 
 
@@ -43,7 +43,7 @@ def in_source(source, term):
 
 
 def find_unsupported(content, entities, source, job_skills_text, existing=()):
-    """REQ_F099: items in the new content that do not appear in the original resume or the profile.
+    """REQ_F149: items in the new content that do not appear in the original resume or the profile.
 
     Checks every skill, job title, employer, qualification and certification the AI said it used, plus
     every required skill of the vacancy (the most likely thing to be added). `existing` keeps earlier decisions.
@@ -158,7 +158,7 @@ def generate_verified_resume(analysis, profile):
 
 
 def compare_lines(original, improved):
-    """REQ_F100: before-and-after rows marked same / added / removed / reworded.
+    """REQ_F150: before-and-after rows marked same / added / removed / reworded.
 
     The rows follow the improved resume. Lines are matched by their words and not by their position, because a resume
     with two columns is read in a different order. Several short original lines can belong to one improved line.
@@ -214,7 +214,7 @@ def _remove_term(content, term):
 
 
 def resolve_flag(verified, flag_id, action):
-    """REQ_F101: 'remove' deletes the item from the resume, 'confirm' keeps it as true."""
+    """REQ_F151: 'remove' deletes the item from the resume, 'confirm' keeps it as true."""
     for item in verified.flagged_items:
         if item["id"] == flag_id and item["status"] == FlagStatus.PENDING:
             if action == "remove":
@@ -229,7 +229,7 @@ def resolve_flag(verified, flag_id, action):
 
 
 def update_content(verified, new_content, profile):
-    """REQ_F102: save the job seeker's edits. Flags no longer in the text count as removed, and any new
+    """REQ_F152: save the job seeker's edits. Flags no longer in the text count as removed, and any new
     vacancy skill typed in that is not in the original is flagged too.
     A removed item typed back in needs a decision again. The old score no longer applies."""
     new_content = tidy_headings(new_content)
@@ -250,7 +250,7 @@ def update_content(verified, new_content, profile):
 
 
 def rescore(verified):
-    """REQ_F103: score the improved resume against the same vacancy."""
+    """REQ_F153: score the improved resume against the same vacancy."""
     result, _ = call_ai(AIFeature.GENERATION, "analyse", verified.content, job_payload(verified.analysis.job))
     verified.new_score = result["overall_score"]
     verified.save(update_fields=["new_score", "updated_at"])

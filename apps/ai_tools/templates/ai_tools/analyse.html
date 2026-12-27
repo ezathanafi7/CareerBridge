@@ -79,8 +79,7 @@
           {% if ai_provider == "offline" %}This site is running the <strong>offline provider</strong>: your resume is checked with
             simple keyword rules on the CareerBridge server and isn't sent anywhere else.
           {% else %}The text read from your resume (including any contact details in it) and the job details are sent to Google's
-            Gemini API. Your PDF file and account details are not sent.
-            <a href="{% url 'core:ai_processing' %}">More about AI and resume processing</a>.{% endif %}</p>
+            Gemini API. Your PDF file and account details are not sent.{% endif %}</p>
       </div>
     </div>
   </div>

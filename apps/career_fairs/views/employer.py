@@ -15,7 +15,7 @@ from ..services import LATEST_FIRST, SOONEST_FIRST, fairs_open_for_employers, fi
 
 @employer_required
 def employer_open_fairs(request):
-    """Career fairs open for employers, filtered; fairs this employer already asked to join are marked (REQ_F067)."""
+    """Career fairs open for employers, filtered; fairs this employer already asked to join are marked (REQ_F114)."""
     company = get_company(request.user)
     joined = {p.fair_id: p for p in company.fair_participations.all()}
     form = EmployerFairFilterForm(request.GET)
@@ -39,7 +39,7 @@ def employer_open_fairs(request):
 
 @employer_required
 def employer_fairs(request):
-    """My participation: this employer's requests with status, booth and fair details, filtered (REQ_F071)."""
+    """My participation: this employer's requests with status, booth and fair details, filtered (REQ_F119)."""
     company = get_company(request.user)
     today = timezone.localdate()
     participations = company.fair_participations.select_related("fair")
@@ -93,7 +93,7 @@ def join_fair(request, id):
 def edit_participation(request, id):
     participation = get_object_or_404(FairParticipation.objects.select_related("fair"), id=id,
                                       company__user=request.user)
-    if not participation.fair.is_before_fair_date:  # REQ_F070
+    if not participation.fair.is_before_fair_date:  # REQ_F118
         messages.error(request, "Fair details can only be changed before the fair date.")
         return redirect("career_fairs:employer_fairs")
     form = ParticipationForm(request.POST or None, instance=participation, company=participation.company)
@@ -111,7 +111,7 @@ def edit_participation(request, id):
 def withdraw(request, id):
     participation = get_object_or_404(FairParticipation.objects.select_related("fair"), id=id,
                                       company__user=request.user)
-    if not participation.fair.is_before_fair_date:  # REQ_F072
+    if not participation.fair.is_before_fair_date:  # REQ_F121
         messages.error(request, "You can only withdraw before the fair date.")
     else:
         participation.delete()

@@ -10,7 +10,6 @@ from django.urls import reverse
 
 from apps.core.testing import PASSWORD, make_jobseeker
 
-from .models import User
 
 NEUTRAL = "If an eligible account exists for that email"
 NEW_PASSWORD = "Fresh-Pass-2026"
@@ -176,11 +175,9 @@ class AccountSecurityTests(TestCase):
             self.assertContains(response, "available yet. Please use your email and password.")
             self.assertNotContains(response, 'name="process"')
 
-    def test_pages_without_footer_still_link_to_help_and_policies(self):
-        response = self.client.get(reverse("accounts:login"))
-        self.assertNotContains(response, 'class="cb-footer')
-        for name in ("core:help", "core:privacy", "core:terms", "core:contact"):
-            self.assertContains(response, f'href="{reverse(name)}"')
+    def test_sign_in_and_register_pages_have_no_footer(self):
+        for name in ("accounts:login", "accounts:register"):
+            self.assertNotContains(self.client.get(reverse(name)), 'class="cb-footer')
         self.assertContains(self.client.get(reverse("core:home")), 'class="cb-footer')
 
 

@@ -16,6 +16,6 @@ urlpatterns = [
     path("postings/<int:id>/restore/", views.restore_posting_view, name="restore_posting"),
     path("applications/", views.application_list, name="applications"),
     path("ai-settings/", views.ai_settings, name="ai_settings"),
-    path("support/", views.support_list, name="support"),
-    path("support/<int:id>/", views.support_detail, name="support_detail"),
+    path("concerns/", views.concern_list, name="concerns"),
+    path("concerns/<int:id>/", views.concern_detail, name="concern_detail"),
 ]

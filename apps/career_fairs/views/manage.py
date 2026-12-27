@@ -8,7 +8,7 @@ from apps.core.decorators import admin_required
 
 from ..forms import AgendaSessionForm, CareerFairForm, FairFilterForm, ParticipationDecisionForm
 from ..models import AgendaSession, CareerFair, FairParticipation, FairStatus, ParticipationStatus
-from ..services import decide_participation, registrations_csv, search_fairs
+from ..services import decide_participation, search_fairs
 
 
 # ---- F13: fairs ---------------------------------------------------------------------------------
@@ -62,7 +62,7 @@ def edit_fair(request, id):
 @require_POST
 def delete_fair(request, id):
     fair = get_object_or_404(CareerFair, id=id)
-    if fair.registrations.exists():  # REQ_F075
+    if fair.registrations.exists():  # REQ_F126
         messages.error(request, "This fair has registrations, so it cannot be deleted. Cancel it instead.")
         return redirect("career_fairs:manage_fair", id=fair.id)
     fair.delete()
@@ -156,8 +156,3 @@ def registrations(request, id):
     return render(request, "career_fairs/manage/registrations.html", {
         "fair": fair, "registrations": registration_list, "total": registration_list.count(),
     })
-
-
-@admin_required
-def export_registrations(request, id):
-    return registrations_csv(get_object_or_404(CareerFair, id=id))

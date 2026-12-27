@@ -19,8 +19,8 @@
   {% include "includes/field.html" with field=form.email %}
   {% include "includes/field.html" with field=form.password1 %}
   {% include "includes/field.html" with field=form.password2 %}
-  <p class="auth-fineprint mt-0 mb-3">By creating an account you agree to the <a href="{% url 'core:terms' %}">Terms of Use</a>
-    and confirm you have read the <a href="{% url 'core:privacy' %}">Privacy Notice</a>.</p>
+  <p class="auth-fineprint mt-0 mb-3">CareerBridge uses your details for job applications and career fairs only.
+    When you use the AI features, text from your resume is sent to Google's Gemini API.</p>
   <button type="submit" class="btn btn-accent btn-auth w-100" data-loading-text="Creating account…">Create account</button>
 </form>
 {% endblock %}

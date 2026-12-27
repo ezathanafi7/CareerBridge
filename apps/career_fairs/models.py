@@ -58,7 +58,7 @@ class CareerFair(models.Model):
 
     @property
     def is_before_fair_date(self):
-        """Registrations and participation can be changed until the fair date (REQ_F066, REQ_F070)."""
+        """Registrations and participation can be changed until the fair date (REQ_F111, REQ_F118)."""
         return timezone.localdate() < self.date
 
     @property
@@ -81,7 +81,7 @@ class CareerFair(models.Model):
     def status_css(self):
         return self.display_status.lower()
 
-    # --- registration rules (REQ_F065) ---
+    # --- registration rules (REQ_F110) ---
     @property
     def registered_count(self):
         return self.registrations.count()
@@ -110,7 +110,7 @@ class SessionType(models.TextChoices):
 
 
 class AgendaSession(models.Model):
-    """A talk, workshop, panel or resume clinic during a fair (REQ_F076)."""
+    """A talk, workshop, panel or resume clinic during a fair (REQ_F127)."""
 
     fair = models.ForeignKey(CareerFair, on_delete=models.CASCADE, related_name="sessions")
     title = models.CharField(max_length=200)
@@ -146,7 +146,7 @@ class ParticipationStatus(models.TextChoices):
 
 
 class FairParticipation(models.Model):
-    """An employer's request to join a fair, with their fair details (REQ_F068, REQ_F069)."""
+    """An employer's request to join a fair, with their fair details (REQ_F116, REQ_F117)."""
 
     fair = models.ForeignKey(CareerFair, on_delete=models.CASCADE, related_name="participations")
     company = models.ForeignKey("accounts.Company", on_delete=models.CASCADE, related_name="fair_participations")
@@ -165,7 +165,7 @@ class FairParticipation(models.Model):
         ordering = ["fair", "company__company_name"]
         constraints = [
             models.UniqueConstraint(fields=["fair", "company"], name="unique_fair_participation"),
-            models.UniqueConstraint(  # a booth number is used only once per fair (REQ_F082)
+            models.UniqueConstraint(  # a booth number is used only once per fair (REQ_F133)
                 fields=["fair", "booth_number"], condition=~Q(booth_number=""), name="unique_booth_per_fair",
                 violation_error_message="This booth number is already assigned in this fair.",
             ),
@@ -176,14 +176,14 @@ class FairParticipation(models.Model):
 
     @property
     def is_complete(self):
-        """Has all the fair details job seekers and the AI need (REQ_F083, REQ_F121)."""
+        """Has all the fair details job seekers and the AI need (REQ_F134, REQ_F176)."""
         purpose_needs_roles = self.booth_purpose != BoothPurpose.SHOWCASE
         return bool(self.booth_purpose and self.required_skills and self.field_of_study
                     and (self.roles_offered or not purpose_needs_roles))
 
 
 class FairRegistration(models.Model):
-    """A job seeker registered for a fair (REQ_F063)."""
+    """A job seeker registered for a fair (REQ_F108)."""
 
     fair = models.ForeignKey(CareerFair, on_delete=models.CASCADE, related_name="registrations")
     job_seeker = models.ForeignKey("accounts.JobSeekerProfile", on_delete=models.CASCADE, related_name="fair_registrations")

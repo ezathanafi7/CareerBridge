@@ -10,7 +10,7 @@ BULLET_RE = re.compile(r"^[\u2022\u25cf\u25aa\u25a0\u2023\u2043\u2219\u00b7\uf0b
 
 
 def extract_pdf_text(file):
-    """Return the text of a PDF ('' if it has none, e.g. a scanned image). REQ_F088."""
+    """Return the text of a PDF ('' if it has none, e.g. a scanned image). REQ_F138."""
     from pypdf import PdfReader
 
     try:
@@ -72,7 +72,7 @@ def tidy_headings(text):
 
 
 def build_resume_pdf(title, text):
-    """An ATS-friendly PDF: one column, standard headings, no tables or graphics (REQ_F098, REQ_F104).
+    """An ATS-friendly PDF: one column, standard headings, no tables or graphics (REQ_F148, REQ_F154).
 
     How the plain text is printed:
       CONTACT (first section)   -> the name in large letters, the other details on one line under it

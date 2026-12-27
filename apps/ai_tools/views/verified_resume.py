@@ -32,7 +32,7 @@ def generate(request, analysis_id):
     settings_row = ai_settings()
     if not settings_row.generation_enabled:
         return feature_disabled(request, "Verified resume generation")
-    if not can_offer_verified_resume(analysis, settings_row):  # REQ_F097
+    if not can_offer_verified_resume(analysis, settings_row):  # REQ_F147
         messages.info(request, f"Verified resume generation is offered only when the score is below "
                                f"{settings_row.resume_threshold}%.")
         return redirect("ai_tools:analysis_detail", id=analysis.id)
@@ -112,7 +112,7 @@ def rescore_view(request, id):
 @jobseeker_required
 def download(request, id):
     verified = _own_verified(request, id)
-    if not verified.can_download:  # REQ_F101
+    if not verified.can_download:  # REQ_F151
         messages.error(request, "Remove or confirm every flagged item before downloading.")
         return redirect("ai_tools:verified_detail", id=verified.id)
     name = slugify(f"{verified.job_seeker.full_name} resume v{verified.version}") or "resume"

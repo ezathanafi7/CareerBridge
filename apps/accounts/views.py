@@ -54,12 +54,12 @@ def login_view(request):
                 return redirect(next_url)
             return redirect("core:dashboard")
 
-        # Correct password but deactivated account: say so (REQ_F010).
+        # Correct password but deactivated account: say so (REQ_F014).
         account = User.objects.filter(email=email, is_active=False).first()
         if account and account.check_password(password):
             messages.error(request, "This account has been deactivated. Please contact the administrator.")
         else:
-            # Same message for "no such email" and "wrong password" (REQ_F009)
+            # Same message for "no such email" and "wrong password" (REQ_F013)
             messages.error(request, "Invalid email or password.")
     return render(request, "accounts/login.html", {"form": form})
 
@@ -107,7 +107,7 @@ def edit_company(request):
 
 
 def download_resume(request, id):
-    """Resumes are private: served only to people allowed to see them (REQ_F017, REQ_F053)."""
+    """Resumes are private: served only to people allowed to see them (REQ_F030, REQ_F090)."""
     resume = get_object_or_404(Resume.objects.select_related("owner__user"), id=id)
     if not can_view_resume(request.user, resume):
         raise Http404
@@ -221,5 +221,5 @@ def unlink_provider(request, provider):
 
 
 def account_inactive(request):
-    """Shown when a deactivated account tries to sign in with Google (REQ_F010)."""
+    """Shown when a deactivated account tries to sign in with Google (REQ_F017)."""
     return render(request, "account/account_inactive.html", status=403)

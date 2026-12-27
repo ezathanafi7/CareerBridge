@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Concerns{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-flag" title="Concerns" subtitle="Suspicious vacancies and behaviour reported by users. Only Admins can see them." %}
+    <div class="page-band-filters">{% url 'administration:concerns' as clear_url %}{% include "includes/filter_form.html" with form=form clear_url=clear_url %}</div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="card"><div class="table-responsive">
+  <table class="table align-middle list-table">
+    <thead class="table-light"><tr>
+      <th scope="col">From</th><th scope="col" class="col-text">Message</th><th scope="col" class="col-date">Sent on</th>
+      <th scope="col" class="col-status">Status</th><th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+    </tr></thead>
+    <tbody>
+    {% for concern in page_obj %}
+      <tr>
+        <td><a class="list-title" href="{% url 'administration:concern_detail' concern.id %}">{{ concern.name }}</a>
+          <div class="list-sub">{{ concern.email }}{% if concern.user %} &middot; {{ concern.user.get_role_display }} account{% else %} &middot; not signed in{% endif %}</div></td>
+        <td class="col-text">{{ concern.message|truncatechars:70 }}</td>
+        <td class="col-date">{{ concern.created_at|date:"j M Y, H:i" }}</td>
+        <td class="col-status"><span class="badge {% if concern.status == 'new' %}text-bg-warning{% else %}text-bg-success{% endif %}">{{ concern.get_status_display }}</span></td>
+        <td class="col-actions"><a class="btn btn-sm btn-outline-accent" href="{% url 'administration:concern_detail' concern.id %}">Open</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="list-empty">{% if request.GET %}No concern matches these filters. <a href="{% url 'administration:concerns' %}">Clear the filters</a>{% else %}No concerns yet.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% include "includes/pagination.html" %}
+{% endblock %}

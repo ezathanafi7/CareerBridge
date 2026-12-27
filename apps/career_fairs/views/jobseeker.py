@@ -1,11 +1,8 @@
 """F11 Register for Career Fair (job seekers). The fair list and details are also open to visitors and employers."""
-from datetime import timezone as dt_timezone
-
 from django.contrib import messages
 from django.db.models import Q
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -85,39 +82,9 @@ def my_registrations(request):
 def cancel_registration(request, id):
     registration = get_object_or_404(FairRegistration.objects.select_related("fair"),
                                      id=id, job_seeker__user=request.user)
-    if not registration.fair.is_before_fair_date:  # REQ_F066
+    if not registration.fair.is_before_fair_date:  # REQ_F111
         messages.error(request, "A registration can only be cancelled before the fair date.")
     else:
         registration.delete()
         messages.success(request, f"Your registration for {registration.fair.name} has been cancelled.")
     return redirect("career_fairs:my_registrations")
-
-
-def fair_calendar(request, id):
-    """Add to calendar: an .ics file (RFC 5545) for a published fair, readable by Google, Outlook and Apple Calendar."""
-    fair = get_object_or_404(CareerFair, id=id, status=FairStatus.PUBLISHED)
-    location = fair.venue or fair.virtual_link or "Online"
-    detail_url = request.build_absolute_uri(reverse("career_fairs:detail", args=[fair.id]))
-
-    def text(value):  # escape characters that have a meaning in .ics files
-        return (value or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r", "").replace("\n", "\\n")
-
-    def utc(moment):
-        return moment.astimezone(dt_timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-
-    lines = [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CareerBridge//Career fairs//EN", "CALSCALE:GREGORIAN",
-        "BEGIN:VEVENT",
-        f"UID:careerbridge-fair-{fair.id}@{request.get_host()}",
-        f"DTSTAMP:{utc(timezone.now())}",
-        f"DTSTART:{utc(fair.starts_at)}",
-        f"DTEND:{utc(fair.ends_at)}",
-        f"SUMMARY:{text(fair.name)}",
-        f"LOCATION:{text(location)}",
-        f"DESCRIPTION:{text(fair.description[:500])}\\n\\nDetails and agenda: {text(detail_url)}",
-        f"URL:{detail_url}",
-        "END:VEVENT", "END:VCALENDAR",
-    ]
-    response = HttpResponse("\r\n".join(lines) + "\r\n", content_type="text/calendar; charset=utf-8")
-    response["Content-Disposition"] = f'attachment; filename="careerbridge-fair-{fair.id}.ics"'
-    return response

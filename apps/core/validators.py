@@ -8,7 +8,7 @@ def _mb(size):
 
 
 def validate_resume_pdf(file):
-    """REQ_F013, REQ_F014: a PDF of at most 5 MB."""
+    """REQ_F026, REQ_F027: a PDF of at most 5 MB."""
     if not file.name.lower().endswith(".pdf"):
         raise ValidationError("Upload your resume as a PDF file.")
     if file.size > settings.RESUME_MAX_BYTES:
@@ -20,7 +20,7 @@ def validate_resume_pdf(file):
 
 
 def validate_logo_image(file):
-    """REQ_F020: a JPG or PNG image of at most 2 MB."""
+    """REQ_F036: a JPG or PNG image of at most 2 MB."""
     if not file.name.lower().endswith((".jpg", ".jpeg", ".png")):
         raise ValidationError("Upload the logo as a JPG or PNG image.")
     if file.size > settings.LOGO_MAX_BYTES:

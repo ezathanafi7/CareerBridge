@@ -36,5 +36,5 @@ if settings.SOCIAL_LOGIN_INSTALLED:
 
 if settings.DEBUG:
     # On a laptop, Django serves company logos itself. Resumes are never served directly: they go through
-    # accounts:resume, which checks who is asking (REQ_F017).
+    # accounts:resume, which checks who is asking (REQ_F030).
     urlpatterns += static(f"{settings.MEDIA_URL}logos/", document_root=settings.MEDIA_ROOT / "logos")

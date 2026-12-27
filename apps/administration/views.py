@@ -8,11 +8,11 @@ from django.views.decorators.http import require_POST
 from apps.accounts.models import User
 from apps.ai_tools.models import AISettingChange, AISettings
 from apps.core.decorators import admin_required
-from apps.core.models import SupportRequest
+from apps.core.models import ConcernReport
 from apps.core.pagination import paginate
 from apps.jobs.models import JobPosting
 
-from .forms import (AISettingsForm, ApplicationFilterForm, HidePostingForm, PostingFilterForm, SupportFilterForm,
+from .forms import (AISettingsForm, ApplicationFilterForm, ConcernFilterForm, HidePostingForm, PostingFilterForm,
                     UserFilterForm)
 from .services import (dashboard_stats, delete_account, hide_posting, restore_posting, save_ai_settings,
                        search_applications, search_postings, search_users)
@@ -57,7 +57,7 @@ def _refuse_self(request, account, action):
 @admin_required
 @require_POST
 def set_active(request, id, active):
-    """Deactivate (REQ_F131) or reactivate (REQ_F132) an account."""
+    """Deactivate (REQ_F193) or reactivate (REQ_F194) an account."""
     account = get_object_or_404(User, id=id)
     if not _refuse_self(request, account, "deactivate" if not active else "change"):
         account.is_active = active
@@ -68,7 +68,7 @@ def set_active(request, id, active):
 
 @admin_required
 def delete_user(request, id):
-    """REQ_F133: a confirmation page first; the Admin cannot delete their own account."""
+    """REQ_F195: a confirmation page first; the Admin cannot delete their own account."""
     account = get_object_or_404(User, id=id)
     if _refuse_self(request, account, "delete"):
         return redirect("administration:user_detail", id=account.id)
@@ -140,34 +140,41 @@ def ai_settings(request):
     })
 
 
-# ---- Support messages (Contact and Support, Report a concern) -------------------------------------------
+# ---- F24 Report a Concern: review reported concerns -----------------------------------------------------
 
 @admin_required
-def support_list(request):
-    form = SupportFilterForm(request.GET or None)
+def concern_list(request):
+    """Reported concerns, searched and filtered by status (REQ_F211)."""
+    form = ConcernFilterForm(request.GET or None)
     data = form.cleaned_data if form.is_valid() else {}
-    items = SupportRequest.objects.select_related("user")
+    concerns = ConcernReport.objects.select_related("user")
     keyword = (data.get("q") or "").strip()
     if keyword:
-        items = items.filter(Q(name__icontains=keyword) | Q(email__icontains=keyword) | Q(message__icontains=keyword))
-    if data.get("topic"):
-        items = items.filter(topic=data["topic"])
+        concerns = concerns.filter(Q(name__icontains=keyword) | Q(email__icontains=keyword)
+                                   | Q(message__icontains=keyword))
     if data.get("status"):
-        items = items.filter(status=data["status"])
-    items = items.order_by(*(("created_at", "id") if data.get("sort") == "oldest" else ("-created_at", "-id")))
-    return render(request, "administration/support_list.html", {"form": form, "page_obj": paginate(request, items, 20)})
+        concerns = concerns.filter(status=data["status"])
+    # The id breaks ties when two concerns were saved at the same moment
+    concerns = concerns.order_by(*(("created_at", "id") if data.get("sort") == "oldest" else ("-created_at", "-id")))
+    return render(request, "administration/concern_list.html",
+                  {"form": form, "page_obj": paginate(request, concerns, 20)})
 
 
 @admin_required
-def support_detail(request, id):
-    item = get_object_or_404(SupportRequest.objects.select_related("user", "resolved_by"), id=id)
+def concern_detail(request, id):
+    """Read one concern, and mark it resolved or new again (REQ_F211)."""
+    concern = get_object_or_404(ConcernReport.objects.select_related("user", "resolved_by"), id=id)
     if request.method == "POST":
         if request.POST.get("action") == "resolve":
-            item.status, item.resolved_at, item.resolved_by = SupportRequest.Status.RESOLVED, timezone.now(), request.user
+            concern.status = ConcernReport.Status.RESOLVED
+            concern.resolved_at = timezone.now()
+            concern.resolved_by = request.user
             messages.success(request, "Marked as resolved.")
         else:
-            item.status, item.resolved_at, item.resolved_by = SupportRequest.Status.NEW, None, None
+            concern.status = ConcernReport.Status.NEW
+            concern.resolved_at = None
+            concern.resolved_by = None
             messages.success(request, "Marked as new again.")
-        item.save(update_fields=["status", "resolved_at", "resolved_by"])
-        return redirect("administration:support_detail", id=item.id)
-    return render(request, "administration/support_detail.html", {"item": item})
+        concern.save(update_fields=["status", "resolved_at", "resolved_by"])
+        return redirect("administration:concern_detail", id=concern.id)
+    return render(request, "administration/concern_detail.html", {"concern": concern})

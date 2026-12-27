@@ -1,4 +1,4 @@
-"""Access control for views (REQ_F011): who may open which page."""
+"""Access control for views (REQ_F015): who may open which page."""
 from functools import wraps
 
 from django.contrib.auth.decorators import login_required

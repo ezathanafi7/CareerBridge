@@ -25,7 +25,7 @@ class JobPostingQuerySet(models.QuerySet):
     def visible(self):
         """What job seekers may see and apply to: published, not hidden, closing date not passed.
 
-        Used by job search, recommendations and career fair plans (REQ_F030, REQ_F110, REQ_F139).
+        Used by job search, recommendations and career fair plans (REQ_F048, REQ_F161, REQ_F201).
         """
         return self.filter(status=JobStatus.PUBLISHED, is_hidden=False, closing_date__gte=timezone.localdate())
 
@@ -76,7 +76,7 @@ class JobPosting(models.Model):
 
     @property
     def is_open(self):
-        """Accepting applications: published, not hidden and closing date not passed (REQ_F037)."""
+        """Accepting applications: published, not hidden and closing date not passed (REQ_F060)."""
         return self.status == JobStatus.PUBLISHED and not self.is_hidden and not self.is_expired
 
     @property
@@ -102,7 +102,7 @@ class JobPosting(models.Model):
 
 
 class SavedJob(models.Model):
-    """A vacancy a job seeker saved to come back to (enhancement beyond F01-F22). Private to that job seeker."""
+    """A vacancy a job seeker saved to come back to. Private to that job seeker."""
 
     job_seeker = models.ForeignKey("accounts.JobSeekerProfile", on_delete=models.CASCADE, related_name="saved_jobs")
     job = models.ForeignKey(JobPosting, on_delete=models.CASCADE, related_name="saved_by")

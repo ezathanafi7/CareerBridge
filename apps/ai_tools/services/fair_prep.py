@@ -3,7 +3,7 @@
 1. fair_labels: the AI reads each session and booth once and saves what it is about.
 2. fair_rules: fixed rules score the booths, choose the talks and make the timetable.
 3. The AI writes the advice for the booths and talks that were chosen.
-So the same goals, profile and fair always give the same plan (REQ_F114 - REQ_F121).
+So the same goals, profile and fair always give the same plan (REQ_F169 - REQ_F176).
 """
 import hashlib
 import json
@@ -23,7 +23,7 @@ MAX_EXTRA = 8  # booths listed under "If you have extra time"; the rest go to "O
 
 
 def can_prepare(registration):
-    """REQ_F113: only for a fair the job seeker registered for, until the fair ends, and not cancelled."""
+    """REQ_F168: only for a fair the job seeker registered for, until the fair ends, and not cancelled."""
     fair = registration.fair
     return fair.status == FairStatus.PUBLISHED and not fair.has_ended
 
@@ -38,7 +38,7 @@ def _session_item(session):
 
 
 def _booth(participation, labels):
-    vacancies = JobPosting.objects.visible().filter(id__in=participation.linked_vacancies.all())  # REQ_F115
+    vacancies = JobPosting.objects.visible().filter(id__in=participation.linked_vacancies.all())  # REQ_F171
     skills = ", ".join([participation.required_skills, *(v.skills_required for v in vacancies.order_by("id"))])
     return {"id": participation.id, "company": participation.company.company_name,
             "booth_number": participation.booth_number, "booth_purpose": participation.get_booth_purpose_display(),

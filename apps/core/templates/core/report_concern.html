@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Report a concern{% endblock %}
+{% block hero %}
+<section class="page-band">
+  <div class="container">
+    {% include "includes/page_header.html" with icon="bi-flag" title="Report a concern" subtitle="Tell us about a suspicious vacancy, an employer asking for payment, or anything else that doesn't look right." %}
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="alert alert-warning small">
+      <strong>Keep yourself safe:</strong> genuine employers never ask for payment, your bank details or your
+      passwords to process an application. If you are in immediate danger, contact the police.
+    </div>
+    <form method="post" novalidate data-once class="card card-body">
+      {% csrf_token %}
+      {% include "includes/form_fields.html" %}
+      <div><button type="submit" class="btn btn-accent" data-loading-text="Sending…">Send report</button></div>
+    </form>
+  </div>
+  <div class="col-lg-4">
+    <div class="card"><div class="card-body small">
+      <h2 class="h6">Who reads this</h2>
+      <p class="mb-0">Your report is saved in CareerBridge and read by the administrator only. If a reply is needed,
+        the administrator uses the email you give.</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

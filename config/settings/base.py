@@ -86,7 +86,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "apps.core.context_processors.site",   # sign-in options, support contact, footer
+                "apps.core.context_processors.site",   # sign-in options, new concerns (Admin)
             ],
         },
     },
@@ -173,7 +173,7 @@ SOCIALACCOUNT_STORE_TOKENS = False                 # provider tokens are not kep
 SOCIALACCOUNT_LOGIN_ON_GET = False                 # the buttons send a POST with a CSRF token
 
 # ---------------------------------------------------------------------------
-# Email (password reset links, support messages)
+# Email (password reset links only)
 # On a laptop the email is printed in the terminal. On the live server set EMAIL_BACKEND in the environment:
 #   apps.core.mail.BrevoAPIBackend          Brevo's HTTPS API (works on Render's free plan, which blocks SMTP ports)
 #   django.core.mail.backends.smtp.EmailBackend   any SMTP server (EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, ...)
@@ -191,10 +191,6 @@ BREVO_API_KEY = env("BREVO_API_KEY", default="")
 # The public address of the site, used in links inside emails (e.g. https://careerbridge-lj68.onrender.com).
 # Empty: the address the request came to (fine on a laptop).
 SITE_URL = env("SITE_URL", default="").rstrip("/")
-
-# Optional public contact address shown on Contact and Support. Leave empty if there isn't one:
-# messages sent with the support form are then read by the Admin in CareerBridge.
-SUPPORT_EMAIL = env("SUPPORT_EMAIL", default="")
 
 # ---------------------------------------------------------------------------
 # Messages: Django calls errors "error"; Bootstrap's red alert is "danger"
@@ -219,7 +215,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-# Upload limits (REQ_F014, REQ_F020)
+# Upload limits (REQ_F027, REQ_F036)
 RESUME_MAX_BYTES = 5 * 1024 * 1024
 LOGO_MAX_BYTES = 2 * 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 6 * 1024 * 1024

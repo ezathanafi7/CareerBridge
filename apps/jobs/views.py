@@ -82,12 +82,12 @@ def job_detail(request, id):
 @jobseeker_required
 def apply(request, id):
     job = get_object_or_404(JobPosting.objects.select_related("employer"), id=id)
-    if not job.is_open:  # REQ_F037
+    if not job.is_open:  # REQ_F060
         messages.error(request, "This vacancy is no longer accepting applications.")
         return redirect("jobs:list")
 
     profile = get_jobseeker_profile(request.user)
-    if Application.objects.filter(job=job, applicant=profile).exists():  # REQ_F036
+    if Application.objects.filter(job=job, applicant=profile).exists():  # REQ_F059
         messages.info(request, "You have already applied for this vacancy.")
         return redirect("jobs:detail", id=job.id)
 
@@ -117,7 +117,7 @@ def apply(request, id):
 
 @employer_required
 def my_postings(request):
-    """The employer's own vacancies with status and number of applications (REQ_F045, REQ_F050).
+    """The employer's own vacancies with status and number of applications (REQ_F068).
     The filter form narrows them by keyword (title or location) and status, sorted Most recent / Least recent."""
     company = get_company(request.user)
     jobs = company.job_postings.annotate(num_applications=Count("applications"))
@@ -136,12 +136,6 @@ def my_postings(request):
     })
 
 
-def preview_job(form, company):
-    """The vacancy as job seekers would see it, built from the form without saving anything."""
-    job = JobPosting(employer=company, **{name: form.cleaned_data[name] for name in form.Meta.fields})
-    return job
-
-
 @employer_required
 def create_posting(request):
     company = get_company(request.user)
@@ -150,8 +144,6 @@ def create_posting(request):
                                   "location) before posting a vacancy.")
         return redirect("accounts:company")
     form = JobPostingForm(request.POST or None)
-    if request.method == "POST" and "preview" in request.POST and form.is_valid():
-        return render(request, "jobs/posting_form.html", {"form": form, "preview": preview_job(form, company)})
     if request.method == "POST" and form.is_valid():
         job = form.save(commit=False)
         job.employer = company
@@ -163,11 +155,9 @@ def create_posting(request):
 
 @employer_required
 def edit_posting(request, id):
-    # Only finds the vacancy if it belongs to this employer; anyone else gets 404 (REQ_F042)
+    # Only finds the vacancy if it belongs to this employer; anyone else gets 404 (REQ_F065)
     job = get_object_or_404(JobPosting, id=id, employer__user=request.user)
     form = JobPostingForm(request.POST or None, instance=job)
-    if request.method == "POST" and "preview" in request.POST and form.is_valid():
-        return render(request, "jobs/posting_form.html", {"form": form, "job": job, "preview": preview_job(form, job.employer)})
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Vacancy updated.")
@@ -178,7 +168,7 @@ def edit_posting(request, id):
 @employer_required
 @require_POST
 def close_posting(request, id):
-    """REQ_F043: a closed vacancy stays visible to the employer but accepts no applications."""
+    """REQ_F066: a closed vacancy stays visible to the employer but accepts no applications."""
     job = get_object_or_404(JobPosting, id=id, employer__user=request.user)
     job.status = JobStatus.CLOSED
     job.save(update_fields=["status", "updated_at"])
@@ -189,7 +179,7 @@ def close_posting(request, id):
 @employer_required
 @require_POST
 def delete_posting(request, id):
-    """REQ_F044: only vacancies without applications can be deleted."""
+    """REQ_F067: only vacancies without applications can be deleted."""
     job = get_object_or_404(JobPosting, id=id, employer__user=request.user)
     if job.applications.exists():
         messages.error(request, "This vacancy has applications, so it cannot be deleted. Close it instead.")
@@ -199,7 +189,7 @@ def delete_posting(request, id):
     return redirect("jobs:my_postings")
 
 
-# ---- Saved jobs (enhancement beyond F01-F22) ----------------------------------------------------------
+# ---- F23 Save Jobs ----------------------------------------------------------
 
 def saved_job_ids(user):
     """Ids of the vacancies this user saved (an empty set for everyone but job seekers), for the Save buttons."""

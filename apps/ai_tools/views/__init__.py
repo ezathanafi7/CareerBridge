@@ -12,7 +12,7 @@ from ..models import AISettings
 
 
 def feature_disabled(request, feature_label):
-    """REQ_F145: tell the job seeker the Admin has switched this AI feature off."""
+    """REQ_F207: tell the job seeker the Admin has switched this AI feature off."""
     return render(request, "ai_tools/feature_disabled.html", {"feature": feature_label})
 
 

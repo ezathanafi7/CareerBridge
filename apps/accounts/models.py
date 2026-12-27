@@ -102,7 +102,7 @@ class EducationLevel(models.TextChoices):
 
 
 class JobSeekerProfile(models.Model):
-    """Personal details, education, skills and experience of a job seeker (REQ_F012)."""
+    """Personal details, education, skills and experience of a job seeker (REQ_F025)."""
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="jobseeker_profile")
     phone = models.CharField(max_length=20, blank=True)
@@ -183,7 +183,7 @@ def logo_upload_path(instance, filename):
 
 
 class Company(models.Model):
-    """The employer's company profile (REQ_F018 - REQ_F022)."""
+    """The employer's company profile (REQ_F034 - REQ_F038)."""
 
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="company")
     company_name = models.CharField(max_length=200)

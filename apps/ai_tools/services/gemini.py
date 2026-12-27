@@ -1,4 +1,4 @@
-"""Gemini API provider (REQ_F089). Uses only the Python standard library to call the REST API."""
+"""Gemini API provider (REQ_F139). Uses only the Python standard library to call the REST API."""
 import json
 import logging
 import time

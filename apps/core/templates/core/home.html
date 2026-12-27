@@ -87,7 +87,7 @@
         the ones that are missing, and specific improvements. If your score is low, it can suggest a clearer version
         that only uses what is already in your resume.</p>
       <p class="small text-muted mb-0">The feedback is advice only: employers decide, and never see your score.
-        <a href="{% url 'core:ai_processing' %}">What is sent to the AI service?</a></p>
+        The text of your resume is sent to Google's Gemini API to create it.</p>
     </div>
     <div class="col-lg-6">
       <ol class="steps-list">
@@ -107,7 +107,6 @@
   </div>
   <div class="employer-band-actions">
     <a class="btn btn-light" href="{% url 'accounts:register' %}?role=employer">Create an employer account</a>
-    <a class="btn btn-outline-light" href="{% url 'core:for_employers' %}">How it works for employers</a>
   </div>
 </section>
 {% endblock %}

@@ -4,7 +4,6 @@
     <li class="nav-item"><a class="nav-link {% if name == 'jobs' and page != 'companies' and page != 'company' %}active{% endif %}" href="{% url 'jobs:list' %}" {% if name == 'jobs' and page != 'companies' and page != 'company' %}aria-current="page"{% endif %}>Find Jobs</a></li>
     <li class="nav-item"><a class="nav-link {% if page == 'companies' or page == 'company' %}active{% endif %}" href="{% url 'jobs:companies' %}" {% if page == 'companies' or page == 'company' %}aria-current="page"{% endif %}>Companies</a></li>
     <li class="nav-item"><a class="nav-link {% if name == 'career_fairs' %}active{% endif %}" href="{% url 'career_fairs:list' %}" {% if name == 'career_fairs' %}aria-current="page"{% endif %}>Career Fairs</a></li>
-    <li class="nav-item"><a class="nav-link {% if page == 'help' %}active{% endif %}" href="{% url 'core:help' %}" {% if page == 'help' %}aria-current="page"{% endif %}>Help</a></li>
 
   {% elif user.is_job_seeker %}
     <li class="nav-item"><a class="nav-link {% if name == 'core' %}active{% endif %}" href="{% url 'core:dashboard' %}">Dashboard</a></li>
@@ -57,7 +56,7 @@
     <li class="nav-item"><a class="nav-link {% if 'posting' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'administration:postings' %}">Job Postings</a></li>
     <li class="nav-item"><a class="nav-link {% if name == 'career_fairs' %}active{% endif %}" href="{% url 'career_fairs:manage_fairs' %}">Career Fairs</a></li>
     <li class="nav-item"><a class="nav-link {% if request.resolver_match.url_name == 'ai_settings' %}active{% endif %}" href="{% url 'administration:ai_settings' %}">AI Settings</a></li>
-    <li class="nav-item"><a class="nav-link {% if 'support' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'administration:support' %}">Support{% if support_new_count %} <span class="badge rounded-pill text-bg-light ms-1">{{ support_new_count }}<span class="visually-hidden"> new</span></span>{% endif %}</a></li>
+    <li class="nav-item"><a class="nav-link {% if 'concern' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'administration:concerns' %}">Concerns{% if concern_new_count %} <span class="badge rounded-pill text-bg-light ms-1">{{ concern_new_count }}<span class="visually-hidden"> new</span></span>{% endif %}</a></li>
   {% endif %}
 </ul>
 
@@ -75,7 +74,6 @@
           <li><a class="dropdown-item" href="{% url 'accounts:company' %}"><i class="bi bi-building me-2" aria-hidden="true"></i>Company profile</a></li>
         {% endif %}
         <li><a class="dropdown-item" href="{% url 'accounts:security' %}"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Account security</a></li>
-        <li><a class="dropdown-item" href="{% url 'core:help' %}"><i class="bi bi-question-circle me-2" aria-hidden="true"></i>Help Centre</a></li>
         <li><hr class="dropdown-divider"></li>
         <li>
           <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}

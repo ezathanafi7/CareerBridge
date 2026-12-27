@@ -56,7 +56,7 @@ def analyse(request):
             resume = save_resume(profile, form.cleaned_data["new_resume"], make_profile_resume=False)
         else:
             resume = profile_resume
-        if not resume.has_text:  # REQ_F088
+        if not resume.has_text:  # REQ_F138
             form.add_error(None, NO_TEXT_MESSAGE)
         else:
             try:
@@ -91,7 +91,7 @@ def analyse_job(request, job_id):
     if resume is None:
         messages.info(request, "Add a resume below to compare it with this job.")
         return redirect(form_url)
-    if not resume.has_text:  # REQ_F088
+    if not resume.has_text:  # REQ_F138
         messages.error(request, NO_TEXT_MESSAGE)
         return redirect(form_url)
     try:

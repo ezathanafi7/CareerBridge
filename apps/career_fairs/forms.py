@@ -12,7 +12,7 @@ DATE_INPUT = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 
 
 class CareerFairForm(StyledFormMixin, forms.ModelForm):
-    """Create or edit a fair (REQ_F073, REQ_F074)."""
+    """Create or edit a fair (REQ_F124, REQ_F126)."""
 
     class Meta:
         model = CareerFair
@@ -37,7 +37,7 @@ class CareerFairForm(StyledFormMixin, forms.ModelForm):
 
 
 class AgendaSessionForm(StyledFormMixin, forms.ModelForm):
-    """Agenda session; refuses times outside the fair's start and end (REQ_F077)."""
+    """Agenda session; refuses times outside the fair's start and end (REQ_F128)."""
 
     class Meta:
         model = AgendaSession
@@ -63,7 +63,7 @@ class AgendaSessionForm(StyledFormMixin, forms.ModelForm):
 
 
 class ParticipationForm(StyledFormMixin, forms.ModelForm):
-    """The employer's fair details (REQ_F069)."""
+    """The employer's fair details (REQ_F117)."""
 
     class Meta:
         model = FairParticipation
@@ -82,7 +82,7 @@ class ParticipationForm(StyledFormMixin, forms.ModelForm):
 
 
 class ParticipationDecisionForm(StyledFormMixin, forms.Form):
-    """Admin decision on a join request, with a booth number when approving (REQ_F081, REQ_F082)."""
+    """Admin decision on a join request, with a booth number when approving (REQ_F132, REQ_F133)."""
 
     decision = forms.ChoiceField(choices=[(ParticipationStatus.APPROVED, "Approve"),
                                           (ParticipationStatus.REJECTED, "Reject")])

@@ -23,7 +23,7 @@ def recommended_jobs(request):
     if not ai_settings().recommendation_enabled:
         return feature_disabled(request, "Job recommendation")
     profile = get_jobseeker_profile(request.user)
-    context = {"needs_profile": not has_enough_information(profile)}  # REQ_F112
+    context = {"needs_profile": not has_enough_information(profile)}  # REQ_F163
     if not context["needs_profile"]:
         if request.method == "POST":
             try:

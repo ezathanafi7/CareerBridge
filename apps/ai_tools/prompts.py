@@ -1,10 +1,10 @@
-"""The fixed prompts and scoring rubric sent to the Gemini API (REQ_F089).
+"""The fixed prompts and scoring rubric sent to the Gemini API (REQ_F139).
 
 Every prompt asks for JSON only; schemas.py checks the reply before anything is saved or shown.
 """
 import json
 
-# The four parts of the advisory score and their weights (REQ_F092). They add up to 100.
+# The four parts of the advisory score and their weights (REQ_F142). They add up to 100.
 RUBRIC = {
     "structure": (20, "Standard headings (Summary, Skills, Experience, Education), one column, logical order, "
                       "no tables or graphics."),

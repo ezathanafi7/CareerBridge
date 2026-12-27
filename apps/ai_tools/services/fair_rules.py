@@ -194,7 +194,7 @@ def find_lunch(talks, fair_start, fair_end, lengths=LUNCH_LENGTHS):
 
 
 def build_schedule(fair_start, fair_end, booths, talks):
-    """REQ_F119: (timetable rows, ids of the booths that fit).
+    """REQ_F174: (timetable rows, ids of the booths that fit).
 
     Talks and lunch are fixed. Booths fill the time between them in the order given (highest score first), with a short
     break before the student has been busy for too long. Every other gap in the day is shown as a break or free time.

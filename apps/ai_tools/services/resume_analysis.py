@@ -11,9 +11,9 @@ def job_payload(job):
 
 
 def analyse_resume(profile, resume, job):
-    """Score the resume's text against the vacancy and save it to the history (REQ_F089 - REQ_F095).
+    """Score the resume's text against the vacancy and save it to the history (REQ_F139 - REQ_F145).
 
-    The caller checks first that the resume has text (REQ_F088). Raises AIUnavailable on failure.
+    The caller checks first that the resume has text (REQ_F138). Raises AIUnavailable on failure.
     """
     result, provider = call_ai(AIFeature.ANALYSIS, "analyse", resume.extracted_text, job_payload(job))
     return ResumeAnalysis.objects.create(
@@ -25,7 +25,7 @@ def analyse_resume(profile, resume, job):
 
 
 def can_offer_verified_resume(analysis, ai_settings=None):
-    """REQ_F096, REQ_F097: below the Admin's threshold, generation enabled, and the vacancy still exists."""
+    """REQ_F147: below the Admin's threshold, generation enabled, and the vacancy still exists."""
     ai_settings = ai_settings or AISettings.load()
     return (ai_settings.generation_enabled and analysis.job_id is not None
             and analysis.overall_score < ai_settings.resume_threshold)

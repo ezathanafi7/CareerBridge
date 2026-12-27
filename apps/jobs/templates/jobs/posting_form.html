@@ -1,5 +1,4 @@
 {% extends "base.html" %}
-{% load cb_tags %}
 {% block title %}{% if job %}Edit vacancy{% else %}Post a vacancy{% endif %}{% endblock %}
 {% block hero %}
 <section class="page-band">
@@ -10,28 +9,6 @@
 </section>
 {% endblock %}
 {% block content %}
-{% if preview %}
-  <section class="card preview-card mb-4" aria-labelledby="preview-title">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <h2 class="h6 mb-0" id="preview-title"><i class="bi bi-eye" aria-hidden="true"></i> Preview: how job seekers will see it</h2>
-      <span class="small text-muted">Not saved yet. Check it, then select <strong>Save vacancy</strong> below.</span>
-    </div>
-    <div class="card-body">
-      <h3 class="h4 mb-1">{{ preview.title }}</h3>
-      <p class="text-muted">{{ preview.employer.company_name }} &middot; {{ preview.location }} &middot; {{ preview.get_job_type_display }}</p>
-      <dl class="key-facts mb-3">
-        <div><dt>Closing date</dt><dd>{{ preview.closing_date|date:"j M Y" }}</dd></div>
-        <div><dt>Salary</dt><dd>{% if preview.salary_min and preview.salary_max %}RM {{ preview.salary_min }} – {{ preview.salary_max }} a month{% elif preview.salary_min %}From RM {{ preview.salary_min }} a month{% elif preview.salary_max %}Up to RM {{ preview.salary_max }} a month{% else %}Not stated{% endif %}</dd></div>
-        <div><dt>Field of study</dt><dd>{{ preview.get_field_of_study_display }}</dd></div>
-        <div><dt>Visibility</dt><dd>{% if preview.status == "published" %}Published when saved{% else %}Draft (only you can see it){% endif %}</dd></div>
-      </dl>
-      <h4 class="h6">About the role</h4><p class="text-prewrap">{{ preview.description }}</p>
-      {% if preview.requirements %}<h4 class="h6">Requirements</h4><p class="text-prewrap">{{ preview.requirements }}</p>{% endif %}
-      <h4 class="h6">Skills</h4><ul class="skill-list mb-0">{% for skill in preview.skills_required|split_skills %}<li>{{ skill }}</li>{% endfor %}</ul>
-    </div>
-  </section>
-{% endif %}
-
 <form method="post" novalidate data-once data-warn-unsaved>
   {% csrf_token %}
   {% include "includes/form_errors.html" %}
@@ -69,10 +46,7 @@
           {% include "includes/field.html" with field=form.closing_date %}
           {% include "includes/field.html" with field=form.status %}
           <button type="submit" class="btn btn-accent w-100 mb-2" data-loading-text="Saving…">Save vacancy</button>
-          <div class="d-flex gap-2">
-            <button type="submit" name="preview" value="1" class="btn btn-outline-accent flex-fill" formnovalidate>Preview</button>
-            <a class="btn btn-outline-secondary flex-fill" href="{% url 'jobs:my_postings' %}">Cancel</a>
-          </div>
+          <a class="btn btn-outline-secondary w-100" href="{% url 'jobs:my_postings' %}">Cancel</a>
         </div>
       </fieldset>
     </div>

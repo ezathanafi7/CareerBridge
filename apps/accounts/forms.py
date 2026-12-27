@@ -138,7 +138,7 @@ class ConfirmPasswordForm(StyledFormMixin, forms.Form):
 
 
 class JobSeekerProfileForm(StyledFormMixin, forms.ModelForm):
-    """Profile details plus an optional new resume (REQ_F012 - REQ_F016)."""
+    """Profile details plus an optional new resume (REQ_F025 - REQ_F029)."""
 
     full_name = forms.CharField(max_length=100)
     resume = forms.FileField(
@@ -184,7 +184,7 @@ class JobSeekerProfileForm(StyledFormMixin, forms.ModelForm):
 
 
 class CompanyForm(StyledFormMixin, forms.ModelForm):
-    """Company profile with an optional JPG/PNG logo (REQ_F018 - REQ_F021)."""
+    """Company profile with an optional JPG/PNG logo (REQ_F034 - REQ_F037)."""
 
     class Meta:
         model = Company

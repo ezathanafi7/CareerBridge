@@ -10,7 +10,7 @@ from .models import JobPosting, JobStatus, JobType
 
 
 class JobPostingForm(StyledFormMixin, forms.ModelForm):
-    """Create or edit a vacancy (REQ_F039 - REQ_F042)."""
+    """Create or edit a vacancy (REQ_F062 - REQ_F065)."""
 
     class Meta:
         model = JobPosting
@@ -51,7 +51,7 @@ class JobPostingForm(StyledFormMixin, forms.ModelForm):
 
 
 class JobSearchForm(FilterForm):
-    """Search bar on the job list. Every field is optional (REQ_F027, REQ_F028)."""
+    """Search bar on the job list. Every field is optional (REQ_F043, REQ_F044)."""
 
     q = forms.CharField(required=False, max_length=100, label="Keyword",
                         widget=forms.TextInput(attrs={"placeholder": "Title, skill or company"}))

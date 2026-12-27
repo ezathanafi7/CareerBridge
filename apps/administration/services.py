@@ -12,7 +12,7 @@ from apps.core.charts import chart_ranges, local_dates, tile
 from apps.jobs.models import JobPosting
 
 
-# ---- Admin dashboard (REQ_F123 - REQ_F126) ---------------------------------------------------------
+# ---- Admin dashboard (REQ_F183 - REQ_F187) ---------------------------------------------------------
 
 def dashboard_stats():
     """Everything shown on the Admin dashboard: totals split by type or status, and, for each time range,
@@ -77,7 +77,7 @@ def search_users(data):
 
 @transaction.atomic
 def delete_account(account):
-    """REQ_F133. A job seeker's applications go first: they protect the resumes they were sent with."""
+    """REQ_F195. A job seeker's applications go first: they protect the resumes they were sent with."""
     if account.is_job_seeker:
         Application.objects.filter(applicant__user=account).delete()
     account.delete()
@@ -126,7 +126,7 @@ def _display(value):
 
 @transaction.atomic
 def save_ai_settings(form, admin):
-    """Save the settings and log each changed value (REQ_F144). Returns the number of changes."""
+    """Save the settings and log each changed value (REQ_F206). Returns the number of changes."""
     old = AISettings.load()
     changes = [AISettingChange(changed_by=admin, setting=str(AISettings._meta.get_field(name).verbose_name),
                                old_value=_display(getattr(old, name)), new_value=_display(form.cleaned_data[name]))

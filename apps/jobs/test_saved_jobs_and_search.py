@@ -1,4 +1,4 @@
-"""Tests for saved jobs (enhancement beyond F01-F22) and the job discovery improvements."""
+"""Tests for F23 Save Jobs and the job discovery improvements."""
 from django.test import TestCase
 from django.urls import reverse
 
@@ -86,16 +86,3 @@ class DiscoveryTests(TestCase):
 
     def test_salary_shows_not_stated_instead_of_a_guess(self):
         self.assertContains(self.client.get(reverse("jobs:detail", args=[self.job.id])), "Not stated")
-
-    def test_preview_shows_the_vacancy_without_saving_it(self):
-        self.client.force_login(self.employer)
-        data = {"title": "Preview Role", "description": "Do things.", "requirements": "", "skills_required": "Python",
-                "field_of_study": self.job.field_of_study, "job_type": "full_time", "location": "KL",
-                "salary_min": "", "salary_max": "", "closing_date": self.job.closing_date.isoformat(),
-                "status": JobStatus.PUBLISHED, "preview": "1"}
-        response = self.client.post(reverse("jobs:create"), data)
-        self.assertContains(response, "Preview: how job seekers will see it")
-        self.assertFalse(JobPosting.objects.filter(title="Preview Role").exists())
-        data.pop("preview")
-        self.client.post(reverse("jobs:create"), data)
-        self.assertTrue(JobPosting.objects.filter(title="Preview Role").exists())

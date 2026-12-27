@@ -9,7 +9,7 @@ from .models import ApplicationStatus
 
 
 class ApplyForm(StyledFormMixin, forms.Form):
-    """Choose a resume and write an optional cover note (REQ_F033, REQ_F034)."""
+    """Choose a resume and write an optional cover note (REQ_F056, REQ_F057)."""
 
     PROFILE, UPLOAD = "profile", "upload"
 

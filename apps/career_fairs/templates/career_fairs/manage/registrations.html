@@ -8,8 +8,7 @@
       <li class="breadcrumb-item"><a href="{% url 'career_fairs:manage_fair' fair.id %}">{{ fair.name }}</a></li>
       <li class="breadcrumb-item active" aria-current="page">Registrations</li>
     </ol></nav>
-    {% if total %}{% url 'career_fairs:export_registrations' fair.id as export_url %}{% endif %}
-    {% with total_text=total|stringformat:"d" %}{% include "includes/page_header.html" with icon="bi-person-check" title="Registered job seekers" subtitle="Total: "|add:total_text action_url=export_url action_label="Export CSV" action_icon="bi-download" %}{% endwith %}
+    {% with total_text=total|stringformat:"d" %}{% include "includes/page_header.html" with icon="bi-person-check" title="Registered job seekers" subtitle="Total: "|add:total_text %}{% endwith %}
   </div>
 </section>
 {% endblock %}

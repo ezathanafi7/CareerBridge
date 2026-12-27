@@ -245,7 +245,7 @@ class Migration(migrations.Migration):
                 (
                     "content",
                     models.TextField(
-                        help_text="The improved resume; the job seeker can edit it (REQ_F102)."
+                        help_text="The improved resume; the job seeker can edit it (REQ_F152)."
                     ),
                 ),
                 ("flagged_items", models.JSONField(default=list)),
